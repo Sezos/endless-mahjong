@@ -33,9 +33,8 @@ Where: Play Console → the app → Policy → App content → Data safety.
 
 - Does the app collect or share any of the required user data types? **Yes**
 - Is all collected data encrypted in transit? **Yes**
-- Do you provide a way for users to request that their data is deleted? **Yes** — by email to mahjong@badral.dev
-  (no account exists; we ask Google/ad partners to delete by app instance on request). If Play insists on a URL,
-  use https://mahjong.badral.dev/support.html.
+- Do you provide a way for users to request that their data is deleted? **Yes** — Delete data URL:
+  https://mahjong.badral.dev/delete-data.html
 
 | Data type | Collected | Shared | Optional? | Purposes |
 |---|---|---|---|---|
