@@ -6,6 +6,8 @@ import '../core/remote_config.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../services/ads_service.dart';
 import '../services/audio_service.dart';
+import '../services/reminder_service.dart';
+import '../services/review_service.dart';
 import 'screenshot_harness.dart';
 import 'screens/game_screen.dart';
 import 'screens/home_screen.dart';
@@ -22,6 +24,24 @@ class AppServices {
   final AdsService ads;
   final InterstitialScheduler interstitials;
   Entitlements entitlements = Entitlements.none;
+  /// The daily reminder and the store rating sheet: set in main() for the real app, null in tests.
+  ReminderService? reminder;
+  ReviewService? review;
+
+  /// Refreshes the next week of reminders (text, and whether today is already done). Safe to call often.
+  Future<void> rescheduleReminder() async {
+    final r = reminder, minutes = data.reminderMinutes;
+    if (r == null) return;
+    if (minutes == null) return r.cancel();
+    final l = lookupAppLocalizations(const Locale('en'));
+    final streak = data.streak.count;
+    await r.schedule(
+      minutes: minutes,
+      doneToday: game.dailyDoneToday,
+      title: l.reminderNotifTitle,
+      bodyFor: (_) => streak >= 2 ? l.reminderNotifBodyStreak(streak) : l.reminderNotifBody,
+    );
+  }
 
   AppServices._(this.data, this.store, this.game, this.audio, this.ads, this.interstitials);
 

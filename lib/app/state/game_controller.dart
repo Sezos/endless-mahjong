@@ -505,6 +505,7 @@ class GameController extends ChangeNotifier {
     final newBest = s.mode != GameMode.tutorial && (previousBest == null || timeMs < previousBest);
     if (newBest) data.bestTimesMs[key] = timeMs;
     final t = now();
+    if (s.mode != GameMode.tutorial) data.wins++;
     switch (s.mode) {
       case GameMode.tutorial:
         data.tutorialDone = true;

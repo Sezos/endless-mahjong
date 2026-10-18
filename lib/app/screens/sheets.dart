@@ -95,3 +95,19 @@ Future<bool> showWinSheet(BuildContext context, WinSummary w, GameMode mode, {in
   );
   return next ?? false;
 }
+
+/// "A gentle reminder?" Shown once, after a win on a later day (engagement.dart). Returns true for yes.
+Future<bool> showReminderOffer(BuildContext context, String time) async {
+  final l = AppLocalizations.of(context);
+  final yes = await showAppSheet<bool>(
+    context,
+    title: l.reminderOfferTitle,
+    body: l.reminderOfferBody(time),
+    icon: Icons.notifications_active_rounded,
+    actions: (context) => [
+      AppButton(l.reminderYes, key: const Key('reminderYes'), icon: Icons.check_rounded, onPressed: () => Navigator.pop(context, true)),
+      AppButton.secondary(l.noThanks, key: const Key('reminderNo'), onPressed: () => Navigator.pop(context, false)),
+    ],
+  );
+  return yes ?? false;
+}

@@ -4,8 +4,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/faces.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app.dart';
+import '../state/engagement.dart';
 import '../theme/design.dart';
 import '../theme/themes.dart';
+import '../widgets/common.dart';
 
 const siteBase = 'https://mahjong.badral.dev';
 
@@ -215,6 +217,7 @@ class SettingsScreen extends StatelessWidget {
             }),
             _Toggle(l.settingsSounds, st.sfx, (v) => st.sfx = v),
             _Toggle(l.settingsHaptics, st.haptics, (v) => st.haptics = v),
+            if (s.reminder != null) const _ReminderRow(),
           ]),
           _Section(l.sectionHelp, [
             _Link(l.settingsHowItWorks, Icons.info_outline_rounded,
@@ -359,5 +362,67 @@ class HowItWorksScreen extends StatelessWidget {
         AppCard(child: Text(l.howItWorksBody, style: Type.body.copyWith(fontSize: 21, height: 1.5))),
       ]),
     );
+  }
+}
+
+/// Daily reminder: a switch, and the time below it (tap to change). Asking the system for permission happens
+/// only when the player turns it on.
+class _ReminderRow extends StatefulWidget {
+  const _ReminderRow();
+  @override
+  State<_ReminderRow> createState() => _ReminderRowState();
+}
+
+class _ReminderRowState extends State<_ReminderRow> {
+  String? _note;
+
+  Future<void> _set(int? minutes) async {
+    final s = AppScope.of(context);
+    s.data.reminderAsked = true;
+    s.data.reminderMinutes = minutes;
+    await s.save();
+    await s.rescheduleReminder();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggle(bool on) async {
+    final s = AppScope.of(context);
+    final l = AppLocalizations.of(context);
+    if (!on) return _set(null);
+    if (!await s.reminder!.requestPermission()) {
+      if (mounted) setState(() => _note = l.settingsReminderDenied);
+      return;
+    }
+    _note = null;
+    await _set(s.data.reminderMinutes ?? suggestedReminderMinutes(DateTime.now()));
+  }
+
+  Future<void> _pickTime() async {
+    final s = AppScope.of(context);
+    final m = s.data.reminderMinutes ?? 9 * 60;
+    final picked = await showTimePicker(context: context, initialTime: TimeOfDay(hour: m ~/ 60, minute: m % 60));
+    if (picked != null) await _set(picked.hour * 60 + picked.minute);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final l = AppLocalizations.of(context);
+    final minutes = s.data.reminderMinutes;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _Toggle(l.settingsReminder, minutes != null, _toggle),
+      if (minutes != null)
+        InkWell(
+          onTap: _pickTime,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(children: [
+              Expanded(child: Text(l.settingsReminderAt(formatMinutes(context, minutes)), style: Type.caption)),
+              Icon(Icons.schedule_rounded, color: accentOf(context)),
+            ]),
+          ),
+        ),
+      if (_note != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_note!, style: Type.caption)),
+    ]);
   }
 }

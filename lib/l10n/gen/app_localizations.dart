@@ -741,6 +741,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Protect your streak'**
   String get protectStreak;
+
+  /// No description provided for @reminderOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A gentle reminder?'**
+  String get reminderOfferTitle;
+
+  /// No description provided for @reminderOfferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We can send one quiet note each day at {time}, when your new board is ready. You can change the time or turn it off in Settings.'**
+  String reminderOfferBody(String time);
+
+  /// No description provided for @reminderYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, remind me'**
+  String get reminderYes;
+
+  /// No description provided for @reminderNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s board is ready'**
+  String get reminderNotifTitle;
+
+  /// No description provided for @reminderNotifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A fresh board is waiting whenever you like.'**
+  String get reminderNotifBody;
+
+  /// No description provided for @reminderNotifBodyStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'A fresh board is waiting. You\'re on a {count}-day streak.'**
+  String reminderNotifBodyStreak(int count);
+
+  /// No description provided for @settingsReminderAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day at {time}'**
+  String settingsReminderAt(String time);
+
+  /// No description provided for @settingsReminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsReminderOff;
+
+  /// No description provided for @settingsReminderDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for this app. You can allow them in your device\'s Settings.'**
+  String get settingsReminderDenied;
 }
 
 class _AppLocalizationsDelegate

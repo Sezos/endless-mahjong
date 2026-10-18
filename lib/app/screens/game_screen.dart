@@ -8,6 +8,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../services/audio_service.dart';
 import '../../services/screen_awake.dart';
 import '../app.dart';
+import '../state/engagement.dart';
 import '../state/game_controller.dart';
 import '../theme/design.dart';
 import '../theme/themes.dart';
@@ -162,6 +163,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final next = await showWinSheet(context, win, mode, nextLevel: mode == GameMode.level ? s.data.level : null);
     _sheetOpen = false;
     if (!mounted) return;
+    s.rescheduleReminder();
+    if (mode != GameMode.tutorial) await _afterWinPrompts(nextLevel: next && mode == GameMode.level ? s.data.level : null);
+    if (!mounted) return;
     if (mode == GameMode.level || mode == GameMode.tutorial) {
       if (next) {
         if (mode == GameMode.tutorial) {
@@ -177,6 +181,33 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     }
     c.closeBoard();
     _goHome();
+  }
+
+  /// At most one gentle ask after a win: the daily-reminder offer (once, to a returning player) or the store
+  /// rating sheet (rarely). Never right before a between-board ad.
+  Future<void> _afterWinPrompts({int? nextLevel}) async {
+    final d = s.data;
+    final nowUtc = DateTime.now().toUtc().millisecondsSinceEpoch;
+    if (s.reminder != null &&
+        reminderOfferDue(asked: d.reminderAsked, reminderMinutes: d.reminderMinutes, wins: d.wins, firstOpenUtcMs: d.firstOpenUtcMs, nowUtcMs: nowUtc)) {
+      d.reminderAsked = true;
+      await s.save();
+      final minutes = suggestedReminderMinutes(DateTime.now());
+      if (!mounted) return;
+      final yes = await showReminderOffer(context, formatMinutes(context, minutes));
+      if (yes && await s.reminder!.requestPermission()) {
+        d.reminderMinutes = minutes;
+        await s.save();
+        await s.rescheduleReminder();
+      }
+      return;
+    }
+    final adNext = nextLevel != null && s.interstitials.due(nextLevel);
+    if (s.review != null && !adNext && reviewDue(wins: d.wins, asksUtcMs: d.reviewAsksUtcMs, nowUtcMs: nowUtc)) {
+      d.reviewAsksUtcMs.add(nowUtc);
+      await s.save();
+      await s.review!.request();
+    }
   }
 
   Future<void> _showStuck() async {

@@ -12,6 +12,8 @@ import 'core/remote_config.dart';
 import 'firebase_options.dart';
 import 'services/admob_ads_service.dart';
 import 'services/analytics_service.dart';
+import 'services/reminder_service.dart';
+import 'services/review_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -53,6 +55,11 @@ Future<void> main() async {
     ads.addListener(onAds);
   }
   services.game.restore();
+  if (useAdMob) {
+    services.reminder = ReminderService();
+    services.review = ReviewService();
+    services.rescheduleReminder(); // refresh the week's text and today's skip
+  }
   runApp(MahjongApp(services: services, start: start));
   // Ads and consent wait for the first won board (D7); after that, every launch starts them once the UI is up.
   if (useAdMob && data.tutorialDone) WidgetsBinding.instance.addPostFrameCallback((_) => services.ads.start());

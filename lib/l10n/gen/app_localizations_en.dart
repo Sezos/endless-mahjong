@@ -398,4 +398,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get protectStreak => 'Protect your streak';
+
+  @override
+  String get reminderOfferTitle => 'A gentle reminder?';
+
+  @override
+  String reminderOfferBody(String time) {
+    return 'We can send one quiet note each day at $time, when your new board is ready. You can change the time or turn it off in Settings.';
+  }
+
+  @override
+  String get reminderYes => 'Yes, remind me';
+
+  @override
+  String get reminderNotifTitle => 'Today\'s board is ready';
+
+  @override
+  String get reminderNotifBody => 'A fresh board is waiting whenever you like.';
+
+  @override
+  String reminderNotifBodyStreak(int count) {
+    return 'A fresh board is waiting. You\'re on a $count-day streak.';
+  }
+
+  @override
+  String settingsReminderAt(String time) {
+    return 'Every day at $time';
+  }
+
+  @override
+  String get settingsReminderOff => 'Off';
+
+  @override
+  String get settingsReminderDenied =>
+      'Notifications are off for this app. You can allow them in your device\'s Settings.';
 }

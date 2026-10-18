@@ -43,6 +43,10 @@ class SaveData {
   Map<String, int> dailyTimesMs; // key: YYYY-MM-DD
   Set<String> weeklyDone; // ISO week keys
   Map<String, Object?>? current; // in-progress board snapshot (GameController)
+  int wins; // boards won, all modes except the tutorial
+  List<int> reviewAsksUtcMs; // when the store rating prompt was requested
+  bool reminderAsked; // the daily-reminder offer was shown once
+  int? reminderMinutes; // daily reminder time, minutes after local midnight; null = off
 
   SaveData({
     required this.settings,
@@ -55,9 +59,14 @@ class SaveData {
     Map<String, int>? dailyTimesMs,
     Set<String>? weeklyDone,
     this.current,
+    this.wins = 0,
+    List<int>? reviewAsksUtcMs,
+    this.reminderAsked = false,
+    this.reminderMinutes,
   })  : bestTimesMs = bestTimesMs ?? {},
         dailyTimesMs = dailyTimesMs ?? {},
-        weeklyDone = weeklyDone ?? {};
+        weeklyDone = weeklyDone ?? {},
+        reviewAsksUtcMs = reviewAsksUtcMs ?? [];
 
   static String newInstallId([Random? random]) {
     final r = random ?? Random.secure();
@@ -78,6 +87,10 @@ class SaveData {
         'dailyTimesMs': dailyTimesMs,
         'weeklyDone': weeklyDone.toList()..sort(),
         'current': current,
+        'wins': wins,
+        'reviewAsksUtcMs': reviewAsksUtcMs,
+        'reminderAsked': reminderAsked,
+        'reminderMinutes': reminderMinutes,
       };
 
   String encode() => jsonEncode(toJson());
@@ -100,6 +113,10 @@ class SaveData {
         dailyTimesMs: ((j['dailyTimesMs'] as Map?) ?? const {}).cast<String, int>(),
         weeklyDone: ((j['weeklyDone'] as List?) ?? const []).cast<String>().toSet(),
         current: (j['current'] as Map?)?.cast<String, Object?>(),
+        wins: j['wins'] as int? ?? 0,
+        reviewAsksUtcMs: ((j['reviewAsksUtcMs'] as List?) ?? const []).cast<int>().toList(),
+        reminderAsked: j['reminderAsked'] as bool? ?? false,
+        reminderMinutes: j['reminderMinutes'] as int?,
       );
     } catch (_) {
       return SaveData.fresh();

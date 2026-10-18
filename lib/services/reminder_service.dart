@@ -1,0 +1,79 @@
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
+/// The opt-in daily reminder (1.1). One quiet note a day at the player's chosen time, never on a day the daily
+/// board is already done, and nothing at all until the player says yes. The next 7 days are scheduled one by one,
+/// and rescheduled whenever the app opens or a board is won, so the text and the skipped days stay right.
+class ReminderService {
+  final _plugin = FlutterLocalNotificationsPlugin();
+  bool _ready = false;
+  static const _channel = AndroidNotificationDetails('daily_board', 'Daily board',
+      channelDescription: "One gentle note a day when the new board is ready", importance: Importance.defaultImportance);
+
+  Future<void> init() async {
+    if (_ready) return;
+    try {
+      tzdata.initializeTimeZones();
+      final local = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(local.identifier));
+      await _plugin.initialize(
+        settings: const InitializationSettings(
+          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          iOS: DarwinInitializationSettings(requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
+        ),
+      );
+      _ready = true;
+    } catch (e) {
+      debugPrint('reminder: init failed: $e');
+    }
+  }
+
+  /// Asks the system for permission (only after the player said yes in our own sheet).
+  Future<bool> requestPermission() async {
+    await init();
+    try {
+      if (Platform.isIOS) {
+        return await _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
+                ?.requestPermissions(alert: true, sound: true) ??
+            false;
+      }
+      return await _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+              ?.requestNotificationsPermission() ??
+          false;
+    } catch (e) {
+      debugPrint('reminder: permission failed: $e');
+      return false;
+    }
+  }
+
+  /// Schedules the next 7 reminders at [minutes] after local midnight; today is skipped when [doneToday].
+  Future<void> schedule({required int minutes, required bool doneToday, required String title,
+      required String Function(int day) bodyFor}) async {
+    await init();
+    if (!_ready) return;
+    await _plugin.cancelAll();
+    final now = tz.TZDateTime.now(tz.local);
+    for (var d = 0; d < 7; d++) {
+      final at = tz.TZDateTime(tz.local, now.year, now.month, now.day + d, minutes ~/ 60, minutes % 60);
+      if (!at.isAfter(now) || (d == 0 && doneToday)) continue;
+      await _plugin.zonedSchedule(
+        id: d,
+        title: title,
+        body: bodyFor(d),
+        scheduledDate: at,
+        notificationDetails: const NotificationDetails(android: _channel, iOS: DarwinNotificationDetails(presentSound: true)),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    }
+  }
+
+  Future<void> cancel() async {
+    await init();
+    if (_ready) await _plugin.cancelAll();
+  }
+}

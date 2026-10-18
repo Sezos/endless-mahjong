@@ -45,3 +45,8 @@ class ThemedBackground extends StatelessWidget {
     ]);
   }
 }
+
+/// A time of day from minutes after midnight, in the device's own style (9:30 AM or 09:30).
+String formatMinutes(BuildContext context, int minutes) =>
+    MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+        alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context));
