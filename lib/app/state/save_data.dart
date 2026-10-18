@@ -1,0 +1,108 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/daily.dart';
+import 'settings.dart';
+
+/// Where the save document lives. [PrefsSaveStore] in the app, [MemorySaveStore] in tests.
+abstract class SaveStore {
+  Future<String?> read();
+  Future<void> write(String json);
+}
+
+class PrefsSaveStore implements SaveStore {
+  static const key = 'save.v1';
+  @override
+  Future<String?> read() async => (await SharedPreferences.getInstance()).getString(key);
+  @override
+  Future<void> write(String json) async => (await SharedPreferences.getInstance()).setString(key, json);
+}
+
+class MemorySaveStore implements SaveStore {
+  String? value;
+  MemorySaveStore([this.value]);
+  @override
+  Future<String?> read() async => value;
+  @override
+  Future<void> write(String json) async => value = json;
+}
+
+/// One versioned JSON document holding everything the player has (spec §2).
+class SaveData {
+  static const version = 1;
+
+  final Settings settings;
+  int level;
+  bool tutorialDone;
+  String installId; // random, never tied to a person; buckets experiments
+  int? firstOpenUtcMs;
+  StreakState streak;
+  Map<String, int> bestTimesMs; // key: "tiles:<count>" for levels, "daily", "weekly"
+  Map<String, int> dailyTimesMs; // key: YYYY-MM-DD
+  Set<String> weeklyDone; // ISO week keys
+  Map<String, Object?>? current; // in-progress board snapshot (GameController)
+
+  SaveData({
+    required this.settings,
+    this.level = 1,
+    this.tutorialDone = false,
+    required this.installId,
+    this.firstOpenUtcMs,
+    this.streak = StreakState.initial,
+    Map<String, int>? bestTimesMs,
+    Map<String, int>? dailyTimesMs,
+    Set<String>? weeklyDone,
+    this.current,
+  })  : bestTimesMs = bestTimesMs ?? {},
+        dailyTimesMs = dailyTimesMs ?? {},
+        weeklyDone = weeklyDone ?? {};
+
+  static String newInstallId([Random? random]) {
+    final r = random ?? Random.secure();
+    return List.generate(16, (_) => r.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+  }
+
+  factory SaveData.fresh() => SaveData(settings: Settings(), installId: newInstallId());
+
+  Map<String, Object?> toJson() => {
+        'version': version,
+        'settings': settings.toJson(),
+        'level': level,
+        'tutorialDone': tutorialDone,
+        'installId': installId,
+        'firstOpenUtcMs': firstOpenUtcMs,
+        'streak': streak.toJson(),
+        'bestTimesMs': bestTimesMs,
+        'dailyTimesMs': dailyTimesMs,
+        'weeklyDone': weeklyDone.toList()..sort(),
+        'current': current,
+      };
+
+  String encode() => jsonEncode(toJson());
+
+  /// Reads any saved version; unknown or broken documents start fresh rather than crash.
+  static SaveData decode(String? source) {
+    if (source == null || source.isEmpty) return SaveData.fresh();
+    try {
+      final j = jsonDecode(source) as Map<String, Object?>;
+      final v = j['version'] as int? ?? 0;
+      if (v > version) return SaveData.fresh();
+      return SaveData(
+        settings: Settings.fromJson((j['settings'] as Map?)?.cast<String, Object?>() ?? const {}),
+        level: (j['level'] as int?) ?? 1,
+        tutorialDone: j['tutorialDone'] as bool? ?? false,
+        installId: j['installId'] as String? ?? newInstallId(),
+        firstOpenUtcMs: j['firstOpenUtcMs'] as int?,
+        streak: j['streak'] == null ? StreakState.initial : StreakState.fromJson((j['streak'] as Map).cast<String, Object?>()),
+        bestTimesMs: ((j['bestTimesMs'] as Map?) ?? const {}).cast<String, int>(),
+        dailyTimesMs: ((j['dailyTimesMs'] as Map?) ?? const {}).cast<String, int>(),
+        weeklyDone: ((j['weeklyDone'] as List?) ?? const []).cast<String>().toSet(),
+        current: (j['current'] as Map?)?.cast<String, Object?>(),
+      );
+    } catch (_) {
+      return SaveData.fresh();
+    }
+  }
+}

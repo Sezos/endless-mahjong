@@ -1,0 +1,578 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'gen/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Endless Mahjong'**
+  String get appTitle;
+
+  /// No description provided for @play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get play;
+
+  /// No description provided for @levelN.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {n}'**
+  String levelN(int n);
+
+  /// No description provided for @openPairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open pairs: {n}'**
+  String openPairs(int n);
+
+  /// No description provided for @daily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily board'**
+  String get daily;
+
+  /// No description provided for @dailyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get dailyDone;
+
+  /// No description provided for @dailyBeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Beat {time}'**
+  String dailyBeat(String time);
+
+  /// No description provided for @dailyNew.
+  ///
+  /// In en, this message translates to:
+  /// **'A new board every day'**
+  String get dailyNew;
+
+  /// No description provided for @weekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly board'**
+  String get weekly;
+
+  /// No description provided for @weeklyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done this week'**
+  String get weeklyDone;
+
+  /// No description provided for @streakDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{No streak yet} =1{1 day in a row} other{{n} days in a row}}'**
+  String streakDays(int n);
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @themes.
+  ///
+  /// In en, this message translates to:
+  /// **'Themes'**
+  String get themes;
+
+  /// No description provided for @shop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get shop;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint'**
+  String get hint;
+
+  /// No description provided for @shuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get shuffle;
+
+  /// No description provided for @freeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} free'**
+  String freeCount(int n);
+
+  /// No description provided for @video.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get video;
+
+  /// No description provided for @noneLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'None left'**
+  String get noneLeft;
+
+  /// No description provided for @blockedCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'This tile is covered.'**
+  String get blockedCovered;
+
+  /// No description provided for @blockedSides.
+  ///
+  /// In en, this message translates to:
+  /// **'Both sides are blocked.'**
+  String get blockedSides;
+
+  /// No description provided for @stuckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No pairs are open.'**
+  String get stuckTitle;
+
+  /// No description provided for @stuckBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can mix the tiles, clear a few from the top, or start this board again.'**
+  String get stuckBody;
+
+  /// No description provided for @stuckShuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle the tiles'**
+  String get stuckShuffle;
+
+  /// No description provided for @stuckShuffleImpossible.
+  ///
+  /// In en, this message translates to:
+  /// **'The last tiles are stacked, so they can\'t be shuffled.'**
+  String get stuckShuffleImpossible;
+
+  /// No description provided for @stuckContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear 6 tiles from the top'**
+  String get stuckContinue;
+
+  /// No description provided for @stuckRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start this board again'**
+  String get stuckRestart;
+
+  /// No description provided for @watchTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a short video for a hint?'**
+  String get watchTitleHint;
+
+  /// No description provided for @watchTitleShuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a short video to shuffle?'**
+  String get watchTitleShuffle;
+
+  /// No description provided for @watchTitleUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a short video to undo?'**
+  String get watchTitleUndo;
+
+  /// No description provided for @watchTitleContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a short video to clear 6 tiles?'**
+  String get watchTitleContinue;
+
+  /// No description provided for @watchTitleFreeze.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a short video for a streak freeze?'**
+  String get watchTitleFreeze;
+
+  /// No description provided for @watchVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch video'**
+  String get watchVideo;
+
+  /// No description provided for @noThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'No thanks'**
+  String get noThanks;
+
+  /// No description provided for @winTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Board cleared!'**
+  String get winTitle;
+
+  /// No description provided for @winScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score {n}'**
+  String winScore(int n);
+
+  /// No description provided for @winTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time {time}'**
+  String winTime(String time);
+
+  /// No description provided for @winBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best {time}'**
+  String winBest(String time);
+
+  /// No description provided for @winNewBest.
+  ///
+  /// In en, this message translates to:
+  /// **'New best time!'**
+  String get winNewBest;
+
+  /// No description provided for @nextBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Next board'**
+  String get nextBoard;
+
+  /// No description provided for @backHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to home'**
+  String get backHome;
+
+  /// No description provided for @tutorial1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap two matching tiles.'**
+  String get tutorial1;
+
+  /// No description provided for @tutorial2.
+  ///
+  /// In en, this message translates to:
+  /// **'A tile is free when nothing is on it and one side is open.'**
+  String get tutorial2;
+
+  /// No description provided for @tutorial3.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint, Shuffle and Undo are here.'**
+  String get tutorial3;
+
+  /// No description provided for @tutorialNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get tutorialNext;
+
+  /// No description provided for @tutorialGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get tutorialGotIt;
+
+  /// No description provided for @settingsTileSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile size'**
+  String get settingsTileSize;
+
+  /// No description provided for @settingsTileSizeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Bigger tiles mean smaller boards.'**
+  String get settingsTileSizeNote;
+
+  /// No description provided for @sizeStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get sizeStandard;
+
+  /// No description provided for @sizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get sizeLarge;
+
+  /// No description provided for @sizeLargest.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest'**
+  String get sizeLargest;
+
+  /// No description provided for @settingsTileStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile style'**
+  String get settingsTileStyle;
+
+  /// No description provided for @styleClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get styleClassic;
+
+  /// No description provided for @styleShapes.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple shapes'**
+  String get styleShapes;
+
+  /// No description provided for @settingsHighContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast'**
+  String get settingsHighContrast;
+
+  /// No description provided for @settingsLeftHanded.
+  ///
+  /// In en, this message translates to:
+  /// **'Left-handed buttons'**
+  String get settingsLeftHanded;
+
+  /// No description provided for @settingsMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get settingsMusic;
+
+  /// No description provided for @settingsSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound effects'**
+  String get settingsSounds;
+
+  /// No description provided for @settingsHaptics.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get settingsHaptics;
+
+  /// No description provided for @settingsAutoFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the board for me when every tile is free'**
+  String get settingsAutoFinish;
+
+  /// No description provided for @settingsReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder'**
+  String get settingsReminder;
+
+  /// No description provided for @settingsHowItWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'How this game works'**
+  String get settingsHowItWorks;
+
+  /// No description provided for @settingsPrivacyChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy choices'**
+  String get settingsPrivacyChoices;
+
+  /// No description provided for @settingsReportAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Report an ad'**
+  String get settingsReportAd;
+
+  /// No description provided for @settingsSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and support'**
+  String get settingsSupport;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settingsPrivacy;
+
+  /// No description provided for @settingsTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get settingsTerms;
+
+  /// No description provided for @settingsRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get settingsRestore;
+
+  /// No description provided for @settingsManageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get settingsManageSub;
+
+  /// No description provided for @howItWorksBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every board can be cleared as it is dealt.\n\n\"Open pairs\" counts the matches you can make right now. It is always true.\n\nShuffle and \"Clear 6 tiles\" deal the remaining tiles again so the board can still be cleared. They never happen unless you ask.\n\nAds only appear between boards, never while you play.\n\nNothing about you, your country or your purchases changes the boards you get.'**
+  String get howItWorksBody;
+
+  /// No description provided for @streakFreeze.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak freeze'**
+  String get streakFreeze;
+
+  /// No description provided for @streakFreezeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A freeze keeps your streak if you miss one day.'**
+  String get streakFreezeBody;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}
