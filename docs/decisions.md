@@ -202,3 +202,33 @@ accessibility-review skill and Apple HIG references) found 37 issues; all were t
   reading order with "hint" in labels; 60 pt round buttons; disabled Undo says "Nothing yet".
 - Not taken: the slashed zero. Atkinson Hyperlegible draws 0 with a slash on purpose (to tell 0 from O); kept.
 - Not taken yet: renaming "Open pairs" (brief's wording; the tutorial explains it).
+
+### D18. Themes, tile sets and icons as the things we sell; Remove Ads becomes Premium (18 Oct, Badral)
+Badral's idea, agreed the same evening. Cosmetics are the most honest thing to sell: they never touch the
+board, hints or odds. Replaces the Remove Ads product in D6 at the same price.
+
+| Tier | Gets |
+|---|---|
+| Free | Garden (default) and Beach themes; Classic tiles; every accessibility set (Simple shapes, high contrast, colour-blind patterns); Winter is free for everyone through December |
+| Earned | Mountain lake after 7 daily boards (any days); the first new tile set after 10 weekly boards |
+| **Premium**, one-time $5.99 (`endlessmahjong.premium`, non-consumable) | No banners or between-board ads; every theme and tile set in the Premium collection, including ones added later; alternate app icons (iOS only) |
+| **Gold**, $5.99/month or $19.99/year (D6) | Everything in Premium, unlimited hints, and each new monthly theme on its release day |
+
+Rules:
+- **Legibility is never sold.** Classic, Simple shapes, high contrast and colour-blind patterns stay free.
+  Every paid tile set passes the same tests as Classic (glyph contrast ≥ 3:1, corner index ≥ 17 pt).
+- **Earned goals count total play, never consecutive days.** A missed day never locks anyone out.
+  Earned items are not for sale, so they mean something; they unlock for everyone who plays, payers included.
+- **New monthly themes are Gold-only for 90 days, then join the Premium collection.** One-time buyers keep
+  getting value; Gold has a reason to exist that satisfies Apple 3.1.2 (ongoing value).
+- **Offers stay in the Shop and Settings** (D7). A locked theme shows its real preview with a small lock and
+  two choices: "Try it for one board" (optional video, asks first, grants after 5 s if the ad fails) or "See
+  Premium". No pop-ups.
+- **The honesty rule holds:** what is locked, the price and when the Shop is suggested depend on level only,
+  never on ad value, country, spend or ad-watch history.
+- **App icons on iOS only** (`setAlternateIconName`). Android's activity-alias switch can break home-screen
+  shortcuts, so Android keeps one icon.
+- **Copy:** "Premium: no banners or between-board ads, every theme and tile set, extra app icons. One-time
+  purchase. Optional videos for extra hints stay." Restore Purchases sits beside it.
+- Ads still carry most revenue (brief); this lifts purchase rates and gives long-term goals. Built in M2
+  with the rest of the in-app purchase work.
