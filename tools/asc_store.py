@@ -3,6 +3,7 @@
   tools/python.sh tools/asc.py store apply [--dry-run]     name, category, age rating, rights, version, text, review, price, availability
   tools/python.sh tools/asc.py store screenshots <dir>     <dir>/iphone/*.png (2796x1290), <dir>/ipad/*.png (2732x2048), replacing the sets
   tools/python.sh tools/asc.py store attach <build>        attach a VALID build to the editable version
+  tools/python.sh tools/asc.py store locales [--dry-run]   name, subtitle and version text in every other language folder
   tools/python.sh tools/asc.py store check                 list what submission still needs (exit 1 if anything)
   tools/python.sh tools/asc.py store submit --privacy-confirmed
                                                            submit for review; only after STATUS records Badral's "privacy published"
@@ -144,6 +145,55 @@ def locale_record(api, path):
 
 def en_us_version_localization(api, version_id):
     return locale_record(api, "/appStoreVersions/%s/appStoreVersionLocalizations" % version_id)
+
+
+LOCALE_TEXTS = ("name", "subtitle", "description", "keywords", "promotional_text")
+
+
+def load_locales(store=STORE):
+    """{locale: texts} for every language folder besides en-US that has a name (en-US is set by apply)."""
+    result = {}
+    for locale in sorted(os.listdir(store)):
+        folder = os.path.join(store, locale)
+        if locale == "en-US" or not os.path.isfile(os.path.join(folder, "name.txt")):
+            continue
+        texts = {}
+        for key in LOCALE_TEXTS:
+            with open(os.path.join(folder, key + ".txt"), encoding="utf-8") as handle:
+                texts[key] = handle.read().strip()
+        result[locale] = texts
+    return result
+
+
+def apply_locales(api, app, listing, locales, dry_run=False):
+    """Creates or updates each language's name/subtitle and version text; screenshots fall back to en-US.
+    What's New is left out: Apple does not take it on a first version."""
+    info = app_info(api, app)
+    version = editable_version(api, app)
+    info_path = "/appInfos/%s/appInfoLocalizations" % info["id"]
+    version_path = "/appStoreVersions/%s/appStoreVersionLocalizations" % version["id"]
+    changes = []
+
+    def put(kind, path, parent_key, parent_kind, parent_id, attributes_for):
+        # Read fresh each time: creating an app info language makes Apple add that language's version record too.
+        have = {r["attributes"].get("locale"): r["id"] for r in request(api, "GET", path).get("data", [])}
+        for locale, texts in locales.items():
+            existing, attributes = have.get(locale), attributes_for(texts)
+            if dry_run:
+                pass
+            elif existing:
+                request(api, "PATCH", "/%s/%s" % (kind, existing), body(kind, existing, attributes))
+            else:
+                request(api, "POST", "/" + kind, body(kind, attributes=dict(attributes, locale=locale),
+                                                      relationships={parent_key: link(parent_kind, parent_id)}))
+            changes.append("%s %s %s" % (locale, "updated" if existing else "created", kind))
+
+    put("appInfoLocalizations", info_path, "appInfo", "appInfos", info["id"],
+        lambda t: {"name": t["name"], "subtitle": t["subtitle"], "privacyPolicyUrl": listing["privacy_url"]})
+    put("appStoreVersionLocalizations", version_path, "appStoreVersion", "appStoreVersions", version["id"],
+        lambda t: {"description": t["description"], "keywords": t["keywords"], "promotionalText": t["promotional_text"],
+                   "supportUrl": listing["support_url"], "marketingUrl": listing["marketing_url"]})
+    return changes
 
 
 def body(kind, rid=None, attributes=None, relationships=None):
@@ -426,6 +476,11 @@ def main(api, app, argv):
             dry_run = "--dry-run" in rest
             for change in apply(api, app, load_listing(), load_contact(), dry_run=dry_run):
                 print(("would set " if dry_run else "set ") + change)
+            return 0
+        if command == "locales":
+            dry_run = "--dry-run" in rest
+            for change in apply_locales(api, app, load_listing(), load_locales(), dry_run=dry_run):
+                print(("would: " if dry_run else "") + change)
             return 0
         if command == "check":
             missing = check(api, app, load_listing())

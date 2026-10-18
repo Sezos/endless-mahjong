@@ -224,6 +224,48 @@ class Apply(unittest.TestCase):
         self.assertIn("***", text)
 
 
+class Locales(unittest.TestCase):
+    TEXTS = {"name": "Endless Mahjong: Große Steine", "subtitle": "Ohne Zeitdruck", "description": "Große Steine.",
+             "keywords": "solitär", "promotional_text": "Kein Zeitdruck."}
+
+    def test_creates_missing_languages_and_updates_existing_ones(self):
+        api = scripted()
+        api.on("GET", "/appInfos/info1/appInfoLocalizations",
+               {"data": [{"id": "iloc", "attributes": {"locale": "en-US"}}, {"id": "iloc-fr", "attributes": {"locale": "fr-FR"}}]})
+        changes = asc_store.apply_locales(api, APP, listing(), {"de-DE": self.TEXTS, "fr-FR": self.TEXTS})
+        self.assertEqual(changes, ["de-DE created appInfoLocalizations", "fr-FR updated appInfoLocalizations",
+                                   "de-DE created appStoreVersionLocalizations", "fr-FR created appStoreVersionLocalizations"])
+        writes = api.writes()
+        created = writes[0][2]["data"]
+        self.assertEqual((writes[0][0], writes[0][1]), ("POST", "/appInfoLocalizations"))
+        self.assertEqual(created["attributes"]["locale"], "de-DE")
+        self.assertEqual(created["relationships"]["appInfo"]["data"]["id"], "info1")
+        self.assertEqual((writes[1][0], writes[1][1]), ("PATCH", "/appInfoLocalizations/iloc-fr"))
+        self.assertNotIn("locale", writes[1][2]["data"]["attributes"])
+        self.assertEqual(writes[2][2]["data"]["relationships"]["appStoreVersion"]["data"]["id"], "ver1")
+        self.assertNotIn("whatsNew", writes[2][2]["data"]["attributes"])
+
+    def test_version_records_apple_made_with_the_name_are_updated_not_created(self):
+        api = scripted()
+        api.on("GET", "/appStoreVersions/ver1/appStoreVersionLocalizations",
+               {"data": [{"id": "vloc", "attributes": {"locale": "en-US"}}, {"id": "vloc-de", "attributes": {"locale": "de-DE"}}]})
+        changes = asc_store.apply_locales(api, APP, listing(), {"de-DE": self.TEXTS})
+        self.assertEqual(changes[-1], "de-DE updated appStoreVersionLocalizations")
+        self.assertEqual(api.writes()[-1][:2], ("PATCH", "/appStoreVersionLocalizations/vloc-de"))
+
+    def test_dry_run_writes_nothing(self):
+        api = scripted()
+        changes = asc_store.apply_locales(api, APP, listing(), {"de-DE": self.TEXTS}, dry_run=True)
+        self.assertEqual(len(changes), 2)
+        self.assertEqual(api.writes(), [])
+
+    def test_repository_languages_load_without_english(self):
+        locales = asc_store.load_locales()
+        self.assertNotIn("en-US", locales)
+        self.assertIn("de-DE", locales)
+        self.assertTrue(all(set(t) == set(asc_store.LOCALE_TEXTS) for t in locales.values()))
+
+
 class Check(unittest.TestCase):
     def complete(self):
         api = scripted(review_detail={"id": "rd1", "attributes": {"contactFirstName": "A", "contactLastName": "B",
