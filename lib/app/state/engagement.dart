@@ -6,8 +6,9 @@ const _day = 24 * 60 * 60 * 1000;
 
 /// The store rating prompt: after the third win at the earliest, at most twice a year, never within 120 days of
 /// the last ask (Apple shows its sheet at most three times a year anyway; we ask less).
-bool reviewDue({required int wins, required List<int> asksUtcMs, required int nowUtcMs}) {
+bool reviewDue({required int wins, required List<int> asksUtcMs, required int nowUtcMs, int? firstOpenUtcMs}) {
   if (wins < 3) return false;
+  if (firstOpenUtcMs == null || nowUtcMs - firstOpenUtcMs < 20 * 60 * 60 * 1000) return false; // never on the first day
   final lastYear = asksUtcMs.where((t) => nowUtcMs - t < 365 * _day).toList();
   if (lastYear.length >= 2) return false;
   return lastYear.every((t) => nowUtcMs - t >= 120 * _day);

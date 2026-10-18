@@ -22,7 +22,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     final l = AppLocalizations.of(context);
-    final theme = themeById(s.data.settings.themeId);
+    final theme = themeById(s.activeThemeId);
     void open(GameMode m) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => GameScreen(mode: m)));
 
     return Scaffold(

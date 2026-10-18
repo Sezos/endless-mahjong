@@ -20,6 +20,7 @@ class ShopScreen extends StatelessWidget {
     final s = AppScope.of(context);
     final l = AppLocalizations.of(context);
     final shop = s.purchases;
+    if (shop != null && shop.premium == null) WidgetsBinding.instance.addPostFrameCallback((_) => shop.retryIfMissing());
     return PaperPage(
       title: l.shopTitle,
       child: ListenableBuilder(

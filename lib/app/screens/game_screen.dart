@@ -137,6 +137,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (_sheetOpen) return;
     if (c.win != null) {
       _sheetOpen = true;
+      s.refreshOutside(); // today's reminder and the widget, even if the app is closed on the win sheet
       s.audio.play(Sfx.win);
       s.audio.haptic(Haptic.win);
       // Let the last pair float away and the bloom rise before the sheet (a moment, not a pop-up).
@@ -164,7 +165,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final next = await showWinSheet(context, win, mode, nextLevel: mode == GameMode.level ? s.data.level : null);
     _sheetOpen = false;
     if (!mounted) return;
-    s.refreshOutside();
+    if (s.trialThemeId != null) setState(() => s.trialThemeId = null); // a tried theme lasts one board
     if (mode != GameMode.tutorial) await _afterWinPrompts(nextLevel: next && mode == GameMode.level ? s.data.level : null);
     if (!mounted) return;
     if (mode == GameMode.level || mode == GameMode.tutorial) {
@@ -204,7 +205,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       return;
     }
     final adNext = nextLevel != null && s.interstitials.due(nextLevel);
-    if (s.review != null && !adNext && reviewDue(wins: d.wins, asksUtcMs: d.reviewAsksUtcMs, nowUtcMs: nowUtc)) {
+    if (s.review != null && !adNext && reviewDue(wins: d.wins, asksUtcMs: d.reviewAsksUtcMs, nowUtcMs: nowUtc, firstOpenUtcMs: d.firstOpenUtcMs)) {
       d.reviewAsksUtcMs.add(nowUtc);
       await s.save();
       await s.review!.request();

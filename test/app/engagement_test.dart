@@ -8,16 +8,17 @@ const day = 24 * 60 * 60 * 1000;
 void main() {
   final now = DateTime.utc(2026, 11, 1).millisecondsSinceEpoch;
 
-  test('review_waits_for_the_third_win', () {
-    expect(reviewDue(wins: 2, asksUtcMs: [], nowUtcMs: now), isFalse);
-    expect(reviewDue(wins: 3, asksUtcMs: [], nowUtcMs: now), isTrue);
+  test('review_waits_for_the_third_win_and_never_on_the_first_day', () {
+    expect(reviewDue(wins: 2, asksUtcMs: [], nowUtcMs: now, firstOpenUtcMs: now - 2 * day), isFalse);
+    expect(reviewDue(wins: 3, asksUtcMs: [], nowUtcMs: now, firstOpenUtcMs: now - 2 * day), isTrue);
+    expect(reviewDue(wins: 5, asksUtcMs: [], nowUtcMs: now, firstOpenUtcMs: now - 3 * 60 * 60 * 1000), isFalse);
   });
 
   test('review_never_within_120_days_and_at_most_twice_a_year', () {
-    expect(reviewDue(wins: 9, asksUtcMs: [now - 100 * day], nowUtcMs: now), isFalse);
-    expect(reviewDue(wins: 9, asksUtcMs: [now - 130 * day], nowUtcMs: now), isTrue);
-    expect(reviewDue(wins: 9, asksUtcMs: [now - 300 * day, now - 150 * day], nowUtcMs: now), isFalse);
-    expect(reviewDue(wins: 9, asksUtcMs: [now - 400 * day, now - 150 * day], nowUtcMs: now), isTrue);
+    expect(reviewDue(wins: 9, asksUtcMs: [now - 100 * day], nowUtcMs: now, firstOpenUtcMs: 0), isFalse);
+    expect(reviewDue(wins: 9, asksUtcMs: [now - 130 * day], nowUtcMs: now, firstOpenUtcMs: 0), isTrue);
+    expect(reviewDue(wins: 9, asksUtcMs: [now - 300 * day, now - 150 * day], nowUtcMs: now, firstOpenUtcMs: 0), isFalse);
+    expect(reviewDue(wins: 9, asksUtcMs: [now - 400 * day, now - 150 * day], nowUtcMs: now, firstOpenUtcMs: 0), isTrue);
   });
 
   test('reminder_offer_once_to_a_returning_player', () {

@@ -63,7 +63,7 @@ class ProgressScreen extends StatelessWidget {
         const SizedBox(height: 16),
         AppCard(
           child: Column(children: [
-            stat(l.progressStreak, '${d.streak.count}', Icons.spa_rounded),
+            stat(l.progressStreak, '${s.game.streak.count}', Icons.spa_rounded),
             stat(l.progressBestStreak, '${d.streak.best > d.streak.count ? d.streak.best : d.streak.count}', Icons.local_florist_rounded),
           ]),
         ),

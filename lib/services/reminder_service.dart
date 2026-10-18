@@ -19,8 +19,13 @@ class ReminderService {
     if (_ready) return;
     try {
       tzdata.initializeTimeZones();
-      final local = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(local.identifier));
+      try {
+        final local = await FlutterTimezone.getLocalTimezone();
+        tz.setLocalLocation(tz.getLocation(local.identifier));
+      } catch (e) {
+        debugPrint('reminder: unknown time zone, using UTC: $e'); // better a reminder an hour off than none
+        tz.setLocalLocation(tz.UTC);
+      }
       await _plugin.initialize(
         settings: const InitializationSettings(
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
@@ -36,6 +41,7 @@ class ReminderService {
   /// Asks the system for permission (only after the player said yes in our own sheet).
   Future<bool> requestPermission() async {
     await init();
+    if (!_ready) return false; // nothing could be scheduled anyway
     try {
       if (Platform.isIOS) {
         return await _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
@@ -56,7 +62,15 @@ class ReminderService {
       required String Function(int day) bodyFor}) async {
     await init();
     if (!_ready) return;
-    await _plugin.cancelAll();
+    try {
+      await _plugin.cancelAll();
+      await _scheduleWeek(minutes, doneToday, title, bodyFor);
+    } catch (e) {
+      debugPrint('reminder: scheduling failed: $e');
+    }
+  }
+
+  Future<void> _scheduleWeek(int minutes, bool doneToday, String title, String Function(int day) bodyFor) async {
     final now = tz.TZDateTime.now(tz.local);
     for (var d = 0; d < 7; d++) {
       final at = tz.TZDateTime(tz.local, now.year, now.month, now.day + d, minutes ~/ 60, minutes % 60);
@@ -74,6 +88,13 @@ class ReminderService {
 
   Future<void> cancel() async {
     await init();
-    if (_ready) await _plugin.cancelAll();
+    try {
+      if (_ready) await _plugin.cancelAll();
+    } catch (e) {
+      debugPrint('reminder: cancel failed: $e');
+    }
   }
+
+  /// Whether reminders can actually be scheduled on this device (Settings uses it before showing "on").
+  bool get ready => _ready;
 }

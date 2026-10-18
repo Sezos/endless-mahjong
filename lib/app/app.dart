@@ -31,7 +31,13 @@ class AppServices {
   PurchaseService? purchases;
   /// A theme tried for one board with a short video; used by the next board only.
   String? trialThemeId;
-  String get boardThemeId => trialThemeId ?? data.settings.themeId;
+  String get boardThemeId => trialThemeId ?? activeThemeId;
+
+  /// The chosen theme if it is still open for this player (Winter after December, say), else the default.
+  String get activeThemeId {
+    final t = themeById(data.settings.themeId);
+    return themeLock(t, dailyBoards: data.dailyTimesMs.length, premium: data.premium, now: game.now()) is ThemeOpen ? t.id : gameThemes.first.id;
+  }
   /// The daily reminder and the store rating sheet: set in main() for the real app, null in tests.
   ReminderService? reminder;
   ReviewService? review;
@@ -41,7 +47,7 @@ class AppServices {
   /// Everything outside the app that shows the day: the reminder schedule and the home-screen widget.
   Future<void> refreshOutside() async {
     final today = dayKey(game.now());
-    await widget?.refresh(streak: data.streak.count, doneDay: data.dailyTimesMs.containsKey(today) ? today : null);
+    await widget?.refresh(streak: game.streak.count, doneDay: data.dailyTimesMs.containsKey(today) ? today : null);
     await rescheduleReminder();
   }
 
@@ -50,12 +56,13 @@ class AppServices {
     if (r == null) return;
     if (minutes == null) return r.cancel();
     final l = lookupAppLocalizations(const Locale('en'));
-    final streak = data.streak.count;
+    final streak = game.streak.count, doneToday = game.dailyDoneToday;
     await r.schedule(
       minutes: minutes,
-      doneToday: game.dailyDoneToday,
+      doneToday: doneToday,
       title: l.reminderNotifTitle,
-      bodyFor: (_) => streak >= 2 ? l.reminderNotifBodyStreak(streak) : l.reminderNotifBody,
+      // The streak is only true for the next reminder: today's (not yet played) or, once today is done, tomorrow's.
+      bodyFor: (d) => streak >= 2 && (d == 0 || (d == 1 && doneToday)) ? l.reminderNotifBodyStreak(streak) : l.reminderNotifBody,
     );
   }
 
@@ -115,7 +122,7 @@ class MahjongApp extends StatelessWidget {
       child: ListenableBuilder(
         listenable: services.data.settings,
         builder: (context, _) {
-          final theme = themeById(services.data.settings.themeId);
+          final theme = themeById(services.activeThemeId);
           return MaterialApp(
             title: 'Endless Mahjong',
             debugShowCheckedModeBanner: false,

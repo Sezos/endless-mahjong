@@ -14,11 +14,14 @@ class PurchaseService extends ChangeNotifier {
   final Future<void> Function() save;
   PurchaseService({required this.data, required this.save});
 
-  bool available = false, busy = false, failed = false;
+  bool available = false, busy = false, failed = false, _loading = false;
   ProductDetails? premium;
   StreamSubscription<List<PurchaseDetails>>? _sub;
 
+  /// Safe to call again (the Shop does when the price is missing, e.g. after an offline launch).
   Future<void> init() async {
+    if (_loading) return;
+    _loading = true;
     try {
       final iap = InAppPurchase.instance;
       available = await iap.isAvailable();
@@ -30,8 +33,14 @@ class PurchaseService extends ChangeNotifier {
       debugPrint('purchase: init failed: $e');
       available = false;
     } finally {
+      _loading = false;
       notifyListeners();
     }
+  }
+
+  /// The Shop calls this: loads the price again if an earlier attempt failed (offline launch, store not ready).
+  void retryIfMissing() {
+    if (premium == null && !_loading) unawaited(init());
   }
 
   Future<void> buyPremium() async {
@@ -41,7 +50,14 @@ class PurchaseService extends ChangeNotifier {
     failed = false;
     notifyListeners();
     try {
-      await InAppPurchase.instance.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: p));
+      // Android returns false (and sends nothing on the stream) when the flow can't start, e.g. already owned.
+      final started = await InAppPurchase.instance.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: p));
+      if (!started) {
+        busy = false;
+        failed = true;
+        notifyListeners();
+        unawaited(restore()); // an owner on a new phone gets Premium back instead of a dead button
+      }
     } catch (e) {
       debugPrint('purchase: $e');
       busy = false;

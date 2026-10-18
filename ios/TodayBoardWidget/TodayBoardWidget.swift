@@ -18,7 +18,9 @@ struct Provider: TimelineProvider {
   func read(_ date: Date) -> BoardEntry {
     let d = UserDefaults(suiteName: group)
     let doneDay = d?.string(forKey: "doneDay") ?? ""
-    let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"
+    let f = DateFormatter()
+    f.locale = Locale(identifier: "en_US_POSIX"); f.calendar = Calendar(identifier: .gregorian); f.timeZone = .current
+    f.dateFormat = "yyyy-MM-dd" // the same key the app writes
     return BoardEntry(date: date, streak: d?.integer(forKey: "streak") ?? 0, doneToday: doneDay == f.string(from: date))
   }
   func placeholder(in context: Context) -> BoardEntry { BoardEntry(date: Date(), streak: 4, doneToday: false) }
