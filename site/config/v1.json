@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "curve": [
+    {"level": 1, "types": 24, "tiles": 60},
+    {"level": 4, "types": 24, "tiles": 72},
+    {"level": 20, "types": 28, "tiles": 100},
+    {"level": 60, "types": 34, "tiles": 144}
+  ],
+  "band_every": 5,
+  "ads": {"min_gap_seconds": 90, "first_session_delay_seconds": 180, "no_interstitial_before_level": 4},
+  "allowances": {"free_hints": 1, "free_shuffles": 1, "free_undos": 3},
+  "seasonal_theme": null,
+  "event": null,
+  "min_app_version": "1.0.0",
+  "experiments": []
+}

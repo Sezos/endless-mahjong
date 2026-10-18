@@ -1,0 +1,2 @@
+# app-ads.txt for Endless Mahjong: Big Tiles
+# Lines for AppLovin MAX and each mediated network are added once the accounts exist (see docs/decisions.md D15).
