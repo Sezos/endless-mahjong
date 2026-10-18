@@ -138,6 +138,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       _stuckShownAt = c.version;
       _sheetOpen = true;
       WidgetsBinding.instance.addPostFrameCallback((_) => _showStuck());
+      // A still screen (nothing animating) may never draw another frame on its own: ask for one.
+      WidgetsBinding.instance.scheduleFrame();
     }
   }
 
