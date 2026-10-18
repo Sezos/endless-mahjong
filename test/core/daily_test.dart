@@ -1,6 +1,11 @@
 import 'package:endless_mahjong/core/daily.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// UTC noon on that local day, a stand-in for "now" when the test does not care about real elapsed time.
+DateTime noon(String day) => DateTime.parse('${day}T12:00:00Z');
+StreakState win(StreakState s, String day, [DateTime? now]) => recordDailyWin(s, day, now ?? noon(day));
+StreakState roll(StreakState s, String day, [DateTime? now]) => rollover(s, day, now ?? noon(day));
+
 void main() {
   group('seeds', () {
     test('same_date_same_seed', () {
@@ -27,46 +32,46 @@ void main() {
   group('streak', () {
     const empty = StreakState.initial;
     test('consecutive_wins_increment', () {
-      var s = recordDailyWin(empty, '2026-10-18');
-      s = recordDailyWin(s, '2026-10-19');
+      var s = win(empty, '2026-10-18');
+      s = win(s, '2026-10-19');
       expect(s.count, 2);
       expect(s.lastDay, '2026-10-19');
     });
     test('second_win_same_day_does_not_double_count', () {
-      var s = recordDailyWin(empty, '2026-10-18');
-      s = recordDailyWin(s, '2026-10-18');
+      var s = win(empty, '2026-10-18');
+      s = win(s, '2026-10-18');
       expect(s.count, 1);
     });
     test('missed_day_resets_without_freeze', () {
-      var s = recordDailyWin(empty, '2026-10-18');
-      s = rollover(s, '2026-10-20');
+      var s = win(empty, '2026-10-18');
+      s = roll(s, '2026-10-20');
       expect(s.count, 0);
-      s = recordDailyWin(s, '2026-10-20');
+      s = win(s, '2026-10-20');
       expect(s.count, 1);
     });
     test('freeze_covers_one_missed_day', () {
-      var s = recordDailyWin(empty, '2026-10-18').copyWith(freezes: 1);
-      s = rollover(s, '2026-10-20');
+      var s = win(empty, '2026-10-18').copyWith(freezes: 1);
+      s = roll(s, '2026-10-20');
       expect(s.count, 1);
       expect(s.freezes, 0);
-      s = recordDailyWin(s, '2026-10-20');
+      s = win(s, '2026-10-20');
       expect(s.count, 2);
     });
     test('freeze_does_not_cover_two_missed_days', () {
-      var s = recordDailyWin(empty, '2026-10-18').copyWith(freezes: 1);
-      s = rollover(s, '2026-10-21');
+      var s = win(empty, '2026-10-18').copyWith(freezes: 1);
+      s = roll(s, '2026-10-21');
       expect(s.count, 0);
       expect(s.freezes, 1, reason: 'an unspent freeze is kept');
     });
     test('rollover_same_or_next_day_changes_nothing', () {
-      final s = recordDailyWin(empty, '2026-10-18');
-      expect(rollover(s, '2026-10-18'), s);
-      expect(rollover(s, '2026-10-19'), s);
+      final s = win(empty, '2026-10-18');
+      expect(roll(s, '2026-10-18'), s);
+      expect(roll(s, '2026-10-19'), s);
     });
     test('streak_ignores_clock_moving_backwards', () {
-      final s = recordDailyWin(recordDailyWin(empty, '2026-10-18'), '2026-10-19');
-      expect(rollover(s, '2026-10-10'), s);
-      expect(recordDailyWin(s, '2026-10-10'), s);
+      final s = win(win(empty, '2026-10-18'), '2026-10-19');
+      expect(roll(s, '2026-10-10'), s);
+      expect(win(s, '2026-10-10').count, s.count);
     });
     test('freezes_are_capped', () {
       var s = empty;
@@ -75,8 +80,41 @@ void main() {
       }
       expect(s.freezes, maxFreezes);
     });
+    test('streak_survives_eastward_flight', () {
+      // Won on the 18th at 20:00 UTC in Los Angeles, flew to Asia and lost a calendar day: next local day is
+      // the 20th but only 30 hours have passed.
+      var s = win(empty, '2026-10-18', DateTime.utc(2026, 10, 18, 20));
+      s = roll(s, '2026-10-20', DateTime.utc(2026, 10, 20, 2));
+      expect(s.count, 1);
+      s = win(s, '2026-10-20', DateTime.utc(2026, 10, 20, 2));
+      expect(s.count, 2);
+    });
+    test('missed_day_needs_48h', () {
+      var s = win(empty, '2026-10-18', DateTime.utc(2026, 10, 18, 20));
+      expect(roll(s, '2026-10-20', DateTime.utc(2026, 10, 20, 12)).count, 1, reason: '40 h');
+      expect(roll(s, '2026-10-20', DateTime.utc(2026, 10, 20, 21)).count, 0, reason: '49 h');
+    });
+    test('westward_flight_does_not_double_count', () {
+      // Won on the 19th in Tokyo, flew to Los Angeles: the local date is the 19th again, then the 20th
+      // only 10 hours after the win.
+      var s = win(empty, '2026-10-19', DateTime.utc(2026, 10, 19, 1));
+      s = win(s, '2026-10-20', DateTime.utc(2026, 10, 19, 11));
+      expect(s.count, 1, reason: 'less than 20 h of real time');
+    });
+    test('forward_clock_jump_then_revert', () {
+      var s = win(empty, '2026-10-18', DateTime.utc(2026, 10, 18, 9));
+      // Clock moved forward a week, daily played, clock put back.
+      s = win(s, '2026-10-25', DateTime.utc(2026, 10, 25, 9));
+      // Real next day: the win counts because real time moved on from the real previous win.
+      s = win(s, '2026-10-19', DateTime.utc(2026, 10, 19, 9));
+      expect(s.lastDay, '2026-10-19');
+      expect(s.count, greaterThanOrEqualTo(1));
+      s = win(s, '2026-10-20', DateTime.utc(2026, 10, 20, 9));
+      expect(s.count, greaterThanOrEqualTo(2));
+    });
+
     test('json_round_trip', () {
-      final s = recordDailyWin(empty, '2026-10-18').copyWith(freezes: 1, best: 4);
+      final s = win(empty, '2026-10-18').copyWith(freezes: 1, best: 4);
       expect(StreakState.fromJson(s.toJson()), s);
     });
   });
