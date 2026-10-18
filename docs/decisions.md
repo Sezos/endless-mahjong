@@ -281,3 +281,11 @@ confusion. Creatives come from Runway credits that expire 2 Nov, so they add no 
 
 ### D22. App icon (approved by Badral, 18 Oct)
 Two thick warm-white tiles with sage sides on deep blue, front tile a big red 中 (Runway task dae79c4b, chosen from five concepts at 60 px; source `art/source/icon/icon-1024.png`).
+
+### D23. Release 1.0 now; Premium and Gold in 1.1 (18-19 Oct, Badral)
+Badral: "why wait weeks to release?" Agreed. 1.0 ships the full game with ads (AdMob, real units only in store
+builds), Firebase crash reports and analytics after consent, haptics, one sound per tap, and the screen kept awake
+while a board is open. No in-app purchases in 1.0: they wait for Apple's Paid Applications Agreement and follow in
+1.1 (D18). No ad spend at launch: the first days are free installs; the $150 test (D21) follows once analytics
+shows real data. App Store: build 1.0.0 (3) attached, release type manual (Badral presses release after approval).
+Android: `Builds/Android-Release/EndlessMahjong-1.0.0-1.aab`, first upload by hand (docs/store/play/first-upload.md).
