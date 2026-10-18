@@ -26,6 +26,7 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late AppServices s;
+  bool _hasServices = false;
   GameController get c => s.game;
   Footprint? _footprint;
   bool _started = false;
@@ -44,7 +45,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    s = AppScope.of(context);
+    final next = AppScope.of(context);
+    if (_hasServices && !identical(next, s)) {
+      // A different app instance (tests re-pump; never in the shipped app): forget the old board.
+      s.game.removeListener(_onGame);
+      _started = false;
+    }
+    s = next;
+    _hasServices = true;
     c.rewardedGate = _confirmAndWatch;
     c.removeListener(_onGame);
     c.addListener(_onGame);
@@ -274,6 +282,50 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           ])
         : const SizedBox(height: 8);
 
+    if (landscape) {
+      final rail = SizedBox(
+        width: isTablet ? 240 : 200,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            ListenableBuilder(
+              listenable: c,
+              builder: (context, _) => FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l.openPairs(c.openPairs), style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Expanded(child: helpers),
+            if (widget.mode != GameMode.tutorial)
+              Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                IconButton(iconSize: 32, tooltip: l.home, color: Colors.white, icon: const Icon(Icons.home_rounded), onPressed: _goHome),
+                IconButton(
+                  iconSize: 32,
+                  tooltip: l.settings,
+                  color: Colors.white,
+                  icon: const Icon(Icons.settings_rounded),
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                ),
+              ]),
+          ]),
+        ),
+      );
+      return Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(children: [
+          Positioned.fill(child: ThemedBackground(theme: theme)),
+          SafeArea(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (settings.leftHanded) rail,
+              Expanded(child: Column(children: [Expanded(child: boardArea), banner])),
+              if (!settings.leftHanded) rail,
+            ]),
+          ),
+        ]),
+      );
+    }
+
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(children: [
@@ -281,18 +333,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         SafeArea(
           child: Column(children: [
             topBar,
-            Expanded(
-              child: landscape
-                  ? Row(children: [
-                      if (settings.leftHanded) Padding(padding: const EdgeInsets.all(8), child: helpers),
-                      Expanded(child: boardArea),
-                      if (!settings.leftHanded) Padding(padding: const EdgeInsets.all(8), child: helpers),
-                    ])
-                  : Column(children: [
-                      Expanded(child: boardArea),
-                      Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 0), child: helpers),
-                    ]),
-            ),
+            Expanded(child: Column(children: [
+              Expanded(child: boardArea),
+              Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 0), child: helpers),
+            ])),
             banner,
           ]),
         ),
@@ -328,6 +372,7 @@ class _HelperBar extends StatelessWidget {
         badge: undoCost == Cost.free && !gold ? l.freeCount(a.freeUndos) : (undoCost == Cost.rewarded ? null : null),
         showVideo: undoCost == Cost.rewarded,
         accent: accent,
+        compact: vertical,
         onPressed: playing && c.canUndo ? c.requestUndo : null,
       ),
       HelperButton(
@@ -336,6 +381,7 @@ class _HelperBar extends StatelessWidget {
         badge: gold ? null : (hintCost == Cost.none ? l.noneLeft : (hintCost == Cost.free ? _badge(l, hintCost, a.freeHints) : null)),
         showVideo: hintCost == Cost.rewarded,
         accent: accent,
+        compact: vertical,
         onPressed: playing && hintCost != Cost.none && c.openPairs > 0 ? c.requestHint : null,
       ),
       HelperButton(
@@ -344,6 +390,7 @@ class _HelperBar extends StatelessWidget {
         badge: shuffleCost == Cost.free && !gold ? l.freeCount(a.freeShuffles) : null,
         showVideo: shuffleCost == Cost.rewarded,
         accent: accent,
+        compact: vertical,
         onPressed: playing && c.shufflePossible
             ? () async {
                 await c.requestShuffle();
@@ -354,12 +401,9 @@ class _HelperBar extends StatelessWidget {
     ];
     final ordered = leftHanded && !vertical ? buttons.reversed.toList() : buttons;
     if (vertical) {
-      return SizedBox(
-        width: 190,
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          for (final b in ordered) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: SizedBox(width: double.infinity, child: b)),
-        ]),
-      );
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final b in ordered) Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: b)),
+      ]);
     }
     return Row(children: [
       for (final b in ordered) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: b)),

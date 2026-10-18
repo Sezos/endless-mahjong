@@ -37,7 +37,8 @@ class HelperButton extends StatelessWidget {
   final bool showVideo;
   final VoidCallback? onPressed;
   final Color accent;
-  const HelperButton({super.key, required this.icon, required this.label, this.badge, this.showVideo = false, this.onPressed, required this.accent});
+  final bool compact;
+  const HelperButton({super.key, required this.icon, required this.label, this.badge, this.showVideo = false, this.onPressed, required this.accent, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
@@ -54,10 +55,12 @@ class HelperButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           onTap: onPressed,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 76, minWidth: 64),
+            constraints: BoxConstraints(minHeight: compact ? 44 : 76, minWidth: 64),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-              child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(icon, color: Colors.white, size: 26),
                   if (showVideo) const Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 20)),
@@ -71,7 +74,8 @@ class HelperButton extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: Text(badge!, maxLines: 1, style: const TextStyle(color: Colors.white, fontSize: 17)),
                   ),
-              ]),
+                ]),
+              ),
             ),
           ),
         ),
