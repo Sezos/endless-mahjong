@@ -1065,6 +1065,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Boards won, best times and streaks'**
   String get progressCardBody;
+
+  /// No description provided for @styleNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Big numbers'**
+  String get styleNumbers;
 }
 
 class _AppLocalizationsDelegate

@@ -28,10 +28,13 @@ class FaceCache {
 
 /// Draws one tile face (not the body) inside [r]. All drawing is our own vector art (spec §3.7).
 void paintFace(Canvas canvas, Rect r, int faceId, TileStyle style, TilePalette p) {
-  if (style == TileStyle.shapes) {
-    _paintShapes(canvas, r, face(faceId), p);
-  } else {
-    _paintClassic(canvas, r, classicFace(faceId), p);
+  switch (style) {
+    case TileStyle.shapes:
+      _paintShapes(canvas, r, face(faceId), p);
+    case TileStyle.numbers:
+      _paintNumbers(canvas, r, classicFace(faceId), p);
+    case TileStyle.classic:
+      _paintClassic(canvas, r, classicFace(faceId), p);
   }
 }
 
@@ -93,6 +96,51 @@ void _paintClassic(Canvas c, Rect r, ClassicFace f, TilePalette p) {
           ..strokeWidth = r.width * 0.06;
         c.drawRRect(RRect.fromRectAndRadius(frame, Radius.circular(r.width * 0.06)), paint);
         c.drawRRect(RRect.fromRectAndRadius(frame.deflate(r.width * 0.1), Radius.circular(r.width * 0.03)), paint..strokeWidth = r.width * 0.03);
+      }
+  }
+}
+
+// -------------------------------------------------------------------------------------------------- numbers
+
+/// Big numbers (1.1): the most readable style for low vision. One large digit (or wind letter) in its suit's
+/// colour, and a small suit mark under it with its own shape, so suits differ by shape as well as colour:
+/// dots a ring, bamboo an upright bar, characters a diamond. Dragons keep their big 中 and 發, white a frame.
+void _paintNumbers(Canvas c, Rect r, ClassicFace f, TilePalette p) {
+  final big = r.height * 0.56;
+  final centre = Offset(r.center.dx, r.top + r.height * 0.42);
+  final markCentre = Offset(r.center.dx, r.top + r.height * 0.82);
+  final mark = r.width * 0.11;
+  switch (f.suit) {
+    case Suit.dots:
+      _text(c, '${f.rank}', centre, big, p.dots);
+      c.drawCircle(markCentre, mark, Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = mark * 0.45
+        ..color = p.dots);
+    case Suit.bamboo:
+      _text(c, '${f.rank}', centre, big, p.bamboo);
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: markCentre, width: mark * 0.8, height: mark * 2.4), Radius.circular(mark * 0.4)),
+          Paint()..color = p.bamboo);
+    case Suit.characters:
+      _text(c, '${f.rank}', centre, big, p.dragonRed); // red, as on traditional character tiles
+      final d = Path()
+        ..moveTo(markCentre.dx, markCentre.dy - mark * 1.2)
+        ..lineTo(markCentre.dx + mark, markCentre.dy)
+        ..lineTo(markCentre.dx, markCentre.dy + mark * 1.2)
+        ..lineTo(markCentre.dx - mark, markCentre.dy)
+        ..close();
+      c.drawPath(d, Paint()..color = p.dragonRed);
+    case Suit.wind:
+      _text(c, f.index, Offset(r.center.dx, r.center.dy), r.height * 0.6, p.wind);
+    case Suit.dragon:
+      if (f.glyph != null) {
+        _text(c, f.glyph!, r.center, r.height * 0.6, f.rank == 1 ? p.dragonRed : p.dragonGreen, family: 'ClassicTilesCJK');
+      } else {
+        final frame = Rect.fromCenter(center: r.center, width: r.width * 0.62, height: r.height * 0.7);
+        c.drawRRect(RRect.fromRectAndRadius(frame, Radius.circular(r.width * 0.06)), Paint()
+          ..style = PaintingStyle.stroke
+          ..color = p.dragonWhite
+          ..strokeWidth = r.width * 0.07);
       }
   }
 }

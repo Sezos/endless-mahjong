@@ -34,7 +34,8 @@ List<int> facesForTypes(int types) {
 }
 
 /// Which drawing the player sees. Classic is the default (spec §3.7); shapes is the "Simple shapes" option.
-enum TileStyle { classic, shapes }
+/// classic: drawn traditional tiles; shapes: six shapes; numbers: one large digit per tile (same faces as classic).
+enum TileStyle { classic, shapes, numbers }
 
 enum Suit { dots, bamboo, characters, wind, dragon }
 

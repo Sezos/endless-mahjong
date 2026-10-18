@@ -55,6 +55,15 @@ void main() {
     await expectLater(find.byType(RepaintBoundary).first, matchesGoldenFile('../goldens/faces_classic.png'));
   });
 
+  testWidgets('numbers_face_sheet', (t) async {
+    const size = Size(1000, 520);
+    t.view.physicalSize = size;
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(_host(_Sheet(TileStyle.numbers, classicFaceCount), size));
+    await expectLater(find.byType(RepaintBoundary).first, matchesGoldenFile('../goldens/faces_numbers.png'));
+  });
+
   testWidgets('shapes_face_sheet', (t) async {
     const size = Size(1000, 520);
     t.view.physicalSize = size;

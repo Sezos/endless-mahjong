@@ -588,4 +588,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get progressCardBody => 'Boards won, best times and streaks';
+
+  @override
+  String get styleNumbers => 'Big numbers';
 }

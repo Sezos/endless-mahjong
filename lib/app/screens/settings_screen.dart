@@ -206,7 +206,7 @@ class SettingsScreen extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(l.settingsTileStyle, style: Type.body.copyWith(fontWeight: FontWeight.w700)),
                 _Choice<TileStyle>(
-                  options: [(TileStyle.classic, l.styleClassic), (TileStyle.shapes, l.styleShapes)],
+                  options: [(TileStyle.classic, l.styleClassic), (TileStyle.numbers, l.styleNumbers), (TileStyle.shapes, l.styleShapes)],
                   selected: st.style,
                   onSelected: (v) => st.style = v,
                 ),

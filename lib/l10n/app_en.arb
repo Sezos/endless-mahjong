@@ -339,5 +339,6 @@
       }
     }
   },
-  "progressCardBody": "Boards won, best times and streaks"
+  "progressCardBody": "Boards won, best times and streaks",
+  "styleNumbers": "Big numbers"
 }
