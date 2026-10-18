@@ -292,5 +292,11 @@
   "shopFailed": "The purchase didn't go through. You have not been charged.",
   "settingsPremium": "Premium",
   "ok": "OK",
-  "shopPremiumLineHint": "One extra free hint on every board"
+  "shopPremiumLineHint": "One extra free hint on every board",
+  "settingsAppIcon": "App icon",
+  "iconBlue": "Blue",
+  "iconSage": "Sage",
+  "iconRed": "Red",
+  "iconNight": "Night",
+  "shopPremiumLineIcons": "Extra app icons for your home screen"
 }

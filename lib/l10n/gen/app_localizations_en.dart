@@ -513,4 +513,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopPremiumLineHint => 'One extra free hint on every board';
+
+  @override
+  String get settingsAppIcon => 'App icon';
+
+  @override
+  String get iconBlue => 'Blue';
+
+  @override
+  String get iconSage => 'Sage';
+
+  @override
+  String get iconRed => 'Red';
+
+  @override
+  String get iconNight => 'Night';
+
+  @override
+  String get shopPremiumLineIcons => 'Extra app icons for your home screen';
 }

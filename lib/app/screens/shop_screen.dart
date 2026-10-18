@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app.dart';
+import '../../services/app_icon_service.dart';
 import '../theme/design.dart';
 import 'settings_screen.dart';
 
@@ -36,7 +37,7 @@ class ShopScreen extends StatelessWidget {
                   Text(l.shopTitle, style: Type.title),
                 ]),
                 const SizedBox(height: 14),
-                for (final line in [l.shopPremiumLine1, l.shopPremiumLine2, l.shopPremiumLineHint])
+                for (final line in [l.shopPremiumLine1, l.shopPremiumLine2, l.shopPremiumLineHint, if (AppIconService.supported) l.shopPremiumLineIcons])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

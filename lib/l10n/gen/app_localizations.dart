@@ -927,6 +927,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One extra free hint on every board'**
   String get shopPremiumLineHint;
+
+  /// No description provided for @settingsAppIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'App icon'**
+  String get settingsAppIcon;
+
+  /// No description provided for @iconBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get iconBlue;
+
+  /// No description provided for @iconSage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sage'**
+  String get iconSage;
+
+  /// No description provided for @iconRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get iconRed;
+
+  /// No description provided for @iconNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get iconNight;
+
+  /// No description provided for @shopPremiumLineIcons.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra app icons for your home screen'**
+  String get shopPremiumLineIcons;
 }
 
 class _AppLocalizationsDelegate

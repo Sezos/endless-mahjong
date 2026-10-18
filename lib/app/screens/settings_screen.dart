@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/faces.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app.dart';
+import '../../services/app_icon_service.dart';
 import '../state/game_controller.dart';
 import '../widgets/ads_ui.dart';
 import 'shop_screen.dart';
@@ -214,6 +215,7 @@ class SettingsScreen extends StatelessWidget {
             _Toggle(l.settingsAutoFinish, st.autoFinish, (v) => st.autoFinish = v),
             _Link(l.themes, Icons.palette_rounded, () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ThemesScreen()))),
             _Link(l.settingsPremium, Icons.workspace_premium_rounded, () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ShopScreen()))),
+            if (AppIconService.supported) const _AppIconRow(),
           ]),
           _Section(l.sectionSound, [
             _Toggle(l.settingsMusic, st.music, (v) {
@@ -466,5 +468,89 @@ Future<void> showThemeLocked(BuildContext context, GameTheme t, ThemeLock lock) 
   } else if (choice == 'try' && await confirmAndWatch(context, RewardedPlacement.themeTrial)) {
     s.trialThemeId = t.id;
     if (context.mounted) Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GameScreen(mode: GameMode.level)));
+  }
+}
+
+/// App icon choice (iPhone and iPad): the default is for everyone; the others come with Premium (D25).
+class _AppIconRow extends StatefulWidget {
+  const _AppIconRow();
+  @override
+  State<_AppIconRow> createState() => _AppIconRowState();
+}
+
+class _AppIconRowState extends State<_AppIconRow> {
+  final _service = AppIconService();
+  String? _current;
+
+  @override
+  void initState() {
+    super.initState();
+    _service.current().then((v) {
+      if (mounted) setState(() => _current = v);
+    });
+  }
+
+  Future<void> _choose(String? name) async {
+    final s = AppScope.of(context);
+    if (name != null && !s.data.premium) {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ShopScreen()));
+      return;
+    }
+    await _service.set(name);
+    final now = await _service.current(); // what iOS actually shows, whatever the reply said
+    if (mounted) setState(() => _current = now);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final l = AppLocalizations.of(context);
+    final labels = [l.iconBlue, l.iconSage, l.iconRed, l.iconNight];
+    return Padding(
+      padding: const EdgeInsets.only(top: 14, bottom: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(l.settingsAppIcon, style: Type.body.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 10),
+        Wrap(spacing: 14, runSpacing: 12, children: [
+          for (var i = 0; i < AppIconService.icons.length; i++)
+            Builder(builder: (context) {
+              final (name, preview) = AppIconService.icons[i];
+              final chosen = _current == name;
+              final locked = name != null && !s.data.premium;
+              return Semantics(
+                button: true,
+                selected: chosen,
+                label: locked ? '${labels[i]}, ${l.themePremium}' : labels[i],
+                excludeSemantics: true,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => _choose(name),
+                  child: Column(children: [
+                    Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: chosen ? accentOf(context) : Colors.transparent, width: 3),
+                      ),
+                      child: Stack(alignment: Alignment.center, children: [
+                        ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.asset(preview, width: 64, height: 64)),
+                        if (locked)
+                          Container(
+                            width: 64,
+                            height: 64,
+                            decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.45), borderRadius: BorderRadius.circular(14)),
+                            child: const Icon(Icons.lock_rounded, color: Colors.white, size: 26),
+                          ),
+                      ]),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(labels[i], style: Type.caption),
+                  ]),
+                ),
+              );
+            }),
+        ]),
+      ]),
+    );
   }
 }

@@ -81,6 +81,7 @@ flutter:
     - assets/themes/lake/
     - assets/themes/autumn/
     - assets/themes/winter/
+    - assets/icons/
   fonts:
     - family: Atkinson
       fonts:
