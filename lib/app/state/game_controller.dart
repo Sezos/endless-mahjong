@@ -17,6 +17,9 @@ import 'save_data.dart';
 
 enum GameMode { tutorial, level, daily, weekly }
 
+/// What a tap did. Matches, blocked taps and wins also show up as state changes (and their sounds play there).
+enum TapOutcome { ignored, selected, deselected, matched, blocked }
+
 enum BlockReason { covered, sides }
 
 enum RewardedPlacement { hint, shuffle, undo, continueBoard, streakFreeze }
@@ -327,29 +330,36 @@ class GameController extends ChangeNotifier {
 
   // ----------------------------------------------------------------------------------------------------- taps
 
-  void tap(int i) {
+  /// Handles a tap and says what it did, so the screen plays exactly one fitting sound and haptic.
+  TapOutcome tap(int i) {
     final b = _board;
-    if (b == null || _win != null || _busy || !b.isPresent(i)) return;
+    if (b == null || _win != null || _busy || !b.isPresent(i)) return TapOutcome.ignored;
     _hint = null;
     _blocked = null;
     if (!b.isFree(i)) {
       _blocked = (i, b.geometry.isCovered(i, b.isPresent) ? BlockReason.covered : BlockReason.sides);
       _changed(save: false);
-      return;
+      return TapOutcome.blocked;
     }
     final s = _selected;
+    final TapOutcome outcome;
     if (s == null) {
       _selected = i;
+      outcome = TapOutcome.selected;
     } else if (s == i) {
       _selected = null;
+      outcome = TapOutcome.deselected;
     } else if (b.canMatch(s, i)) {
       b.match(s, i);
       _selected = null;
       _afterMatch();
+      outcome = TapOutcome.matched;
     } else {
       _selected = i;
+      outcome = TapOutcome.selected;
     }
     _changed();
+    return outcome;
   }
 
   /// Tutorial only: points at a real pair without spending a hint.

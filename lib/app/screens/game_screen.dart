@@ -6,6 +6,7 @@ import '../../core/ad_policy.dart';
 import '../../core/layouts.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../services/audio_service.dart';
+import '../../services/screen_awake.dart';
 import '../app.dart';
 import '../state/game_controller.dart';
 import '../theme/design.dart';
@@ -38,10 +39,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   Timer? _blockedTimer;
   (int, BlockReason)? _lastBlocked;
 
+  final _awake = ScreenAwake();
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _awake.touch();
   }
 
   @override
@@ -64,6 +68,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _awake.release();
     c.removeListener(_onGame);
     _blockedTimer?.cancel();
     c.pauseClock();
@@ -73,10 +78,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      _awake.touch();
       c.resumeClock();
       s.audio.resumeMusic();
     } else if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
       c.pauseClock();
+      _awake.release();
       s.audio.pauseMusic();
       s.save();
     }
@@ -108,7 +115,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (b != null && b.remainingCount != _lastRemaining) {
       if (_lastRemaining != -1 && b.remainingCount < _lastRemaining) {
         s.audio.play(Sfx.match);
-        s.audio.haptic();
+        s.audio.haptic(Haptic.match);
         announce(context, AppLocalizations.of(context).openPairs(c.openPairs));
         // The tutorial's first lesson ends with the first match.
         if (widget.mode == GameMode.tutorial && _tutorialStep == 0) setState(() => _tutorialStep = 1);
@@ -118,6 +125,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final blocked = c.blocked;
     if (blocked != null && blocked != _lastBlocked) {
       s.audio.play(Sfx.error);
+      s.audio.haptic(Haptic.blocked);
       final l = AppLocalizations.of(context);
       announce(context, blocked.$2 == BlockReason.covered ? l.blockedCovered : l.blockedSides);
       _blockedTimer?.cancel();
@@ -128,6 +136,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (c.win != null) {
       _sheetOpen = true;
       s.audio.play(Sfx.win);
+      s.audio.haptic(Haptic.win);
       // Let the last pair float away and the bloom rise before the sheet (a moment, not a pop-up).
       final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
       Future<void>.delayed(Duration(milliseconds: reduce ? 150 : 800), () {
@@ -183,6 +192,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       case StuckChoice.shuffle:
         await c.requestShuffle();
         s.audio.play(Sfx.shuffle);
+        s.audio.haptic(Haptic.shuffle);
       case StuckChoice.continueBoard:
         await c.requestContinue();
       case StuckChoice.restart:
@@ -227,8 +237,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           accent: theme.accent,
           highlightFree: settings.highlightFree && widget.mode != GameMode.tutorial,
           onTap: (i) {
-            s.audio.play(Sfx.click);
-            c.tap(i);
+            // One sound per tap: a click to pick up or put down a tile; a match or a blocked tile plays its own
+            // sound from the state change instead.
+            _awake.touch();
+            final outcome = c.tap(i);
+            if (outcome == TapOutcome.selected || outcome == TapOutcome.deselected) {
+              s.audio.play(Sfx.click);
+              s.audio.haptic(Haptic.select);
+            }
           },
         ),
       );
@@ -441,6 +457,7 @@ class _HelperBar extends StatelessWidget {
             ? () async {
                 await c.requestShuffle();
                 s.audio.play(Sfx.shuffle);
+                s.audio.haptic(Haptic.shuffle);
               }
             : null,
       ),

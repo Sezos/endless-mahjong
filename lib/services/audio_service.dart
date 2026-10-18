@@ -8,6 +8,8 @@ import '../app/state/settings.dart';
 
 enum Sfx { click, match, win, shuffle, error }
 
+enum Haptic { select, match, blocked, shuffle, win }
+
 /// Music loop per theme and short effects, each with its own toggle. Silent in every automated run
 /// (`flutter test`, or a build with `--dart-define=MUTED=true`).
 class AudioService {
@@ -53,7 +55,21 @@ class AudioService {
     await p.play(AssetSource('audio/sfx_${s.name}.m4a'));
   }
 
-  void haptic() {
-    if (!muted && settings.haptics) HapticFeedback.selectionClick();
+  /// Gentle haptics, each kind distinct: a tick to select, a firm tap for a pair, a soft knock for a blocked tile,
+  /// a strong one for a win. Off with the Vibration switch.
+  void haptic(Haptic kind) {
+    if (muted || !settings.haptics) return;
+    switch (kind) {
+      case Haptic.select:
+        HapticFeedback.selectionClick();
+      case Haptic.match:
+        HapticFeedback.mediumImpact();
+      case Haptic.blocked:
+        HapticFeedback.lightImpact();
+      case Haptic.shuffle:
+        HapticFeedback.mediumImpact();
+      case Haptic.win:
+        HapticFeedback.heavyImpact();
+    }
   }
 }

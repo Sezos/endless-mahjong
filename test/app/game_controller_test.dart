@@ -79,6 +79,19 @@ void main() {
     expect(c.selected, isNull);
   });
 
+  test('each_tap_reports_one_outcome_for_one_sound', () {
+    final c = make()..start(GameMode.level, phone);
+    final b = c.board!;
+    final (x, y) = b.matchablePairs().first;
+    expect(c.tap(x), TapOutcome.selected);
+    expect(c.tap(x), TapOutcome.deselected, reason: 'tapping the same tile twice puts it down');
+    expect(c.tap(x), TapOutcome.selected);
+    expect(c.tap(y), TapOutcome.matched, reason: 'a match plays the chime, not a click as well');
+    final blocked = b.presentTiles.firstWhere((i) => !b.isFree(i));
+    expect(c.tap(blocked), TapOutcome.blocked);
+    expect(c.tap(x), TapOutcome.ignored, reason: 'a removed tile does nothing');
+  });
+
   test('open_pairs_matches_board', () {
     final c = make()..start(GameMode.level, phone);
     expect(c.openPairs, c.board!.openPairs());
