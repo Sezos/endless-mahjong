@@ -23,7 +23,8 @@ rsync -a --delete "${EXCLUDES[@]+"${EXCLUDES[@]}"}" "$OUT/" "$HOST:$DEST/"
 BAD=0
 while IFS= read -r -d '' f; do
   rel="${f#$OUT/}"
-  if curl -fsS --max-time 15 "$URL/$rel?v=$(date +%s)" | cmp -s - "$f"; then :; else echo "MISMATCH $rel"; BAD=1; fi
+  # Cloudflare strips its <!--email_off--> markers, so compare against the file without them.
+  if curl -fsS --max-time 15 "$URL/$rel?v=$(date +%s)" | cmp -s - <(/usr/bin/sed -e 's|<!--/*email_off-->||g' "$f"); then :; else echo "MISMATCH $rel"; BAD=1; fi
 done < <(find "$OUT" -type f -print0)
 for h in "${HELD[@]+"${HELD[@]}"}"; do echo "HELD $h (placeholder left: fill tools/site.env)"; done
 [ "$BAD" = 0 ] || exit 7

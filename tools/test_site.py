@@ -46,6 +46,12 @@ class Site(unittest.TestCase):
         with open(os.path.join(SITE, "config", "v1.json"), encoding="utf-8") as handle:
             self.assertEqual(json.load(handle)["schema"], 1)
 
+    def test_emails_opt_out_of_cloudflare_obfuscation(self):
+        # Cloudflare rewrites bare addresses into a script; reviewers without JavaScript would see "[email protected]".
+        for page in PAGES:
+            text = read(page)
+            self.assertEqual(text.count("SUPPORT_EMAIL"), 2 * text.count("<!--email_off-->"), page)
+
     @unittest.skipUnless(os.environ.get("EM_SITE_PUBLISH"), "placeholders are checked at publish time")
     def test_no_placeholders_left(self):
         for page in PAGES:
