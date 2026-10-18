@@ -1,2 +1,3 @@
-# app-ads.txt for Endless Mahjong: Big Tiles
-# Lines for AppLovin MAX and each mediated network are added once the accounts exist (see docs/decisions.md D15).
+# app-ads.txt for Endless Mahjong: Big Tiles (decisions D19: AdMob mediation).
+# Bidding networks inside AdMob add their own lines when they are switched on.
+google.com, pub-3416970123149038, DIRECT, f08c47fec0942fa0
