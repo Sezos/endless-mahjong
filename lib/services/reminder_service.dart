@@ -17,8 +17,12 @@ class ReminderService {
   static const _channel = AndroidNotificationDetails('daily_board', 'Daily board',
       channelDescription: "One gentle note a day when the new board is ready", importance: Importance.defaultImportance);
 
-  Future<void> init() async {
-    if (_ready) return;
+  Future<void>? _initFuture;
+
+  /// One shared start-up: the app and the launch check may both ask at once.
+  Future<void> init() => _initFuture ??= _init();
+
+  Future<void> _init() async {
     try {
       tzdata.initializeTimeZones();
       try {

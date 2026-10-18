@@ -11,7 +11,10 @@ class LaunchActions {
   static bool isDaily(Uri? uri) => uri != null && uri.host == 'daily';
 
   Future<void> init() async {
-    void open() => WidgetsBinding.instance.addPostFrameCallback((_) => services.openTodaysBoard());
+    void open() {
+      WidgetsBinding.instance.addPostFrameCallback((_) => services.openTodaysBoard());
+      WidgetsBinding.instance.scheduleFrame(); // a still home screen may never draw another frame on its own
+    }
     try {
       HomeWidget.widgetClicked.listen((uri) {
         if (isDaily(uri)) open();
