@@ -278,3 +278,6 @@ The Meta account spending limit is set to $250 when the card is added.
 If the test fails a gate, spending stops and the fix goes into the creatives or the first minutes of play.
 Before any spend: free installs (store search, a few people in the target age group) to catch crashes and
 confusion. Creatives come from Runway credits that expire 2 Nov, so they add no cost.
+
+### D22. App icon (approved by Badral, 18 Oct)
+Two thick warm-white tiles with sage sides on deep blue, front tile a big red 中 (Runway task dae79c4b, chosen from five concepts at 60 px; source `art/source/icon/icon-1024.png`).

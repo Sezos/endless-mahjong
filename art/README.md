@@ -11,6 +11,8 @@ download links expire.
 | Mountain lake background | backgrounds/lake.png | image (4:3, 2K) | 4d79e85d-51b0-44e3-8d35-927a48786b3a |
 | Autumn background | backgrounds/autumn.png | image (4:3, 2K) | 9bc6cba7-e400-4a58-965c-08c39866c962 |
 | Winter background | backgrounds/winter.png | image (4:3, 2K) | 72cc7cf4-55a4-44aa-b0ae-bff92c95baa5 |
+| App icon (chosen) | icon/icon-1024.png | image (1:1, 1K) | dae79c4b-d0d1-4394-928d-634a1509430d |
+| Icon concepts not chosen (4) | icon/concepts/*.png | image (1:1, 1K) | d1f11986, ca01c242, 6acddea4, 1bf15311 |
 | Music loops (5) | audio/music_*.mp3 | music | see `git log` for this file |
 | Effects: click, match, win, shuffle, error | audio/sfx_*.mp3 | sound effects | 〃 |
 

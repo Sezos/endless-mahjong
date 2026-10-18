@@ -51,8 +51,10 @@ It should feel like a well-made paper puzzle book, not a slot machine.
    Backgrounds: the theme photo, blurred, under a warm scrim with a darker top band for header contrast.
 7. **Motion:** short and soft (150-300 ms ease-out). Matched tiles lift and fade. Win: tiles drift up and
    fade with a warm light bloom; no confetti storms, coins or fireworks.
-8. **Icon:** two or three big tiles, slightly fanned, on one strong accent colour (deep sage or deep blue),
-   one large glyph on the front tile. No text, no lettering, no characters. Readable at 60 px.
+8. **Icon:** two or three big, thick, block-like tiles with visible side depth, slightly overlapping (never
+   fanned: thin fanned tiles read as playing cards), on one strong accent colour (deep sage or deep blue).
+   The front tile shows one large classic face: the red 中 or the 1-of-dots. No other text or lettering.
+   Readable at 60 px.
 9. **People and things to avoid:** no people or cartoon mascots in backgrounds; no casino cues (gold coins,
    gems, chests, slot reels, "WIN"); no copied tile art; no imitation of any competitor's colours or layout.
 10. **Store art and ads** use real gameplay captured in the app, large captions on solid accent bands, and
