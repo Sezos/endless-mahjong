@@ -172,6 +172,17 @@ class Apply(unittest.TestCase):
         body = next(b for (m, p, b) in api.writes() if p == "/appPriceSchedules")
         self.assertIn("pp-free", json.dumps(body))
 
+    def test_a_new_apps_price_schedule_without_prices_gets_a_free_price(self):
+        # Found live on a brand-new record: the schedule exists but its manual prices answer 404.
+        api = scripted(price={"id": "ps1"}, availability={"id": "av1"})
+        api.on("GET", "/appPriceSchedules/ps1/manualPrices?include=appPricePoint&fields[appPricePoints]=customerPrice&limit=50",
+               "not found", 404)
+        api.on("GET", "/apps/%s/appPricePoints?filter[territory]=USA&limit=200" % APP,
+               {"data": [{"id": "pp-free", "attributes": {"customerPrice": "0.0"}}]})
+        asc_store.apply(api, APP, listing(), CONTACT)
+        body = next(b for (m, p, b) in api.writes() if p == "/appPriceSchedules")
+        self.assertIn("pp-free", json.dumps(body))
+
     def test_a_paid_price_is_replaced_by_free(self):
         api = scripted(price={"id": "ps1"}, availability={"id": "av1"})
         api.on("GET", "/appPriceSchedules/ps1/manualPrices?include=appPricePoint&fields[appPricePoints]=customerPrice&limit=50",

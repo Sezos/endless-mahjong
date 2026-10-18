@@ -89,8 +89,12 @@ def found(api, path):
 
 def price_is_free(api, schedule_id):
     """True when the schedule's manual prices are all free, False when any costs money, None when it holds no price."""
-    payload = request(api, "GET", "/appPriceSchedules/%s/manualPrices?include=appPricePoint&fields[appPricePoints]=customerPrice&limit=50"
-                      % schedule_id)
+    path = "/appPriceSchedules/%s/manualPrices?include=appPricePoint&fields[appPricePoints]=customerPrice&limit=50" % schedule_id
+    status, payload = api.try_call("GET", path)
+    if status == 404:  # a brand-new record: the schedule exists but holds no prices yet
+        return None
+    if status >= 400:
+        raise StoreError("GET %s: HTTP %s" % (path.split("?")[0], status))
     points = [p for p in payload.get("included", []) if p.get("type") == "appPricePoints"]
     if not payload.get("data") or not points:
         return None
