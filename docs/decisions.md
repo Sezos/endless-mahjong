@@ -263,3 +263,18 @@ Ulaanbaatar). Developer app "Endless Mahjong: Big Tiles" (1896165954697937) with
 Marketing API use cases, contact mahjong@badral.dev; client token in `~/.config/endless-mahjong/meta.env`.
 Still to do: a card and the account spending limit (= the monthly cap Badral sets), the iOS and Android
 platforms on the app once the store pages are live, and Meta Audience Network as a bidder inside AdMob.
+
+### D21. November UA: hard cap $250, staged behind go/no-go gates (18 Oct, Badral)
+Badral's contribution for November 2026 is **$250, which is also the hard cap across all channels**. Nothing is
+spent beyond it; later months follow the brief's rule (last month's ad and IAP revenue + any new contribution).
+The Meta account spending limit is set to $250 when the card is added.
+
+| Stage | Spend | Only if |
+|---|---|---|
+| Test | $150: 3 creatives × $50, Meta, Android, US 55+ | — |
+| Follow-up | $100 on the best creative | CPI ≤ $0.60 and day-1 retention ≥ 35% |
+| Scale | from game revenue only | day-7 revenue per install ≥ 40% of CPI |
+
+If the test fails a gate, spending stops and the fix goes into the creatives or the first minutes of play.
+Before any spend: free installs (store search, a few people in the target age group) to catch crashes and
+confusion. Creatives come from Runway credits that expire 2 Nov, so they add no cost.
