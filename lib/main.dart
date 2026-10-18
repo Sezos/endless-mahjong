@@ -12,6 +12,7 @@ Future<void> main() async {
   final data = SaveData.decode(await store.read());
   // Screenshot and store-capture runs: --dart-define=EM_START=level:N opens straight into level N with a fresh board.
   const start = String.fromEnvironment('EM_START');
+  if (start == 'home') data.tutorialDone = true;
   if (start.startsWith('level:')) {
     data
       ..tutorialDone = true

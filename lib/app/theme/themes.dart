@@ -96,18 +96,25 @@ class TilePalette {
         );
 }
 
+const Color inkColor = Color(0xFF1F2328);
+
+/// Sizes merged into the base styles (never replacing them, which would drop their colour), then one ink colour.
+TextTheme _textTheme(TextTheme t) => t
+    .copyWith(
+      bodyLarge: t.bodyLarge?.merge(const TextStyle(fontSize: 20, height: 1.35)),
+      bodyMedium: t.bodyMedium?.merge(const TextStyle(fontSize: 20, height: 1.35)),
+      titleLarge: t.titleLarge?.merge(const TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+      titleMedium: t.titleMedium?.merge(const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+      labelLarge: t.labelLarge?.merge(const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+    )
+    .apply(fontFamily: 'Atkinson', bodyColor: inkColor, displayColor: inkColor);
+
 /// App-wide Material theme: Atkinson, big type, high-contrast surfaces.
 ThemeData appThemeData(Color accent) {
   final scheme = ColorScheme.fromSeed(seedColor: accent, brightness: Brightness.light).copyWith(primary: accent);
   final base = ThemeData(useMaterial3: true, colorScheme: scheme, fontFamily: 'Atkinson');
   return base.copyWith(
-    textTheme: base.textTheme.apply(fontFamily: 'Atkinson', bodyColor: const Color(0xFF1F2328), displayColor: const Color(0xFF1F2328)).copyWith(
-          bodyLarge: const TextStyle(fontSize: 20, height: 1.35),
-          bodyMedium: const TextStyle(fontSize: 20, height: 1.35),
-          titleLarge: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
-          titleMedium: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-          labelLarge: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-        ),
+    textTheme: _textTheme(base.textTheme),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(64, 56),
