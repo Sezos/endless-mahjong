@@ -15,6 +15,7 @@ import 'services/analytics_service.dart';
 import 'services/purchase_service.dart';
 import 'services/reminder_service.dart';
 import 'services/review_service.dart';
+import 'services/widget_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -60,7 +61,8 @@ Future<void> main() async {
     services.reminder = ReminderService();
     services.review = ReviewService();
     services.purchases = PurchaseService(data: data, save: services.save)..init();
-    services.rescheduleReminder(); // refresh the week's text and today's skip
+    services.widget = WidgetService();
+    services.refreshOutside(); // the widget's day and streak; the reminder week's text and today's skip
   }
   runApp(MahjongApp(services: services, start: start));
   // Ads and consent wait for the first won board (D7); after that, every launch starts them once the UI is up.

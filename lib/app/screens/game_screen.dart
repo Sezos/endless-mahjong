@@ -164,7 +164,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final next = await showWinSheet(context, win, mode, nextLevel: mode == GameMode.level ? s.data.level : null);
     _sheetOpen = false;
     if (!mounted) return;
-    s.rescheduleReminder();
+    s.refreshOutside();
     if (mode != GameMode.tutorial) await _afterWinPrompts(nextLevel: next && mode == GameMode.level ? s.data.level : null);
     if (!mounted) return;
     if (mode == GameMode.level || mode == GameMode.tutorial) {

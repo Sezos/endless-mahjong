@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/ad_policy.dart';
+import '../core/daily.dart';
 import '../core/remote_config.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../services/ads_service.dart';
@@ -9,6 +10,7 @@ import '../services/audio_service.dart';
 import '../services/purchase_service.dart';
 import '../services/reminder_service.dart';
 import '../services/review_service.dart';
+import '../services/widget_service.dart';
 import 'screenshot_harness.dart';
 import 'screens/game_screen.dart';
 import 'screens/home_screen.dart';
@@ -33,8 +35,16 @@ class AppServices {
   /// The daily reminder and the store rating sheet: set in main() for the real app, null in tests.
   ReminderService? reminder;
   ReviewService? review;
+  WidgetService? widget;
 
   /// Refreshes the next week of reminders (text, and whether today is already done). Safe to call often.
+  /// Everything outside the app that shows the day: the reminder schedule and the home-screen widget.
+  Future<void> refreshOutside() async {
+    final today = dayKey(game.now());
+    await widget?.refresh(streak: data.streak.count, doneDay: data.dailyTimesMs.containsKey(today) ? today : null);
+    await rescheduleReminder();
+  }
+
   Future<void> rescheduleReminder() async {
     final r = reminder, minutes = data.reminderMinutes;
     if (r == null) return;
