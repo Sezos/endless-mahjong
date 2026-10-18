@@ -28,7 +28,8 @@ class ProgressScreen extends StatelessWidget {
     final lake = themeById('lake');
     final lakeLock = themeLock(lake, dailyBoards: d.dailyTimesMs.length, premium: false, now: DateTime.now());
 
-    Widget stat(String label, String value, IconData icon) => Padding(
+    Widget stat(String label, String value, IconData icon) => MergeSemantics(
+        child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(children: [
             Icon(icon, color: accent, size: 28),
@@ -36,16 +37,18 @@ class ProgressScreen extends StatelessWidget {
             Expanded(child: Text(label, style: Type.body)),
             Text(value, style: Type.title.copyWith(fontSize: 26)),
           ]),
-        );
+        ));
 
     Widget time(String label, int? ms) => ms == null
         ? const SizedBox.shrink()
-        : Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(children: [
-              Expanded(child: Text(label, style: Type.body)),
-              Text(formatDuration(ms), style: Type.body.copyWith(fontWeight: FontWeight.w700)),
-            ]),
+        : MergeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(children: [
+                Expanded(child: Text(label, style: Type.body)),
+                Text(formatDuration(ms), style: Type.body.copyWith(fontWeight: FontWeight.w700)),
+              ]),
+            ),
           );
 
     final hasTimes = d.bestTimesMs.isNotEmpty;
