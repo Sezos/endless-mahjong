@@ -24,6 +24,8 @@ class ScreenshotHarness {
   static bool prepare(String start, SaveData data, DateTime now) {
     if (start.isEmpty) return false;
     data.current = null;
+    const theme = String.fromEnvironment('EM_THEME');
+    if (theme.isNotEmpty) data.settings.themeId = theme;
     data.tutorialDone = start != 'tutorial';
     if (start.startsWith('level:')) data.level = int.tryParse(start.substring(6)) ?? 1;
     if (start == 'home-streak' || start == 'win' || start == 'ads') {
