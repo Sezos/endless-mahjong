@@ -46,4 +46,33 @@ void main() {
     expect(facesForTypes(34), facesForTypes(36).sublist(0, 34));
     expect(() => facesForTypes(37), throwsRangeError);
   });
+
+  test('classic_has_34_unique_faces_with_indices', () {
+    final all = [for (var i = 0; i < classicFaceCount; i++) classicFace(i)];
+    expect(all.map((f) => f.id).toList(), List.generate(34, (i) => i));
+    expect(all.map((f) => '${f.suit}-${f.rank}').toSet().length, 34);
+    expect(all.where((f) => f.suit != Suit.dragon || f.rank != 3).every((f) => f.index.isNotEmpty), isTrue);
+    expect(classicFace(27).index, 'E');
+    expect(classicFace(31).glyph, '中');
+  });
+
+  test('classic_order_has_no_honours_until_types_above_27', () {
+    for (var t = 1; t <= 27; t++) {
+      expect(faceIdsFor(TileStyle.classic, t).every((id) => id < 27), isTrue);
+    }
+    expect(faceIdsFor(TileStyle.classic, 24).toSet().length, 24);
+    expect(faceIdsFor(TileStyle.classic, 34).toSet(), Set.of(List.generate(34, (i) => i)));
+    expect(() => faceIdsFor(TileStyle.classic, 35), throwsRangeError);
+  });
+
+  test('no_two_shape_faces_differ_by_colour_alone', () {
+    // With the always-on per-colour pattern, (shape, count, pattern) is unique.
+    final keys = {for (var i = 0; i < faceCount; i++) '${face(i).shape}-${face(i).count}-${patternOf(face(i).colour)}'};
+    expect(keys.length, faceCount);
+  });
+
+  test('cjk_glyphs_are_the_font_subset', () {
+    final glyphs = {for (var i = 0; i < classicFaceCount; i++) classicFace(i).glyph}..remove(null);
+    expect(glyphs.join().split('').toSet(), '一二三四五六七八九東南西北中發'.split('').toSet());
+  });
 }
