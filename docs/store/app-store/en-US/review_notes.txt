@@ -1,0 +1,15 @@
+Thank you for reviewing Endless Mahjong: Big Tiles. What is different about this mahjong solitaire game:
+
+1. Accessibility first. Tiles are large by default, carry a big corner index, and have three sizes (Settings > Tile size; bigger tiles give smaller boards rather than pinch-and-zoom). High contrast, a Simple shapes tile style that never relies on colour alone, left-handed buttons, separate music/sound/vibration switches, and system text size support (clamped so layouts never break). Free tiles have VoiceOver labels.
+
+2. Honest by design. Every board is generated so it can be cleared as dealt. "Open pairs" always shows the true number of matches available. Shuffle only happens when the player asks. Difficulty depends only on the level and the screen/tile size; nothing reads country, ad value or purchase status (guideline 2.3.1(a)). The in-app page Settings > How this game works says the same.
+
+3. Daily board and streak. One board per day plus a weekly board, with a streak shown on the home screen.
+
+Ads (guideline 2.5.18): interstitials appear only after a finished board when the player taps Next board, never at app start, board start or mid-board, and never in the first three minutes or the first four levels. Every rewarded video is behind a confirmation ("Watch a short video for a hint?" with Watch video / No thanks). Settings > Report an ad lets the player report an ad.
+
+Tracking: the consent and App Tracking Transparency prompts appear after the first board is finished, through AppLovin MAX's consent flow.
+
+Subscriptions (3.1.2): price, period and auto-renewal terms are shown before purchase, with links to the Terms of Use and Privacy Policy. Restore purchases is in Settings.
+
+No account or sign-in is needed to review any feature.
