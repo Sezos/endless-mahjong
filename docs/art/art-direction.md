@@ -1,0 +1,56 @@
+# Art direction
+
+One page. Every asset (backgrounds, icon, store art, video, ad creatives) follows it.
+Owner of approval: Badral, in the first report. Style sheet: `docs/art/style-sheet/` (garden theme).
+
+## Feeling
+Morning light in a quiet place. Calm, warm, unhurried, respectful. The board is the brightest, sharpest thing
+on screen; everything behind it is soft, simple and slightly dark. Nothing flashes, sparkles or shouts.
+It should feel like a well-made paper puzzle book, not a slot machine.
+
+## Rules
+1. **Tiles read first.** Backgrounds are blurred and darkened 25-35% under the board; the centre 70% of any
+   background has no strong detail, faces, text or high-contrast edges.
+2. **Warm white tiles, coloured edge.** Tile body `#FBF8F2` with a 3-4 px edge in the theme's accent and a
+   soft drop shadow for depth. Never beige-and-gold, never ivory-and-brass, never red-and-gold.
+3. **Big, simple glyphs.** Six shapes (circle, square, triangle, diamond, star, flower), one to three marks,
+   flat fills with a thin darker outline. No gradients inside glyphs. Glyph colours (non-text contrast
+   ≥ 3:1 on the tile body, checked in tests):
+
+   | # | Name | Hex | Paired with (same shape and count) |
+   |---|---|---|---|
+   | 0 | Deep blue | `#0F6CA8` | 3 Amber |
+   | 1 | Vermilion | `#C24A14` | 4 Plum |
+   | 2 | Jade | `#0B7A57` | 5 Charcoal |
+   | 3 | Amber | `#A86A00` | 0 Deep blue |
+   | 4 | Plum | `#8E4A8C` | 1 Vermilion |
+   | 5 | Charcoal | `#2E3440` | 2 Jade |
+
+   Pairs that share shape and count are split across light/dark and warm/cool so they separate for the
+   common colour-vision types; colour-blind mode adds a pattern inside each mark.
+4. **One accent per theme**, used for tile edges, buttons and the streak shells.
+
+   | Theme | Accent | Background subject |
+   |---|---|---|
+   | Calm garden (default) | sage `#4F7F6A` | moss, stone path, soft maple shade, morning haze |
+   | Beach | sea teal `#2D7D8C` | pale sand, low surf, wide sky |
+   | Mountain lake | lake blue `#3B6E99` | still water, distant ridges, mist |
+   | Autumn | russet `#A0522D` | warm leaves on a path, low sun |
+   | Winter / holiday | pine `#2F5D50` | snow on pines, warm window glow, no characters |
+
+5. **Type:** Atkinson Hyperlegible only. Body 20 pt, buttons 22 pt, numbers bold. Sentence case. Few words.
+6. **Buttons:** large rounded rectangles (min 56 pt tall), icon plus label, accent fill with white text or
+   white fill with accent text; 12 pt corner radius; generous spacing.
+7. **Motion:** short and soft (150-300 ms ease-out). Matched tiles lift and fade. Win: tiles drift up and
+   fade with a warm light bloom; no confetti storms, coins or fireworks.
+8. **Icon:** two or three big tiles, slightly fanned, on one strong accent colour (deep sage or deep blue),
+   one large glyph on the front tile. No text, no lettering, no characters. Readable at 60 px.
+9. **People and things to avoid:** no people or cartoon mascots in backgrounds; no casino cues (gold coins,
+   gems, chests, slot reels, "WIN"); no copied tile art; no imitation of any competitor's colours or layout.
+10. **Store art and ads** use real gameplay captured in the app, large captions on solid accent bands, and
+    the same calm palette. Captions: "Big tiles. No timer." "A new board every day." "Always solvable."
+
+## Generation notes
+- Backgrounds: generate at 4:3 and 3:4 (or square), upscale to 2732×2048 and 2048×2048, then the app blurs
+  and darkens them. Prompts describe light, season and texture; never name artists or studios.
+- Every generated asset is reviewed against rules 1, 2 and 9 before it enters `assets/`.
