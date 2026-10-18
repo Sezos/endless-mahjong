@@ -1,15 +1,63 @@
-"""Validates store listing text (brief §7, spec §10). Run: tools/python.sh -m unittest tools/test_store_text.py"""
+"""Validates store listing text in every language (brief §7, spec §10, D25 item 4).
+Run: tools/python.sh -m unittest tools/test_store_text.py"""
 import json, os, re, unittest
 
 STORE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "store")
 COMPETITORS = ("vita", "blast", "shanghai", "vigor", "microsoft", "arkadium")
 BANNED = ("win ", "winning", "cash", "prize", "ad-free", "no ads", "train your brain", "memory", "doctor", "cure", "dementia",
           "alzheimer", "iq", "for kids", "children")
+# The same rules in the listing languages (de, fr, es, pt-BR): ad-free, brain or memory, medical, kids, gambling wording.
+BANNED_LOCAL = ("werbefrei", "ohne werbung", "keine werbung", "gehirn", "gedächtnis", "demenz", "kinder", "gewinn", "bargeld",
+                "sans publicité", "sans pub", "aucune publicité", "cerveau", "mémoire", "démence", "enfants", "gagn", "argent",
+                "sin anuncios", "sin publicidad", "cerebro", "memoria", "demencia", "niños", "ganar", "dinero", "premio",
+                "sem anúncios", "sem publicidade", "sem propaganda", "cérebro", "memória", "demência", "crianças", "ganh",
+                "dinheiro", "prêmio", "qi")
+# What App Store Connect takes per language. en-US keeps its name and subtitle in app-store.json; every other language
+# carries them as name.txt and subtitle.txt. Review notes are one text per version, not per language.
+APP_STORE_FILES = ("description.txt", "keywords.txt", "promotional_text.txt", "whats_new.txt")
+PLAY_FILES = ("title.txt", "short_description.txt", "full_description.txt", "release_notes.txt")
+URLS = ("https://mahjong.badral.dev/terms.html", "https://mahjong.badral.dev/privacy.html")
+# Apple 3.1.2: the description states the auto-renewal terms and links the policies, in each language.
+SUBSCRIPTION_TERMS = {
+    "en-US": ("renews automatically", "24 hours", "Terms of use", "Privacy policy"),
+    "de-DE": ("verlängert sich automatisch", "24 Stunden", "Nutzungsbedingungen", "Datenschutzerklärung"),
+    "fr-FR": ("renouvelle automatiquement", "24 heures", "Conditions d'utilisation", "Politique de confidentialité"),
+    "es-ES": ("renueva automáticamente", "24 horas", "Condiciones de uso", "Política de privacidad"),
+    "pt-BR": ("renovado automaticamente", "24 horas", "Termos de uso", "Política de privacidade"),
+}
+# The app is English-only until a listing proves its country (D25 item 4); every translated description says so.
+MENUS_IN_ENGLISH = re.compile(r"Englisch|anglais|ingl[eé]s|inglês")
 
 
 def read(*parts):
     with open(os.path.join(STORE, *parts), encoding="utf-8") as handle:
         return handle.read().strip()
+
+
+def listing():
+    with open(os.path.join(STORE, "app-store", "app-store.json"), encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def locales(store):
+    """Language folders under docs/store/<store>, en-US first."""
+    root = os.path.join(STORE, store)
+    return sorted((n for n in os.listdir(root) if os.path.isdir(os.path.join(root, n))), key=lambda n: (n != "en-US", n))
+
+
+def files_in(store, locale):
+    return {n for n in os.listdir(os.path.join(STORE, store, locale)) if not n.startswith(".")}
+
+
+def name_and_subtitle(locale, app_store_json):
+    if locale == "en-US":
+        return app_store_json["name"], app_store_json["subtitle"]
+    return read("app-store", locale, "name.txt"), read("app-store", locale, "subtitle.txt")
+
+
+def indexed_words(text):
+    """The words Apple already indexes from a name or subtitle (accents kept, a plural s dropped)."""
+    return {w.rstrip("s") for w in re.findall(r"[^\W\d_]+", text.lower())}
 
 
 def every_text():
@@ -24,24 +72,25 @@ def every_text():
 
 class AppStoreText(unittest.TestCase):
     def setUp(self):
-        with open(os.path.join(STORE, "app-store", "app-store.json"), encoding="utf-8") as handle:
-            self.listing = json.load(handle)
+        self.listing = listing()
 
     def test_apple_limits(self):
-        l = self.listing
-        self.assertLessEqual(len(l["name"]), 30)
-        self.assertLessEqual(len(l["name_fallback"]), 30)
-        self.assertLessEqual(len(l["subtitle"]), 30)
-        self.assertLessEqual(len(read("app-store", "en-US", "description.txt")), 4000)
-        self.assertLessEqual(len(read("app-store", "en-US", "promotional_text.txt")), 170)
+        self.assertLessEqual(len(self.listing["name_fallback"]), 30)
         self.assertLessEqual(len(read("app-store", "en-US", "review_notes.txt")), 4000)
-        keywords = read("app-store", "en-US", "keywords.txt")
-        self.assertLessEqual(len(keywords.encode("utf-8")), 100)
-        self.assertNotIn(", ", keywords, "Apple counts spaces; separate keywords with bare commas")
-        indexed = set(re.findall(r"[a-z]+", (l["name"] + " " + l["subtitle"]).lower()))
-        for keyword in keywords.lower().split(","):
-            for word in keyword.split():
-                self.assertNotIn(word.rstrip("s"), {w.rstrip("s") for w in indexed}, keyword + " repeats a word Apple already indexes")
+        for locale in locales("app-store"):
+            name, subtitle = name_and_subtitle(locale, self.listing)
+            self.assertLessEqual(len(name), 30, locale)
+            self.assertLessEqual(len(subtitle), 30, locale)
+            self.assertLessEqual(len(read("app-store", locale, "description.txt")), 4000, locale)
+            self.assertLessEqual(len(read("app-store", locale, "promotional_text.txt")), 170, locale)
+            self.assertLessEqual(len(read("app-store", locale, "whats_new.txt")), 4000, locale)
+            keywords = read("app-store", locale, "keywords.txt")
+            self.assertLessEqual(len(keywords.encode("utf-8")), 100, locale)
+            self.assertNotIn(", ", keywords, locale + ": Apple counts spaces; separate keywords with bare commas")
+            indexed = indexed_words(name + " " + subtitle)
+            for keyword in keywords.lower().split(","):
+                for word in keyword.split():
+                    self.assertNotIn(word.rstrip("s"), indexed, "%s: %s repeats a word Apple already indexes" % (locale, keyword))
 
     def test_fixed_decisions(self):
         l = self.listing
@@ -52,9 +101,11 @@ class AppStoreText(unittest.TestCase):
         self.assertEqual(l["age_rating"]["gamblingSimulated"], "NONE")
 
     def test_description_states_subscription_terms(self):
-        text = read("app-store", "en-US", "description.txt")
-        for phrase in ("renews automatically", "24 hours", "Terms of use", "Privacy policy"):
-            self.assertIn(phrase, text)
+        for locale in locales("app-store"):
+            self.assertIn(locale, SUBSCRIPTION_TERMS, locale + ": add its auto-renewal wording to SUBSCRIPTION_TERMS")
+            text = read("app-store", locale, "description.txt")
+            for phrase in SUBSCRIPTION_TERMS[locale] + URLS:
+                self.assertIn(phrase, text, "%s description lacks %r" % (locale, phrase))
 
     def test_review_notes_name_the_differences(self):
         notes = read("app-store", "en-US", "review_notes.txt")
@@ -64,11 +115,39 @@ class AppStoreText(unittest.TestCase):
 
 class PlayText(unittest.TestCase):
     def test_play_limits(self):
-        for locale in sorted(n for n in os.listdir(os.path.join(STORE, "play")) if os.path.isdir(os.path.join(STORE, "play", n))):
-            self.assertLessEqual(len(read("play", locale, "title.txt")), 30)
-            self.assertLessEqual(len(read("play", locale, "short_description.txt")), 80)
-            self.assertLessEqual(len(read("play", locale, "full_description.txt")), 4000)
-            self.assertTrue(0 < len(read("play", locale, "release_notes.txt")) <= 500)
+        for locale in locales("play"):
+            self.assertLessEqual(len(read("play", locale, "title.txt")), 30, locale)
+            self.assertLessEqual(len(read("play", locale, "short_description.txt")), 80, locale)
+            self.assertLessEqual(len(read("play", locale, "full_description.txt")), 4000, locale)
+            self.assertTrue(0 < len(read("play", locale, "release_notes.txt")) <= 500, locale)
+
+
+class LocalisedListings(unittest.TestCase):
+    """D25 item 4: one listing per language in both stores, same files, same claims (docs/store/localised-listings.md)."""
+
+    def test_every_language_has_the_same_files(self):
+        self.assertEqual(locales("app-store"), locales("play"), "a language folder exists in one store only")
+        self.assertEqual(locales("play")[0], "en-US")
+        for locale in locales("play"):
+            own = {"review_notes.txt"} if locale == "en-US" else {"name.txt", "subtitle.txt"}
+            self.assertEqual(files_in("app-store", locale), set(APP_STORE_FILES) | own, locale)
+            self.assertEqual(files_in("play", locale), set(PLAY_FILES), locale)
+
+    def test_one_description_and_one_name_for_both_stores(self):
+        l = listing()
+        for locale in locales("play"):
+            self.assertEqual(read("play", locale, "full_description.txt"), read("app-store", locale, "description.txt"),
+                             locale + ": Play full description and App Store description differ")
+            name, _ = name_and_subtitle(locale, l)
+            self.assertEqual(read("play", locale, "title.txt"), name, locale + ": Play title and App Store name differ")
+            self.assertTrue(name.startswith("Endless Mahjong"), name)
+
+    def test_translations_describe_the_english_app(self):
+        for locale in locales("play"):
+            text = read("play", locale, "full_description.txt")
+            self.assertIn('Open pairs', text, locale + ": quote the in-app label as the player sees it")
+            if locale != "en-US":
+                self.assertRegex(text, MENUS_IN_ENGLISH, locale + ": say that the menus are in English")
 
 
 class AllText(unittest.TestCase):
@@ -83,7 +162,7 @@ class AllText(unittest.TestCase):
             if path.endswith("review_notes.txt"):
                 continue  # reviewer-facing; may quote policy terms
             low = text.lower()
-            for phrase in BANNED:
+            for phrase in BANNED + BANNED_LOCAL:
                 self.assertIsNone(re.search(r"\b%s" % re.escape(phrase), low), "%s contains '%s'" % (path, phrase.strip()))
 
     def test_no_personal_data(self):
