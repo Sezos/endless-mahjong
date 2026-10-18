@@ -981,6 +981,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please tell us what was wrong with the ad (what it showed, and roughly when):\n\n\n\nRecent ads (helps us find it):\n{ads}'**
   String reportAdBody(String ads);
+
+  /// No description provided for @progressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress'**
+  String get progressTitle;
+
+  /// No description provided for @progressWon.
+  ///
+  /// In en, this message translates to:
+  /// **'Boards won'**
+  String get progressWon;
+
+  /// No description provided for @progressLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current level'**
+  String get progressLevel;
+
+  /// No description provided for @progressDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily boards done'**
+  String get progressDaily;
+
+  /// No description provided for @progressWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly boards done'**
+  String get progressWeekly;
+
+  /// No description provided for @progressStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Days in a row now'**
+  String get progressStreak;
+
+  /// No description provided for @progressBestStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest streak'**
+  String get progressBestStreak;
+
+  /// No description provided for @progressBestTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Best times'**
+  String get progressBestTimes;
+
+  /// No description provided for @progressBestDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily board'**
+  String get progressBestDaily;
+
+  /// No description provided for @progressBestWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly board'**
+  String get progressBestWeekly;
+
+  /// No description provided for @progressBestTiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}-tile boards'**
+  String progressBestTiles(int n);
+
+  /// No description provided for @progressNoTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a board to see your best times here.'**
+  String get progressNoTimes;
+
+  /// No description provided for @progressNextTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} opens in {n} more daily boards'**
+  String progressNextTheme(String name, int n);
+
+  /// No description provided for @progressCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Boards won, best times and streaks'**
+  String get progressCardBody;
 }
 
 class _AppLocalizationsDelegate

@@ -11,6 +11,7 @@ import '../core/daily.dart';
 import 'screens/game_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/progress_screen.dart';
 import 'screens/shop_screen.dart';
 import 'state/game_controller.dart';
 import 'state/save_data.dart';
@@ -29,6 +30,12 @@ class ScreenshotHarness {
   static bool prepare(String start, SaveData data, DateTime now) {
     if (start.isEmpty) return false;
     if (start == 'shop') ShopScreen.demoPrice = r'$5.99';
+    if (start == 'progress') {
+      data
+        ..wins = 23
+        ..weeklyDone.add('2026-W42')
+        ..bestTimesMs.addAll({'daily': 251000, 'weekly': 612000, 'tiles:72': 198000, 'tiles:100': 342000});
+    }
     data.current = null;
     const theme = String.fromEnvironment('EM_THEME');
     if (theme.isNotEmpty) data.settings.themeId = theme;
@@ -36,7 +43,7 @@ class ScreenshotHarness {
     if (start.startsWith('level:')) data.level = int.tryParse(start.substring(6)) ?? 1;
     // Ad-video footage: the game plays itself at a calm pace (demo:N = level N; demo-hint:N shows a hint first).
     if (start.startsWith('demo')) data.level = int.tryParse(start.split(':').last) ?? 6;
-    if (start == 'home-streak' || start == 'win' || start == 'ads') {
+    if (start == 'home-streak' || start == 'win' || start == 'ads' || start == 'progress') {
       final yesterday = now.subtract(const Duration(days: 1));
       data
         ..level = 12
@@ -59,6 +66,7 @@ class ScreenshotHarness {
         _ when start.startsWith('level:') => const GameScreen(mode: GameMode.level),
         _ when start.startsWith('demo') => _AutoPlay(hints: start.startsWith('demo-hint')),
         'shop' => const ShopScreen(),
+        'progress' => const ProgressScreen(),
         _ => const HomeScreen(),
       };
 }

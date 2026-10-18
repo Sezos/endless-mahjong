@@ -542,4 +542,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String reportAdBody(String ads) {
     return 'Please tell us what was wrong with the ad (what it showed, and roughly when):\n\n\n\nRecent ads (helps us find it):\n$ads';
   }
+
+  @override
+  String get progressTitle => 'Your progress';
+
+  @override
+  String get progressWon => 'Boards won';
+
+  @override
+  String get progressLevel => 'Current level';
+
+  @override
+  String get progressDaily => 'Daily boards done';
+
+  @override
+  String get progressWeekly => 'Weekly boards done';
+
+  @override
+  String get progressStreak => 'Days in a row now';
+
+  @override
+  String get progressBestStreak => 'Longest streak';
+
+  @override
+  String get progressBestTimes => 'Best times';
+
+  @override
+  String get progressBestDaily => 'Daily board';
+
+  @override
+  String get progressBestWeekly => 'Weekly board';
+
+  @override
+  String progressBestTiles(int n) {
+    return '$n-tile boards';
+  }
+
+  @override
+  String get progressNoTimes => 'Finish a board to see your best times here.';
+
+  @override
+  String progressNextTheme(String name, int n) {
+    return '$name opens in $n more daily boards';
+  }
+
+  @override
+  String get progressCardBody => 'Boards won, best times and streaks';
 }

@@ -308,5 +308,36 @@
         "type": "String"
       }
     }
-  }
+  },
+  "progressTitle": "Your progress",
+  "progressWon": "Boards won",
+  "progressLevel": "Current level",
+  "progressDaily": "Daily boards done",
+  "progressWeekly": "Weekly boards done",
+  "progressStreak": "Days in a row now",
+  "progressBestStreak": "Longest streak",
+  "progressBestTimes": "Best times",
+  "progressBestDaily": "Daily board",
+  "progressBestWeekly": "Weekly board",
+  "progressBestTiles": "{n}-tile boards",
+  "@progressBestTiles": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "progressNoTimes": "Finish a board to see your best times here.",
+  "progressNextTheme": "{name} opens in {n} more daily boards",
+  "@progressNextTheme": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "progressCardBody": "Boards won, best times and streaks"
 }

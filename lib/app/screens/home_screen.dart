@@ -10,6 +10,7 @@ import '../widgets/ads_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/preview.dart';
 import 'game_screen.dart';
+import 'progress_screen.dart';
 import 'settings_screen.dart';
 
 /// Home: brand lockup, the next board as the hero, then today's board with the week's streak, the weekly board
@@ -77,6 +78,8 @@ class HomeScreen extends StatelessWidget {
                 _WeeklyCard(onOpen: () => open(GameMode.weekly)),
                 const SizedBox(height: 16),
                 _ThemesCard(theme: theme),
+                const SizedBox(height: 16),
+                const _ProgressCard(),
               ];
               return LayoutBuilder(builder: (context, box) {
                 final wide = box.maxWidth >= 760;
@@ -278,6 +281,33 @@ class _ThemesCard extends StatelessWidget {
           ]),
         ),
         Icon(Icons.chevron_right_rounded, size: 32, color: accentOf(context)),
+      ]),
+    );
+  }
+}
+
+class _ProgressCard extends StatelessWidget {
+  const _ProgressCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final s = AppScope.of(context);
+    final accent = accentOf(context);
+    return AppCard(
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProgressScreen())),
+      child: Row(children: [
+        Icon(Icons.emoji_events_rounded, color: accent, size: 32),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l.progressTitle, style: Type.title.copyWith(fontSize: 22)),
+            Text(l.progressCardBody, style: Type.caption),
+          ]),
+        ),
+        Pill('${ProgressScreen.boardsWon(s)}', icon: Icons.check_rounded),
+        const SizedBox(width: 6),
+        Icon(Icons.chevron_right_rounded, size: 32, color: accent),
       ]),
     );
   }
