@@ -231,6 +231,11 @@ class AdMobAdsService extends AdsService {
   }
 
   @override
+  List<String> recentAds() => [
+        for (final i in recent.reversed) '${i.at.toUtc().toIso8601String()}  ${i.format}  ${i.network}  ${i.adUnit}',
+      ];
+
+  @override
   void showBanner() {
     _bannerWanted = true;
     notifyListeners();

@@ -29,6 +29,9 @@ abstract class AdsService extends ChangeNotifier {
   bool get privacyChoicesRequired;
   /// Opens Google's privacy options form so the player can change their consent.
   Future<void> showPrivacyChoices();
+
+  /// The last few ads shown (network, format, ad unit, time), for "Report an ad" (Apple 2.5.18, spec §6).
+  List<String> recentAds() => const [];
 }
 
 /// Applies [AdPolicy] with the session facts the policy needs and nothing else.

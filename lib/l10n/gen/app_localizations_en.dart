@@ -534,4 +534,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopHeadline => 'Every board, no interruptions';
+
+  @override
+  String get reportAdSubject => 'Report an ad';
+
+  @override
+  String reportAdBody(String ads) {
+    return 'Please tell us what was wrong with the ad (what it showed, and roughly when):\n\n\n\nRecent ads (helps us find it):\n$ads';
+  }
 }

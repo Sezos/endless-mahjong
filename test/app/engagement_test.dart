@@ -1,4 +1,5 @@
 import 'package:endless_mahjong/app/state/engagement.dart';
+import 'package:endless_mahjong/app/screens/settings_screen.dart';
 import 'package:endless_mahjong/app/state/save_data.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -45,5 +46,10 @@ void main() {
     expect([back.wins, back.reviewAsksUtcMs, back.reminderAsked, back.reminderMinutes], [7, [now], true, 570]);
     final old = SaveData.decode('{"version":1,"level":4,"installId":"ab"}');
     expect([old.level, old.wins, old.reviewAsksUtcMs, old.reminderAsked, old.reminderMinutes], [4, 0, <int>[], false, null]);
+  });
+
+  test('report_an_ad_mail_keeps_spaces_and_new_lines', () {
+    final u = mailto('mahjong@badral.dev', 'Report an ad', 'Recent ads:\n2026 banner AdMob');
+    expect(u.toString(), 'mailto:mahjong@badral.dev?subject=Report%20an%20ad&body=Recent%20ads%3A%0A2026%20banner%20AdMob');
   });
 }

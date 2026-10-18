@@ -15,6 +15,11 @@ import '../theme/themes.dart';
 import '../widgets/common.dart';
 
 const siteBase = 'https://mahjong.badral.dev';
+const supportEmail = 'mahjong@badral.dev';
+
+/// A mailto link with spaces as %20 (some mail apps show "+" for the form encoding Uri uses by default).
+Uri mailto(String to, String subject, String body) =>
+    Uri.parse('mailto:$to?subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}');
 
 /// Paper page with a round Back button and a title: the frame for Settings, Themes and How it works.
 class PaperPage extends StatelessWidget {
@@ -230,6 +235,10 @@ class SettingsScreen extends StatelessWidget {
             _Link(l.settingsHowItWorks, Icons.info_outline_rounded,
                 () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HowItWorksScreen()))),
             _Link(l.settingsSupport, Icons.help_outline_rounded, () => launchUrl(Uri.parse('$siteBase/support.html'))),
+            _Link(l.settingsReportAd, Icons.flag_outlined, () {
+              final ads = s.ads.recentAds();
+              launchUrl(mailto(supportEmail, l.reportAdSubject, l.reportAdBody(ads.isEmpty ? '-' : ads.join('\n'))));
+            }),
             _Link(l.settingsPrivacy, Icons.privacy_tip_outlined, () => launchUrl(Uri.parse('$siteBase/privacy.html'))),
             _Link(l.settingsTerms, Icons.description_outlined, () => launchUrl(Uri.parse('$siteBase/terms.html'))),
             if (s.ads.privacyChoicesRequired)

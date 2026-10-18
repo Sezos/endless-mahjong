@@ -969,6 +969,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every board, no interruptions'**
   String get shopHeadline;
+
+  /// No description provided for @reportAdSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Report an ad'**
+  String get reportAdSubject;
+
+  /// No description provided for @reportAdBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please tell us what was wrong with the ad (what it showed, and roughly when):\n\n\n\nRecent ads (helps us find it):\n{ads}'**
+  String reportAdBody(String ads);
 }
 
 class _AppLocalizationsDelegate

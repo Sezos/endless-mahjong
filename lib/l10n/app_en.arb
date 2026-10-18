@@ -299,5 +299,14 @@
   "iconRed": "Red",
   "iconNight": "Night",
   "shopPremiumLineIcons": "Extra app icons for your home screen",
-  "shopHeadline": "Every board, no interruptions"
+  "shopHeadline": "Every board, no interruptions",
+  "reportAdSubject": "Report an ad",
+  "reportAdBody": "Please tell us what was wrong with the ad (what it showed, and roughly when):\n\n\n\nRecent ads (helps us find it):\n{ads}",
+  "@reportAdBody": {
+    "placeholders": {
+      "ads": {
+        "type": "String"
+      }
+    }
+  }
 }
