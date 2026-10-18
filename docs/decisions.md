@@ -82,3 +82,64 @@ does. Badral should back up both files.
 ### D10. Play service account
 Reuse `groveduel-uploader` (`~/.config/groveduel/play-service-account.json`) once Badral grants it access to
 the new app in Play Console. `tools/play.py` reads it from there (override `EM_PLAY_CREDENTIALS`).
+
+### D11. Adversarial reviews of the design and M1 plan (product/policy and engineering), fixes taken
+Two independent reviewers read the brief, spec and plan. Every finding was accepted except where noted.
+The spec and plan were rewritten the same day. Main changes:
+- **Free-tile rule:** a tile is blocked by an overlapping tile on *any* higher layer, not only layer+1;
+  layouts must fully support every upper tile (no overhangs). One shared predicate in `core/geometry.dart`
+  is used by the board, the generator and the solver.
+- **Shuffle can be impossible** (e.g. the last two tiles stacked). Shuffle is offered only when a re-deal of
+  the occupied slots exists; otherwise the stuck sheet offers Continue and a free "Start this board again".
+- **Continue** is a core function: remove up to 6 tiles top-down (never leaving a floating tile), then
+  honestly re-deal the rest. Guarantees at least one open pair or a cleared board. Not undoable.
+- **Generator:** both tiles of a pair come from the free set computed before either is removed; integer
+  weights; sorted iteration; a restart cap with a deterministic fallback; golden hashes of dealt boards
+  committed, so daily boards cannot drift between app versions. Daily and weekly sizes live in code.
+- **Pair counter:** counts disjoint matches available now, Σ⌊k/2⌋ per face, labelled "Open pairs: N".
+  (Three identical free tiles show 1, not 3, so the number never seems to jump.)
+- **Faces:** the classic set (our own vector drawings of dots, bamboo, characters, winds and dragons, with a
+  large corner index) becomes the default and moves into M1; the shape set is the "Simple shapes" option.
+  The reviewer showed the shape set reads as a children's matching game (Play Families risk) and these
+  players chose mahjong. Patterns inside shape marks are always on, so no two faces differ by colour alone.
+  Badral approves the look in the first report.
+- **Big tiles:** no pinch or pan. Phone portrait shows at most 7 tile-columns (49 pt tiles on an iPhone SE,
+  about 52 pt on current phones). The tile-size setting shrinks the board instead (6 columns at 1.2, 5 at
+  1.4), which lowers the tile count for that player; this is a disclosed, setting-keyed choice, not a
+  hidden one. Landscape moves the buttons to a side rail; left-handed swaps the rail side.
+- **Consent later:** the first board is played with no SDK running and no dialogs. Consent, ATT and every
+  SDK start after the first board is won (interstitials are barred for the first 180 s anyway). Native
+  auto-init of analytics and MMP is switched off; early events are buffered.
+- **Rewarded ads always ask first:** once a helper's free uses are spent, the button shows a video mark and
+  a tap opens "Watch a short video for a hint?" with Watch / No thanks. A failed or missing ad grants the
+  reward after 5 s.
+- **Banner** sits in its own container with a fixed gap and divider below the button bar.
+- **Gold** = no ads plus unlimited hints (a hint never changes the board). Shuffles, undos and Continue keep
+  the same caps for everyone, without the video. Applied in the app layer; core stays entitlement-free.
+- **Offers** appear only in the Shop and Settings, never as pop-ups.
+- **Text scale** clamped to 1.0-1.4 app-wide so the 17 pt floor holds and layouts fit; tested with the real
+  font.
+- **Stuck** always has a free exit ("Start this board again", same deal).
+- **Interstitial floor** also by level: none before level 4. A daily or weekly win returns Home with no ad.
+- **Streak** tolerates forward clock jumps and travel (keeps a UTC instant as well as the local day).
+- **Remote config:** `/config/v1.json` never gains keys; new keys go in `/v2.json`. Adds an `experiments`
+  block bucketed by a random install id (random, never by user value).
+- New M1/M2 tasks: analytics wiring, weekly card, streak-freeze flow, reminder (inexact alarms only),
+  haptics, Semantics labels on free tiles, last-5-impressions log for "report an ad", terms page, cloud save,
+  Accessibility Nutrition Labels, review notes, banned-phrase checks on store text, ARB strings from M1.
+- **Not taken:** the brief's interstitial target (about 3 per 10 minutes) stays; the level floor only
+  protects the first few boards.
+
+### D12. Google Play's 14-day closed test does not apply
+The product reviewer flagged the 12-tester, 14-day rule for personal accounts created after Nov 2023.
+Badral confirmed on 28 Sep 2026 (Grove Duel `docs/launch/STATUS.md`) that his Play account predates Nov 2023.
+Play can go from internal testing to production directly.
+
+### D13. Apple guideline citation corrected
+The brief cites "2.5.19" for hidden behaviour; the guideline that bans hidden, dormant or undocumented
+features is **2.3.1(a)**. Reviewer-facing text cites 2.3.1(a). (Told to Badral in the first report.)
+
+### D14. Dates
+M1 is "verified on the iOS simulator, on TestFlight once Badral has created the App Store Connect record, and
+on his iPhone and iPad by his hand". Play is submitted by Thu 30 Oct, not 1 Nov. Backgrounds and music for
+all five themes are generated this week so the 810 Runway plan credits are used before 2 Nov.
