@@ -251,3 +251,7 @@ date. Nothing had been built on MAX yet (the app runs `FakeAdsService`), so the 
 - **Test ads by default (added 18 Oct):** every build requests Google's sample units unless made with
   `--dart-define=EM_ADS=live`, so TestFlight testers never click real ads. Only the App Store and Play
   production builds pass it. The 5 s "no ad, free reward" grace covers only the wait for the ad to appear.
+- **Firebase project (added 18 Oct):** `endless-mahjong-68b29` ("endless-mahjong"), created by Badral under a
+  second Google account (his main account hit its Cloud project quota) and shared with the main account as Owner.
+  Apps registered: iOS `1:494682114906:ios:61881265d202381be24163` (App Store ID 6824193048), Android
+  `1:494682114906:android:1da42587852c40bae24163`. SDK wiring (Analytics, Crashlytics, consent-gated) is M1 work.
