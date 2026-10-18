@@ -27,7 +27,7 @@ class AppServices {
 
   factory AppServices.create({required SaveData data, required SaveStore store, required RemoteConfig config, AdsService? ads, DateTime Function()? now}) {
     final clock = now ?? DateTime.now;
-    final adsService = ads ?? FakeAdsService();
+    final adsService = ads ?? FakeAdsService(testBanner: const String.fromEnvironment('EM_ADS') == 'test');
     final isFirstSession = data.firstOpenUtcMs == null;
     data.firstOpenUtcMs ??= clock().toUtc().millisecondsSinceEpoch;
     late AppServices services;

@@ -717,6 +717,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a theme'**
   String get chooseTheme;
+
+  /// No description provided for @adBreakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next board coming up'**
+  String get adBreakTitle;
+
+  /// No description provided for @adBreakBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A short ad first. Ads keep the game free.'**
+  String get adBreakBody;
+
+  /// No description provided for @freezeReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 streak freeze ready} other{{n} streak freezes ready}}'**
+  String freezeReady(int n);
+
+  /// No description provided for @protectStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect your streak'**
+  String get protectStreak;
 }
 
 class _AppLocalizationsDelegate

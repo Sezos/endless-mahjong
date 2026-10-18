@@ -11,6 +11,7 @@ import '../app.dart';
 import '../state/game_controller.dart';
 import '../theme/design.dart';
 import '../theme/themes.dart';
+import '../widgets/ads_ui.dart';
 import '../widgets/board_view.dart';
 import '../widgets/common.dart';
 import 'home_screen.dart';
@@ -55,7 +56,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     }
     s = next;
     _hasServices = true;
-    c.rewardedGate = _confirmAndWatch;
+    c.rewardedGate = (p) => confirmAndWatch(context, p);
+    c.interstitialGate = _adBreak;
     c.removeListener(_onGame);
     c.addListener(_onGame);
   }
@@ -93,13 +95,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     });
   }
 
-  Future<bool> _confirmAndWatch(RewardedPlacement p) async {
-    final yes = await showRewardedConfirm(context, p);
-    if (!yes) return false;
+  /// "Next board" after a level win: if the policy allows an interstitial, the ad-break card first.
+  Future<void> _adBreak(int level) async {
+    if (!mounted || !s.interstitials.due(level)) return;
     s.audio.pauseMusic();
-    final r = await rewardedWithTimeout(() => s.ads.showRewarded(p.name));
+    await showAdBreak(context, () => s.interstitials.show());
     s.audio.resumeMusic();
-    return r != RewardResult.cancelled;
   }
 
   void _onGame() {
@@ -205,7 +206,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final landscape = media.size.width > media.size.height;
     // The slot exists only while a real banner is showing: an empty reserved strip looks unfinished.
     final showBanner = widget.mode != GameMode.tutorial && !(s.entitlements.adsRemoved || s.entitlements.gold) && s.ads.bannerAvailable;
-    final bannerHeight = isTablet ? 90.0 : 50.0;
 
     Widget board = LayoutBuilder(builder: (context, box) {
       _ensureStarted(widget.mode == GameMode.daily || widget.mode == GameMode.weekly
@@ -317,12 +317,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       Expanded(child: Stack(fit: StackFit.expand, children: [Positioned.fill(child: board), blockedNote])),
     ]);
 
-    final banner = showBanner
-        ? Column(mainAxisSize: MainAxisSize.min, children: [
-            const SizedBox(height: 12),
-            SizedBox(height: bannerHeight, width: double.infinity), // MAX banner sits here (Task 15)
-          ])
-        : const SizedBox(height: 8);
+    final bannerView = showBanner ? s.ads.bannerWidget(context) : null;
+    final banner = bannerView != null ? BannerShelf(banner: bannerView, tablet: isTablet) : const SizedBox(height: 8);
 
     if (landscape) {
       final rail = SizedBox(

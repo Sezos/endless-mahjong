@@ -6,6 +6,7 @@ import '../app.dart';
 import '../state/game_controller.dart';
 import '../theme/design.dart';
 import '../theme/themes.dart';
+import '../widgets/ads_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/preview.dart';
 import 'game_screen.dart';
@@ -155,6 +156,16 @@ class _DailyCard extends StatelessWidget {
         _StreakWeek(today: g.now(), doneDays: s.data.dailyTimesMs.keys.toSet(), accent: accent),
         const SizedBox(height: 10),
         Text(streak.count == 0 ? l.streakDays(0) : l.inARow(streak.count), style: Type.body.copyWith(fontWeight: FontWeight.w700)),
+        // Streak freeze: shown once there is a streak worth protecting; one optional video per freeze.
+        if (streak.count >= 2) ...[
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            if (streak.freezes > 0) Pill(l.freezeReady(streak.freezes), icon: Icons.ac_unit_rounded),
+            if (streak.freezes < 2)
+              AppButton.tertiary(l.protectStreak,
+                  icon: Icons.ac_unit_rounded, height: 48, onPressed: () => g.earnStreakFreeze((p) => confirmAndWatch(context, p))),
+          ]),
+        ],
       ]),
     );
   }

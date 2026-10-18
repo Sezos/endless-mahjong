@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
+
 import '../core/ad_policy.dart';
 
 /// Result of a rewarded video request.
@@ -11,6 +13,9 @@ abstract class AdsService {
   bool get started;
   /// True while a banner is loaded and on screen; the game reserves space only then.
   bool get bannerAvailable;
+
+  /// The banner itself (MAX's ad view), sized by the shelf; null when there is none.
+  Widget? bannerWidget(BuildContext context);
   Future<void> start();
   Future<bool> showInterstitial();
   Future<RewardResult> showRewarded(String placement);
@@ -37,18 +42,29 @@ class InterstitialScheduler {
     DateTime Function()? now,
   }) : now = now ?? DateTime.now;
 
-  Future<void> atNextBoard(int level) async {
+  /// Whether the policy allows an interstitial at this "Next board" tap.
+  bool due(int level) {
     final t = now();
-    final ok = policy.mayShowInterstitial(
-      sinceFirstSessionStart: t.difference(sessionStart),
-      isFirstSession: isFirstSession,
-      sinceLastInterstitial: _last == null ? null : t.difference(_last!),
-      moment: AdMoment.nextBoardAfterWin,
-      level: level,
-      adsRemoved: adsRemoved(),
-    );
-    if (!ok || !ads.started) return;
-    if (await ads.showInterstitial()) _last = now();
+    return ads.started &&
+        policy.mayShowInterstitial(
+          sinceFirstSessionStart: t.difference(sessionStart),
+          isFirstSession: isFirstSession,
+          sinceLastInterstitial: _last == null ? null : t.difference(_last!),
+          moment: AdMoment.nextBoardAfterWin,
+          level: level,
+          adsRemoved: adsRemoved(),
+        );
+  }
+
+  /// Shows the interstitial and records when, for the 90 s gap.
+  Future<bool> show() async {
+    final shown = await ads.showInterstitial();
+    if (shown) _last = now();
+    return shown;
+  }
+
+  Future<void> atNextBoard(int level) async {
+    if (due(level)) await show();
   }
 }
 
@@ -64,14 +80,18 @@ Future<RewardResult> rewardedWithTimeout(Future<RewardResult> Function() show, {
 class FakeAdsService implements AdsService {
   bool _started = false;
   final Duration videoLength;
+  /// Screenshot and layout runs draw a neutral test banner so the shelf can be seen.
+  final bool testBanner;
   int interstitials = 0, rewardeds = 0;
   bool bannerVisible = false;
-  FakeAdsService({this.videoLength = const Duration(milliseconds: 600)});
+  FakeAdsService({this.videoLength = const Duration(milliseconds: 600), this.testBanner = false});
 
   @override
-  bool get started => _started;
+  bool get started => _started || testBanner;
   @override
-  bool get bannerAvailable => false; // the fake never draws one
+  bool get bannerAvailable => testBanner;
+  @override
+  Widget? bannerWidget(BuildContext context) => testBanner ? const _TestBanner() : null;
   @override
   Future<void> start() async => _started = true;
   @override
@@ -91,4 +111,14 @@ class FakeAdsService implements AdsService {
   void showBanner() => bannerVisible = true;
   @override
   void hideBanner() => bannerVisible = false;
+}
+
+class _TestBanner extends StatelessWidget {
+  const _TestBanner();
+  @override
+  Widget build(BuildContext context) => Container(
+        decoration: BoxDecoration(color: const Color(0xFFE9EEF2), border: Border.all(color: const Color(0xFFB8C2CC))),
+        alignment: Alignment.center,
+        child: const Text('Test ad', style: TextStyle(fontSize: 16, color: Color(0xFF55606B))),
+      );
 }

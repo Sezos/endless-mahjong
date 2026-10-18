@@ -378,4 +378,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chooseTheme => 'Choose a theme';
+
+  @override
+  String get adBreakTitle => 'Next board coming up';
+
+  @override
+  String get adBreakBody => 'A short ad first. Ads keep the game free.';
+
+  @override
+  String freezeReady(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n streak freezes ready',
+      one: '1 streak freeze ready',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get protectStreak => 'Protect your streak';
 }

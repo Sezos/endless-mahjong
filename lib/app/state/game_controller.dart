@@ -552,9 +552,10 @@ class GameController extends ChangeNotifier {
 
   StreakState get streak => rollover(data.streak, todayKey, now().toUtc());
 
-  Future<void> earnStreakFreeze() async {
+  /// A streak freeze by video. [gate] asks and plays it from the calling screen.
+  Future<void> earnStreakFreeze([RewardedGate? gate]) async {
     if (data.streak.freezes >= maxFreezes) return;
-    if (!await rewardedGate(RewardedPlacement.streakFreeze)) return;
+    if (!await (gate ?? rewardedGate)(RewardedPlacement.streakFreeze)) return;
     data.streak = addFreeze(data.streak);
     _changed();
   }

@@ -194,5 +194,16 @@
   "sectionSound": "Sound and touch",
   "sectionPlay": "Playing",
   "sectionHelp": "Help and information",
-  "chooseTheme": "Choose a theme"
+  "chooseTheme": "Choose a theme",
+  "adBreakTitle": "Next board coming up",
+  "adBreakBody": "A short ad first. Ads keep the game free.",
+  "freezeReady": "{n, plural, =1{1 streak freeze ready} other{{n} streak freezes ready}}",
+  "@freezeReady": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "protectStreak": "Protect your streak"
 }

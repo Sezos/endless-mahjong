@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../core/rng.dart';
 import '../core/solver.dart';
 import 'app.dart';
+import 'widgets/ads_ui.dart';
 
 import '../core/daily.dart';
 import 'screens/game_screen.dart';
@@ -16,7 +17,8 @@ import 'state/save_data.dart';
 /// Opens one screen directly for screenshot and store-capture runs (`--dart-define=EM_START=<start>`).
 /// Compiled out of normal builds: the start string is a compile-time constant and is empty there.
 ///
-///   home, home-streak, tutorial, level:N, settings, themes, win, stuck, confirm
+///   home, home-streak, tutorial, level:N, settings, themes, win, stuck, confirm, adbreak, ads
+/// (ads: level 12 with the test banner; also pass --dart-define=EM_ADS=test)
 class ScreenshotHarness {
   /// Adjusts saved data before the app starts. Returns false when [start] is not a harness start.
   static bool prepare(String start, SaveData data, DateTime now) {
@@ -24,7 +26,7 @@ class ScreenshotHarness {
     data.current = null;
     data.tutorialDone = start != 'tutorial';
     if (start.startsWith('level:')) data.level = int.tryParse(start.substring(6)) ?? 1;
-    if (start == 'home-streak' || start == 'win') {
+    if (start == 'home-streak' || start == 'win' || start == 'ads') {
       final yesterday = now.subtract(const Duration(days: 1));
       data
         ..level = 12
@@ -42,7 +44,8 @@ class ScreenshotHarness {
         'tutorial' => const GameScreen(mode: GameMode.tutorial),
         'settings' => const SettingsScreen(),
         'themes' => const ThemesScreen(),
-        'win' || 'stuck' || 'confirm' => _SheetOver(start),
+        'win' || 'stuck' || 'confirm' || 'adbreak' => _SheetOver(start),
+        'ads' => const GameScreen(mode: GameMode.level),
         _ when start.startsWith('level:') => const GameScreen(mode: GameMode.level),
         _ => const HomeScreen(),
       };
@@ -85,6 +88,8 @@ class _SheetOverState extends State<_SheetOver> {
             }
             if (!c.stuck) c.restartBoard();
           }
+        case 'adbreak':
+          await showAdBreak(context, () async {}, hold: true);
         default:
           // Spend the free hint, then ask for another: the video confirmation follows.
           await c.requestHint();

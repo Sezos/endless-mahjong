@@ -6,6 +6,7 @@ import 'package:endless_mahjong/app/screens/sheets.dart';
 import 'package:endless_mahjong/app/state/game_controller.dart';
 import 'package:endless_mahjong/app/state/save_data.dart';
 import 'package:endless_mahjong/app/widgets/board_view.dart';
+import 'package:endless_mahjong/core/daily.dart';
 import 'package:endless_mahjong/core/remote_config.dart';
 import 'package:endless_mahjong/services/ads_service.dart';
 import 'package:endless_mahjong/l10n/gen/app_localizations.dart';
@@ -126,6 +127,15 @@ void main() {
 
   for (final size in const [Size(375, 667), Size(1024, 1366)]) {
     testWidgets('no_overflow_at_200_percent_text_${size.width.toInt()}', (t) async {
+      // A returning player with a streak and one freeze: the fullest home card.
+      final yesterday = DateTime.now().subtract(const Duration(days: 1));
+      final streaky = SaveData.fresh()
+        ..tutorialDone = true
+        ..streak = StreakState(count: 4, lastDay: dayKey(yesterday), lastWinUtcMs: yesterday.toUtc().millisecondsSinceEpoch, freezes: 1, best: 6);
+      await pump(t, () => const HomeScreen(), size: size, textScale: 1.0, data: streaky);
+      expect(t.takeException(), isNull, reason: 'home with streak');
+      await pump(t, () => const HomeScreen(), size: size, textScale: 2.0, data: streaky);
+      expect(t.takeException(), isNull, reason: 'home with streak at 200%');
       await pump(t, () => const HomeScreen(), size: size, textScale: 2.0);
       expect(t.takeException(), isNull, reason: 'home');
       await pump(t, () => const SettingsScreen(), size: size, textScale: 2.0);
