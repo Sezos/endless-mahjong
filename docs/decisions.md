@@ -34,7 +34,7 @@ The country code is used only for analytics and revenue attribution, never by ga
 
 ### D3. Bundle id `dev.badral.endlessmahjong` on both stores
 As the brief proposes. Grove Duel uses `mn.badral.groveduel`; asked once in the first report, and it must be
-settled before the store records are created (it cannot change after). **Confirmed by Badral on 18 Oct; final.
+settled before the store records are created (it cannot change after). **Confirmed by Badral on 18 Oct; final.**
 
 ### D4. No over-the-air code push at launch
 Badral asked about OTA and QuicUI.
