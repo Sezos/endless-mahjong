@@ -1,15 +1,15 @@
-Thank you for reviewing Endless Mahjong: Big Tiles. What is different about this mahjong solitaire game:
+Thank you for reviewing Endless Mahjong: Big Tiles, a mahjong solitaire designed for players 55 and over.
 
-1. Accessibility first. Tiles are large by default, carry a big corner index, and have three sizes (Settings > Tile size; bigger tiles give smaller boards rather than pinch-and-zoom). High contrast, a Simple shapes tile style that never relies on colour alone, left-handed buttons, separate music/sound/vibration switches, and system text size support (clamped so layouts never break). Free tiles have VoiceOver labels.
+1. Accessibility first. Tiles are large by default with a big corner number, in three sizes (Settings > Tile size; bigger tiles give smaller boards rather than pinch-and-zoom). High contrast, a Simple shapes style that never relies on colour alone, left-handed buttons, separate music, sound and vibration switches, and system text size support. Free tiles have VoiceOver labels.
 
-2. Honest by design. Every board is generated so it can be cleared as dealt. "Open pairs" always shows the true number of matches available. Shuffle only happens when the player asks. Difficulty depends only on the level and the screen/tile size; nothing reads country, ad value or purchase status (guideline 2.3.1(a)). The in-app page Settings > How this game works says the same.
+2. Honest by design (guideline 2.3.1(a)). Every board is generated so it can be cleared as dealt. "Open pairs" always shows the true number of available matches. Shuffle only happens when the player asks. How boards are dealt and how hard they are depends only on the level and the tile size; nothing reads country, ad value or purchase status. Settings > How this game works says the same.
 
-3. Daily board and streak. One board per day plus a weekly board, with a streak shown on the home screen.
+3. Daily board, weekly board and streak, a "Your progress" page, and an optional home-screen widget (Today's board).
 
-Ads (guideline 2.5.18): interstitials appear only after a finished board when the player taps Next board, never at app start, board start or mid-board, and never in the first three minutes or the first four levels. Every rewarded video is behind a confirmation ("Watch a short video for a hint?" with Watch video / No thanks). Settings > Report an ad lets the player report an ad.
+In-app purchase (3.1.1): one non-consumable, Premium ($5.99), in Settings > Premium. It removes banners and between-board ads, opens every theme, adds one extra free hint per board (a hint only highlights a real pair) and offers alternate app icons (Settings > App icon). Restore purchases is on the same page, with links to the Terms of Use and Privacy Policy. Locked themes can also be tried for one board after an optional video.
 
-Tracking: the consent and App Tracking Transparency prompts appear after the first board is finished, through AppLovin MAX's consent flow.
+Ads (2.5.18): between-board ads appear only after a finished board when the player taps Next board, never at app start or mid-board, never in the first three minutes or the first three levels, and a short "Next board coming up" card always comes first. Every rewarded video is behind a confirmation (Watch video / No thanks). Settings > Report an ad opens a prefilled email.
 
-Subscriptions (3.1.2): price, period and auto-renewal terms are shown before purchase, with links to the Terms of Use and Privacy Policy. Restore purchases is in Settings.
+Privacy and notifications: the consent and App Tracking Transparency prompts (Google's User Messaging Platform) appear only after the first board is won. The daily reminder is opt-in: the app asks in its own words after a win on a later day, and only then shows the system notification prompt; it can be changed or turned off in Settings.
 
 No account or sign-in is needed to review any feature.

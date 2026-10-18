@@ -1,0 +1,30 @@
+Un mahjong solitaire apaisant, avec de grandes tuiles faciles à lire et sans chrono.
+
+DE GRANDES TUILES QUE L'ON VOIT VRAIMENT
+Chaque tuile est grande et nette, avec un grand chiffre ou une grande lettre dans le coin. Choisissez à tout moment une taille de tuile plus grande, activez le contraste élevé, ou jouez avec des formes simples à la place des tuiles classiques.
+
+SANS CHRONO, SANS PRESSION
+Prenez tout le temps qu'il vous faut. Il n'y a d'horloge nulle part dans le jeu.
+
+TOUJOURS UNE SOLUTION
+Chaque plateau peut être terminé tel qu'il est distribué. L'indicateur « Open pairs » (paires libres) montre combien de paires vous pouvez former à l'instant, et il dit toujours vrai. Le mélange n'a lieu que si vous le demandez, et si jamais vous êtes bloqué, vous pouvez recommencer le même plateau gratuitement.
+
+UN NOUVEAU PLATEAU CHAQUE JOUR
+Jouez le plateau du jour, entretenez votre série et essayez le plateau de la semaine, plus grand.
+
+PENSÉ POUR LE CONFORT
+- Grand texte qui suit la taille de police de votre appareil
+- Disposition des boutons pour gauchers
+- Réglages séparés pour la musique, les sons et les vibrations
+- Thèmes apaisants : jardin, plage, lac de montagne, automne et hiver
+- Fonctionne hors ligne
+
+COMMENT JOUER
+Touchez deux tuiles identiques et libres pour les retirer. Une tuile est libre quand rien ne la recouvre et que son côté gauche ou droit est dégagé. Retirez toutes les tuiles pour terminer le plateau.
+
+Les menus du jeu sont pour l'instant en anglais, avec peu de mots, tous simples.
+
+Le jeu est gratuit et affiche des publicités entre les plateaux, jamais pendant que vous jouez. Premium est un achat unique qui retire les bannières et les publicités entre les plateaux, débloque tous les thèmes, ajoute un indice gratuit supplémentaire à chaque plateau et, sur iPhone et iPad, des icônes d'application supplémentaires. Gold est un abonnement facultatif qui comprend tout Premium, des indices illimités et chaque nouveau thème le jour de sa sortie. Les styles de tuiles en gros caractères et adaptés aux daltoniens sont toujours gratuits. Gold se renouvelle automatiquement, sauf résiliation au moins 24 heures avant la fin de la période.
+
+Conditions d'utilisation : https://mahjong.badral.dev/terms.html
+Politique de confidentialité : https://mahjong.badral.dev/privacy.html

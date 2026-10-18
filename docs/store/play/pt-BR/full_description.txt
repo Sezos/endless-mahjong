@@ -1,0 +1,30 @@
+Mahjong solitário tranquilo, com peças grandes e fáceis de ler, sem relógio.
+
+PEÇAS GRANDES QUE VOCÊ ENXERGA DE VERDADE
+Cada peça é grande e nítida, com um número ou uma letra bem grande no canto. Escolha a qualquer momento um tamanho de peça maior, ative o alto contraste ou jogue com formas simples no lugar das peças clássicas.
+
+SEM RELÓGIO, SEM PRESSA
+Leve o tempo que quiser. Não há relógio em nenhum lugar do jogo.
+
+SEMPRE TEM SOLUÇÃO
+Todo tabuleiro pode ser concluído do jeito que é distribuído. O indicador "Open pairs" (pares livres) mostra quantos pares você pode formar agora, e ele sempre diz a verdade. As peças só são embaralhadas quando você pede, e se um dia você ficar preso, pode recomeçar o mesmo tabuleiro de graça.
+
+UM TABULEIRO NOVO TODOS OS DIAS
+Jogue o tabuleiro do dia, mantenha sua sequência e experimente o tabuleiro semanal, que é maior.
+
+FEITO PARA O CONFORTO
+- Texto grande, que acompanha o tamanho da fonte do seu aparelho
+- Botões dispostos para canhotos
+- Controles separados para música, sons e vibração
+- Temas tranquilos: jardim, praia, lago na montanha, outono e inverno
+- Funciona offline
+
+COMO JOGAR
+Toque em duas peças iguais que estejam livres para removê-las. Uma peça está livre quando não há nada em cima dela e seu lado esquerdo ou direito está desimpedido. Remova todas as peças para concluir o tabuleiro.
+
+Os menus do jogo estão por enquanto em inglês, com poucas palavras, todas simples.
+
+O jogo é gratuito e mostra anúncios entre um tabuleiro e outro, nunca enquanto você joga. O Premium é uma compra única que remove os banners e os anúncios entre tabuleiros, libera todos os temas, acrescenta uma dica grátis a mais em cada tabuleiro e, no iPhone e no iPad, ícones extras para o aplicativo. O Gold é uma assinatura opcional com tudo do Premium, dicas ilimitadas e cada tema novo no dia do lançamento. Os estilos de peça em letras grandes e para daltônicos são sempre gratuitos. O Gold é renovado automaticamente, a menos que seja cancelado pelo menos 24 horas antes do fim do período.
+
+Termos de uso: https://mahjong.badral.dev/terms.html
+Política de privacidade: https://mahjong.badral.dev/privacy.html
