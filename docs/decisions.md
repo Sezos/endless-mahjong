@@ -314,3 +314,64 @@ Moved:
   so Xcode could not sign the widget extension or the App Group. Code is ready in ios/TodayBoardWidget;
   `tools/add-ios-widget.rb` lists Badral's three steps and re-adds the target.
 - The 1.1 App Store version can be created only once 1.0 leaves review.
+
+### D25. Operating plan for the first six months: cash before scale (19 Oct, Badral)
+Badral asked how to make the game pay as much as possible, given that his own money costs about **2.5% a month**
+(over 30% a year). This plan is agreed. It keeps every rule in D21 (the $250 November cap) and tightens the brief's
+§8 "reinvest 100%" rule for this owner. Personal figures stay out of the repo; only the hurdle rate and the targets
+are recorded.
+
+**Targets** (about 3,500 MNT per dollar; ARPDAU $0.07 from the brief):
+
+| Target | USD a month | Daily users needed |
+|---|---|---|
+| Worth having (closes a monthly gap) | 85–140 | 40–70 |
+| Covers Badral's fixed monthly obligation | about 430 | about 200 |
+| Replaces income | about 1,290 | about 600 |
+
+**Hurdle rate.** A dollar spent on ads must come back **as cash within 90 days at 110% or better**, otherwise not
+borrowing it was the better use. The brief's "scale at predicted D90 ROAS ≥ 120%" is therefore the floor, not a
+margin. Cash timing: AdMob pays around the 21st of the following month with a $100 minimum, so the first ad cash
+arrives late December at best and realistically January; Apple and Play pay in-app purchases sooner, which is why
+Badral's task 10 (Paid Applications Agreement, Play payments profile) matters for Premium in 1.1.
+
+**Rules added to D21:**
+- No spend beyond the $250 until November's installs show **day-30 revenue per install ≥ 40% of CPI, read from
+  AdMob and the store reports**, not predicted. The December budget is decided on 1 December from those numbers.
+- Free installs come before paid ones every week: ratings and reviews are the ASO engine at this scale, and a 4.8
+  with 100 ratings beats a 4.3 with 1,000. No bought or exchanged reviews, ever.
+
+**Order of work:**
+1. Launch week, zero spend: press Release on iOS when approved, confirm Play is live, submit the App Store
+   featuring nomination the same day (`docs/store/app-store/featuring-nomination.md`; accessibility is the story).
+2. Free installs: honest developer posts in Facebook groups for mahjong solitaire and senior gaming, and on
+   r/iosgaming and r/AndroidGaming within each community's self-promotion rules, using the three videos in
+   `docs/ua/creatives` and the TestFlight link; a "more games" link in Grove Duel; real players in the age group
+   asked to install and rate.
+3. Ship 1.1 as soon as 1.0 clears review: the rating prompt, the reminder, Premium and the widget are the retention
+   levers, and interstitials (about 70% of revenue, as for Vita) scale with sessions a day and boards a session.
+4. Store listings in German, French, Spanish and Brazilian Portuguese **before** the app is localised: a day's work,
+   free installs from countries with a third of US CPI and half the eCPM. The app follows only for countries the
+   listings prove.
+5. Remote-config experiments inside the honesty rule, judged on **7-day revenue per install and day-1 retention**,
+   never per session: `ads.no_interstitial_before_level` 4 vs 2, `ads.min_gap_seconds` 90 vs 120. A 60 s arm would
+   need the 90 s floor in `core/ad_policy.dart` (D7) lowered in code, which is a separate decision. Banner start is
+   not a config param today (the banner shows from the first non-tutorial board); adding one is a 1.2 item.
+6. Meta Audience Network as a bidder in AdMob (`gma_mediation_meta`) the week the app is live: US 55+ is Meta's
+   strongest demographic. Needs a Monetization Manager property under Mind Collaboration LLC (Badral).
+7. Run the $150 Meta test exactly as D21 says; the $100 follow-up only through its gates.
+8. Gold (1.2) only if Premium converts above 1% of installs; below that it is review risk and support load.
+9. A second honest game for the same audience on the same Flutter engine (classic solitaire or a word search with
+   the same big-type accessibility set, themes and Premium). The pipeline, ads, IAP, analytics and store tooling are
+   the expensive part and are done; the second game costs a fraction and cross-promotes for free. Decision after
+   the first cohort's day-30 numbers (about 10 December).
+
+**Not doing:** Vita's one-ad-per-level cadence, tournaments or leagues, any backend, UA increases on predicted
+numbers, in-app localisation before the listings prove a country, Gold before Premium proves out.
+
+**Expected, honestly:** November earns $20–80 and pays out nothing. December sits on Q4 eCPM peaks and, if the
+gates pass, earns $150–400 on 100–200 daily users. Months three to six land at $200–600 a month with good
+execution, which meets the first target. The second target inside nine months needs featuring, a cheap country
+where the payback holds, or the second game. ClickUp: UA tasks for items 2, 4, 5, 6 and the spend rule; Badral
+tasks for the release click, the nomination, the group posts, the Meta property, the 1 December budget decision
+and the second-game decision.
