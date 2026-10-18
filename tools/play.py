@@ -206,6 +206,11 @@ def update_listing(api, store_dir, images_dir):
     edit = api.call("POST", "/edits", {})["id"]
     done = []
     try:
+        # App-wide contact details (store_dir/details.json): the developer email must match the ad network account.
+        details_path = os.path.join(store_dir, "details.json")
+        if os.path.exists(details_path):
+            with open(details_path, encoding="utf-8") as handle:
+                api.call("PUT", "/edits/%s/details" % edit, json.load(handle))
         for locale, listing in listing_bodies(store_dir).items():
             api.call("PUT", "/edits/%s/listings/%s" % (edit, locale), listing)
             for image_type, name in IMAGE_UPLOADS:

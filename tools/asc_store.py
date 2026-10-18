@@ -339,8 +339,8 @@ def screenshots(api, app, directory, sleep=time.sleep):
         if len(files) < MIN_SHOTS:
             raise StoreError("%s: need at least %d PNGs in %s" % (kind, MIN_SHOTS, os.path.join(directory, kind)))
         for path in files:
-            if png_size(path) != size:
-                raise StoreError("%s is %dx%d; %s needs %dx%d" % ((os.path.basename(path),) + png_size(path) + (display,) + size))
+            if png_size(path) not in (size, size[::-1]):  # Apple takes the size in portrait or landscape
+                raise StoreError("%s is %dx%d; %s needs %dx%d or %dx%d" % ((os.path.basename(path),) + png_size(path) + (display,) + size + size[::-1]))
         plan[display] = files
     version = editable_version(api, app)
     loc = en_us_version_localization(api, version["id"])

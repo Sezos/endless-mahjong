@@ -157,6 +157,9 @@ class GameController extends ChangeNotifier {
   int get version => _version;
   bool get busy => _busy;
   Duration get elapsed => Duration(milliseconds: _baseElapsedMs + _watch.elapsedMilliseconds);
+
+  /// Screenshot harness only: a store screenshot of a win shows a believable time, not the solver's 0:01.
+  void addPlayedTimeForScreenshot(Duration d) => _baseElapsedMs += d.inMilliseconds;
   int get openPairs => _board?.openPairs() ?? 0;
   bool get stuck => _board != null && !_board!.isCleared && _board!.openPairs() == 0;
   bool get canUndo => _board?.canUndo ?? false;

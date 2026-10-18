@@ -14,6 +14,9 @@ shoot() { # <device name> <tag> <start>
   local name="$1" tag="$2" start="$3" udid log pid file
   udid=$(udid_of "$name"); [ -n "$udid" ] || { echo "no simulator named $name"; return 2; }
   xcrun simctl boot "$udid" 2>/dev/null || true
+  # Store-clean status bar (Apple's own screenshots use 9:41 and a full battery).
+  xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+    --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 2>/dev/null || true
   xcrun simctl uninstall "$udid" dev.badral.endlessmahjong 2>/dev/null || true
   log="Builds/logs/capture-$tag.log"
   flutter run -d "$udid" --dart-define=MUTED=true --dart-define=EM_START="$start" ${EM_ADS:+--dart-define=EM_ADS=$EM_ADS} ${EM_THEME:+--dart-define=EM_THEME=$EM_THEME} > "$log" 2>&1 &

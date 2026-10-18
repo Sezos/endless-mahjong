@@ -70,7 +70,8 @@ class _SheetOverState extends State<_SheetOver> {
       final c = AppScope.of(context).game;
       switch (widget.which) {
         case 'win':
-          // Play the solver's moves to a real win; the win sheet follows.
+          // Play the solver's moves to a real win; the win sheet follows, with a believable time.
+          c.addPlayedTimeForScreenshot(const Duration(minutes: 3, seconds: 48));
           while (c.win == null && c.board != null && !c.board!.isCleared) {
             final p = bestHint(c.board!, totalBudget: 50000);
             if (p == null) break;

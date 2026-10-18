@@ -261,6 +261,23 @@ class Listing(unittest.TestCase):
                          [os.path.join("phone", "en-US", n).encode() for n in ("1.png", "2.png", "3.png")])
         self.assertEqual([d for l, d in sent if l == "mn-MN"], [os.path.join("phone", "mn-MN", "1.png").encode()])
 
+    def test_update_listing_sets_contact_details_when_present(self):
+        calls = []
+
+        class FakeApi:
+            def call(self, method, path, body=None):
+                calls.append((method, path, body))
+                return {"id": "e1"} if path == "/edits" else {}
+
+            def request(self, method, url, body=None, data=None, content_type="application/json", timeout=120):
+                return {}
+        store = self.store()
+        with open(os.path.join(store, "details.json"), "w", encoding="utf-8") as handle:
+            json.dump({"contactEmail": "a@b.dev", "contactWebsite": "https://x.dev/", "defaultLanguage": "en-US"}, handle)
+        play.update_listing(FakeApi(), store, self.images())
+        self.assertIn(("PUT", "/edits/e1/details", {"contactEmail": "a@b.dev", "contactWebsite": "https://x.dev/",
+                                                    "defaultLanguage": "en-US"}), calls)
+
     def test_update_listing_abandons_the_edit_on_failure(self):
         calls = []
 
