@@ -54,7 +54,7 @@ class ShopScreen extends StatelessWidget {
                   Text(l.shopUnavailable, style: Type.caption)
                 else
                   AppButton(l.shopBuy(price),
-                      key: const Key('buyPremium'), icon: Icons.lock_open_rounded, onPressed: shop == null || shop.busy ? null : shop.buyPremium),
+                      key: const Key('buyPremium'), icon: Icons.lock_open_rounded, onPressed: shop == null ? (demoPrice != null ? () {} : null) : (shop.busy ? null : shop.buyPremium)),
                 if (shop != null && shop.failed && !owned) ...[
                   const SizedBox(height: 10),
                   Text(l.shopFailed, style: Type.caption),
@@ -62,8 +62,8 @@ class ShopScreen extends StatelessWidget {
               ]),
             ),
             const SizedBox(height: 16),
-            if (shop != null && !owned)
-              AppButton.secondary(l.shopRestore, key: const Key('restore'), icon: Icons.restore_rounded, onPressed: shop.restore),
+            if ((shop != null || demoPrice != null) && !owned)
+              AppButton.secondary(l.shopRestore, key: const Key('restore'), icon: Icons.restore_rounded, onPressed: shop?.restore ?? () {}),
             const SizedBox(height: 16),
             Wrap(alignment: WrapAlignment.center, spacing: 16, children: [
               TextButton(onPressed: () => launchUrl(Uri.parse('$siteBase/terms.html')), child: Text(l.settingsTerms)),
