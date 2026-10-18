@@ -20,6 +20,9 @@ import 'theme/themes.dart';
 
 /// Everything the screens share. Built once in main().
 class AppServices {
+  /// One navigator for the life of the app, so a reminder or widget tap can open today's board from anywhere.
+  static final navigatorKey = GlobalKey<NavigatorState>();
+
   final SaveData data;
   final SaveStore store;
   final GameController game;
@@ -32,6 +35,15 @@ class AppServices {
   /// A theme tried for one board with a short video; used by the next board only.
   String? trialThemeId;
   String get boardThemeId => trialThemeId ?? activeThemeId;
+
+  /// From the daily reminder or the home-screen widget: straight to today's board. Not before the tutorial is
+  /// done, and not if today's board is already finished (then the home screen shows it as done).
+  void openTodaysBoard() {
+    final nav = navigatorKey.currentState;
+    if (nav == null || !data.tutorialDone || game.dailyDoneToday) return;
+    nav.pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const HomeScreen()), (_) => false);
+    nav.push(MaterialPageRoute(builder: (_) => const GameScreen(mode: GameMode.daily)));
+  }
 
   /// The chosen theme if it is still open for this player (Winter after December, say), else the default.
   String get activeThemeId {
@@ -125,6 +137,7 @@ class MahjongApp extends StatelessWidget {
           final theme = themeById(services.activeThemeId);
           return MaterialApp(
             title: 'Endless Mahjong',
+            navigatorKey: AppServices.navigatorKey,
             debugShowCheckedModeBanner: false,
             theme: appThemeData(theme.accent),
             localizationsDelegates: const [

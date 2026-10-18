@@ -3,6 +3,7 @@ package dev.badral.endlessmahjong
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
+import android.net.Uri
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetProvider
@@ -21,7 +22,8 @@ class TodayBoardWidgetProvider : HomeWidgetProvider() {
         setTextViewText(R.id.title, if (done) "Done today" else "Today's board")
         setTextViewText(R.id.body, if (done) "Come back tomorrow for a new one." else "A fresh board is ready.")
         setTextViewText(R.id.footer, if (streak >= 2) "$streak days in a row" else "Big tiles. No timer.")
-        setOnClickPendingIntent(R.id.root, HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java))
+        // Opens today's board (LaunchActions in the app).
+        setOnClickPendingIntent(R.id.root, HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("endlessmahjong://daily?homeWidget")))
       }
       appWidgetManager.updateAppWidget(id, views)
     }

@@ -54,6 +54,7 @@ struct TodayBoardView: View {
     .padding(family == .systemSmall ? 2 : 6)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     .widgetBackground(paper)
+    .widgetURL(URL(string: "endlessmahjong://daily?homeWidget")) // opens today's board (LaunchActions)
   }
 }
 

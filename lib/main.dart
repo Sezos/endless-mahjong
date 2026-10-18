@@ -13,6 +13,7 @@ import 'core/remote_config.dart';
 import 'firebase_options.dart';
 import 'services/admob_ads_service.dart';
 import 'services/analytics_service.dart';
+import 'services/launch_actions.dart';
 import 'services/purchase_service.dart';
 import 'services/remote_config_service.dart';
 import 'services/reminder_service.dart';
@@ -67,6 +68,7 @@ Future<void> main() async {
     services.review = ReviewService();
     services.purchases = PurchaseService(data: data, save: services.save)..init();
     services.widget = WidgetService();
+    unawaited(LaunchActions(services).init()); // reminder and widget taps open today's board
     services.refreshOutside(); // the widget's day and streak; the reminder week's text and today's skip
   }
   runApp(MahjongApp(services: services, start: start));

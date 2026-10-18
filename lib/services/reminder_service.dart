@@ -12,6 +12,8 @@ import 'package:timezone/timezone.dart' as tz;
 class ReminderService {
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
+  /// Called when the player taps a reminder while the app is running (set before init).
+  void Function()? onTap;
   static const _channel = AndroidNotificationDetails('daily_board', 'Daily board',
       channelDescription: "One gentle note a day when the new board is ready", importance: Importance.defaultImportance);
 
@@ -31,6 +33,7 @@ class ReminderService {
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
           iOS: DarwinInitializationSettings(requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
         ),
+        onDidReceiveNotificationResponse: (_) => onTap?.call(),
       );
       _ready = true;
     } catch (e) {
@@ -92,6 +95,16 @@ class ReminderService {
       if (_ready) await _plugin.cancelAll();
     } catch (e) {
       debugPrint('reminder: cancel failed: $e');
+    }
+  }
+
+  /// Whether the app was opened by tapping a reminder.
+  Future<bool> launchedFromNotification() async {
+    await init();
+    try {
+      return (await _plugin.getNotificationAppLaunchDetails())?.didNotificationLaunchApp ?? false;
+    } catch (_) {
+      return false;
     }
   }
 
