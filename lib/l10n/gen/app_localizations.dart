@@ -1071,6 +1071,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Big numbers'**
   String get styleNumbers;
+
+  /// No description provided for @winMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s your {n}th board won.'**
+  String winMilestone(int n);
+
+  /// No description provided for @winMilestoneFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first board won. Welcome!'**
+  String get winMilestoneFirst;
 }
 
 class _AppLocalizationsDelegate

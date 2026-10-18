@@ -1,5 +1,6 @@
 import 'package:endless_mahjong/app/state/engagement.dart';
 import 'package:endless_mahjong/app/screens/settings_screen.dart';
+import 'package:endless_mahjong/app/screens/sheets.dart';
 import 'package:endless_mahjong/app/state/save_data.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -52,5 +53,9 @@ void main() {
   test('report_an_ad_mail_keeps_spaces_and_new_lines', () {
     final u = mailto('mahjong@badral.dev', 'Report an ad', 'Recent ads:\n2026 banner AdMob');
     expect(u.toString(), 'mailto:mahjong@badral.dev?subject=Report%20an%20ad&body=Recent%20ads%3A%0A2026%20banner%20AdMob');
+  });
+
+  test('milestones_are_few_and_round', () {
+    expect([for (var w = 1; w <= 300; w++) if (isMilestone(w)) w], [1, 10, 25, 50, 100, 200, 300]);
   });
 }

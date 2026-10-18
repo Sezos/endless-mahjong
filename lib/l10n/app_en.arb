@@ -340,5 +340,14 @@
     }
   },
   "progressCardBody": "Boards won, best times and streaks",
-  "styleNumbers": "Big numbers"
+  "styleNumbers": "Big numbers",
+  "winMilestone": "That's your {n}th board won.",
+  "@winMilestone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "winMilestoneFirst": "Your first board won. Welcome!"
 }

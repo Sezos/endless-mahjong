@@ -162,7 +162,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       _onGame();
       return;
     }
-    final next = await showWinSheet(context, win, mode, nextLevel: mode == GameMode.level ? s.data.level : null);
+    final next = await showWinSheet(context, win, mode, nextLevel: mode == GameMode.level ? s.data.level : null, wins: s.data.wins);
     _sheetOpen = false;
     if (!mounted) return;
     if (s.trialThemeId != null) setState(() => s.trialThemeId = null); // a tried theme lasts one board

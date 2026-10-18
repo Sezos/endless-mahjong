@@ -55,8 +55,14 @@ Future<StuckChoice?> showStuckSheet(BuildContext context, {required bool shuffle
 }
 
 /// Board cleared: a calm moment with the numbers that matter. Returns true for "Next board".
-Future<bool> showWinSheet(BuildContext context, WinSummary w, GameMode mode, {int? nextLevel}) async {
+/// Wins worth a word: the first, then round numbers. Quiet: one line on the win sheet, nothing more.
+bool isMilestone(int wins) => wins == 1 || wins == 10 || wins == 25 || wins == 50 || (wins >= 100 && wins % 100 == 0);
+
+Future<bool> showWinSheet(BuildContext context, WinSummary w, GameMode mode, {int? nextLevel, int? wins}) async {
   final l = AppLocalizations.of(context);
+  final milestone = mode != GameMode.tutorial && wins != null && isMilestone(wins)
+      ? (wins == 1 ? l.winMilestoneFirst : l.winMilestone(wins))
+      : null;
   Widget stat(String value, String label) => Expanded(
         child: Column(children: [
           FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: Type.number)),
@@ -81,6 +87,7 @@ Future<bool> showWinSheet(BuildContext context, WinSummary w, GameMode mode, {in
   final next = await showAppSheet<bool>(
     context,
     title: l.winTitle,
+    body: milestone,
     icon: Icons.spa_rounded,
     content: stats,
     dismissible: false,

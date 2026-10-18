@@ -591,4 +591,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get styleNumbers => 'Big numbers';
+
+  @override
+  String winMilestone(int n) {
+    return 'That\'s your ${n}th board won.';
+  }
+
+  @override
+  String get winMilestoneFirst => 'Your first board won. Welcome!';
 }
