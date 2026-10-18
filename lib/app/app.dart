@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+import '../core/ad_policy.dart';
+import '../core/remote_config.dart';
+import '../l10n/gen/app_localizations.dart';
+import '../services/ads_service.dart';
+import '../services/audio_service.dart';
+import 'screens/game_screen.dart';
+import 'screens/home_screen.dart';
+import 'state/game_controller.dart';
+import 'state/save_data.dart';
+import 'theme/themes.dart';
+
+/// Everything the screens share. Built once in main().
+class AppServices {
+  final SaveData data;
+  final SaveStore store;
+  final GameController game;
+  final AudioService audio;
+  final AdsService ads;
+  final InterstitialScheduler interstitials;
+  Entitlements entitlements = Entitlements.none;
+
+  AppServices._(this.data, this.store, this.game, this.audio, this.ads, this.interstitials);
+
+  factory AppServices.create({required SaveData data, required SaveStore store, required RemoteConfig config, AdsService? ads, DateTime Function()? now}) {
+    final clock = now ?? DateTime.now;
+    final adsService = ads ?? FakeAdsService();
+    final isFirstSession = data.firstOpenUtcMs == null;
+    data.firstOpenUtcMs ??= clock().toUtc().millisecondsSinceEpoch;
+    late AppServices services;
+    final scheduler = InterstitialScheduler(
+      ads: adsService,
+      policy: AdPolicy(config.ads),
+      sessionStart: clock(),
+      isFirstSession: isFirstSession,
+      adsRemoved: () => services.entitlements.adsRemoved || services.entitlements.gold,
+      now: clock,
+    );
+    final game = GameController(
+      data: data,
+      config: config.forBucket(data.installId),
+      persist: () => store.write(data.encode()),
+      now: clock,
+    );
+    services = AppServices._(data, store, game, AudioService(data.settings), adsService, scheduler);
+    game.entitlements = () => services.entitlements;
+    game.interstitialGate = scheduler.atNextBoard;
+    data.settings.addListener(() => store.write(data.encode()));
+    return services;
+  }
+
+  Future<void> save() => store.write(data.encode());
+}
+
+class AppScope extends InheritedWidget {
+  final AppServices services;
+  const AppScope({super.key, required this.services, required super.child});
+
+  static AppServices of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AppScope>()!.services;
+
+  @override
+  bool updateShouldNotify(AppScope old) => old.services != services;
+}
+
+class MahjongApp extends StatelessWidget {
+  final AppServices services;
+  const MahjongApp({super.key, required this.services});
+
+  @override
+  Widget build(BuildContext context) {
+    return AppScope(
+      services: services,
+      child: ListenableBuilder(
+        listenable: services.data.settings,
+        builder: (context, _) {
+          final theme = themeById(services.data.settings.themeId);
+          return MaterialApp(
+            title: 'Endless Mahjong',
+            debugShowCheckedModeBanner: false,
+            theme: appThemeData(theme.accent),
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            // Text follows the system size within 1.0-1.4 so the 17 pt floor holds and layouts fit (spec §2).
+            builder: (context, child) => MediaQuery.withClampedTextScaling(minScaleFactor: 1.0, maxScaleFactor: 1.4, child: child!),
+            home: services.data.tutorialDone ? const HomeScreen() : const GameScreen(mode: GameMode.tutorial),
+          );
+        },
+      ),
+    );
+  }
+}
