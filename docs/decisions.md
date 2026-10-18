@@ -143,3 +143,23 @@ features is **2.3.1(a)**. Reviewer-facing text cites 2.3.1(a). (Told to Badral i
 M1 is "verified on the iOS simulator, on TestFlight once Badral has created the App Store Connect record, and
 on his iPhone and iPad by his hand". Play is submitted by Thu 30 Oct, not 1 Nov. Backgrounds and music for
 all five themes are generated this week so the 810 Runway plan credits are used before 2 Nov.
+
+### D15. Measurement stack: Singular, Firebase Analytics, Firebase Crashlytics; Meta events via Singular
+From `docs/research/monetization-stack.md` (18 Oct, every claim sourced):
+- **MMP: Singular Free** (15,000 paid conversions; cohort ROAS, cost aggregation for Meta, Apple Ads and
+  AppLovin, SKAN/AdAttributionKit, Reporting API). AppsFlyer Zero does not measure attribution; Adjust Base
+  lasts 12 months and cannot add ad revenue. **Condition:** Singular confirms in writing that MAX ad-revenue
+  attribution is on Free and whether the 15,000 is monthly; if not, compare Singular Growth ($0.05/conversion)
+  with AppsFlyer Growth + ROI360 before integrating. Flutter: `singular_flutter_sdk`;
+  ad revenue `Singular.adRevenue(SingularAdData('AppLovin', 'USD', ad.revenue))` (the vendor doc's sample does
+  not compile against `applovin_max` 4.6.4).
+- **Analytics: Firebase Analytics**; D1/D3/D7 from the GA4 Data API cohort report in the daily routine.
+- **Crashes: Firebase Crashlytics**; crash-free rate from the BigQuery sandbox export with sessions.
+- **Meta:** no Facebook SDK at launch; Singular forwards installs and mapped events. Optimise on a level-reached
+  event. Add `facebook_app_events` only if iOS events are AEM-ineligible through the MMP.
+- **Payouts for the ledger:** AppLovin NET 15, $100 minimum, for AppLovin demand only; other networks pay
+  directly. AdMob finalises on the 3rd and pays around the 21st, $100 threshold.
+- **MAX reporting:** `GET https://r.applovin.com/maxReport` with the Report Key; 45-day window, so the daily
+  routine stores every day it reads.
+- **Meta Audience Network** is bidding-only via MAX and needs the live app plus app-ads.txt verification;
+  expect 1-2.5 weeks after launch (brief already plans week 2).
