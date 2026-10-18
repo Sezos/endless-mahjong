@@ -88,6 +88,7 @@ for (i, (start, _)) in shots.enumerated() {
   compose(ip, "\(out)/app-store/iphone/\(nn).png", w: 1290, h: 2796, band: 560, fontSize: 104, shotH: 2140, radius: 72)
   compose(pad, "\(out)/app-store/ipad/\(nn).png", w: 2048, h: 2732, band: 520, fontSize: 112, shotH: 2120, radius: 48)
   compose(ip, "\(out)/play/phone/\(nn).png", w: 1080, h: 2160, band: 440, fontSize: 84, shotH: 1660, radius: 56)
+  compose(pad, "\(out)/play/tablet/\(nn).png", w: 1600, h: 2560, band: 480, fontSize: 104, shotH: 1960, radius: 40)
 }
 
 // Play icon (512) and feature graphic (1024x500).

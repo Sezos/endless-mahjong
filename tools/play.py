@@ -227,6 +227,15 @@ def update_listing(api, store_dir, images_dir):
                 with open(os.path.join(phone, name), "rb") as handle:
                     api.request("POST", UPLOAD + "/edits/%s/listings/%s/phoneScreenshots?uploadType=media" % (edit, locale),
                                 data=handle.read(), content_type="image/png")
+            # Tablet galleries (7" and 10"): the same set from tablet/ when present; older players often use tablets.
+            tablet = os.path.join(images_dir, "tablet")
+            if os.path.isdir(tablet):
+                for kind in ("sevenInchScreenshots", "tenInchScreenshots"):
+                    api.request("DELETE", API + "/edits/%s/listings/%s/%s" % (edit, locale, kind))
+                    for name in sorted(n for n in os.listdir(tablet) if n.endswith(".png")):
+                        with open(os.path.join(tablet, name), "rb") as handle:
+                            api.request("POST", UPLOAD + "/edits/%s/listings/%s/%s?uploadType=media" % (edit, locale, kind),
+                                        data=handle.read(), content_type="image/png")
             done.append(locale)
         api.call("POST", "/edits/%s:commit" % edit)
         return done

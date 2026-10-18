@@ -278,6 +278,24 @@ class Listing(unittest.TestCase):
         self.assertIn(("PUT", "/edits/e1/details", {"contactEmail": "a@b.dev", "contactWebsite": "https://x.dev/",
                                                     "defaultLanguage": "en-US"}), calls)
 
+    def test_update_listing_uploads_tablet_screenshots_when_present(self):
+        calls = []
+
+        class FakeApi:
+            def call(self, method, path, body=None):
+                return {"id": "e1"} if path == "/edits" else {}
+
+            def request(self, method, url, body=None, data=None, content_type="application/json", timeout=120):
+                calls.append((method, url.split(play.PACKAGE)[-1]))
+                return {}
+        images = self.images()
+        os.makedirs(os.path.join(images, "tablet"))
+        with open(os.path.join(images, "tablet", "01.png"), "wb") as handle:
+            handle.write(b"\x89PNG fake")
+        play.update_listing(FakeApi(), self.store(), images)
+        for kind in ("sevenInchScreenshots", "tenInchScreenshots"):
+            self.assertIn(("POST", "/edits/e1/listings/en-US/%s?uploadType=media" % kind), calls)
+
     def test_update_listing_abandons_the_edit_on_failure(self):
         calls = []
 
