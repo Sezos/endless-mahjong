@@ -375,3 +375,19 @@ execution, which meets the first target. The second target inside nine months ne
 where the payback holds, or the second game. ClickUp: UA tasks for items 2, 4, 5, 6 and the spend rule; Badral
 tasks for the release click, the nomination, the group posts, the Meta property, the 1 December budget decision
 and the second-game decision.
+
+### D26. Resubmit 1.0 with the 1.1 work, and what Premium holds (19 Oct, Badral)
+At 04:41 Badral approved pulling 1.0 from App Review and resubmitting at 09:00 with everything built overnight,
+after testing build 1.1.0 (5) on his phone ("it works great and widget works too"). Version stays 1.0.0.
+- **Premium** (one-time, $5.99): no banners or between-board ads, every theme, **one extra free hint per board**
+  (app layer; a hint only points at a real pair), and **three alternate app icons** on iPhone and iPad (sage, red,
+  night). Gold stays in 1.2 (D24, D25 item 8).
+- Added overnight: Report an ad (Apple 2.5.18), remote tuning from the site, "Your progress", reminder and widget
+  taps open today's board, a free **Big numbers** tile style (legibility, never sold), milestone lines on the win
+  sheet, home-screen name "Big Mahjong", store screenshot 5 shows Big numbers.
+- An independent code review found nine bugs; all fixed with tests (purchase start on Android, one-board theme
+  trial, reminder after a closed win sheet, rolled-over streak, Winter after December, price retry, no rating on day
+  one, widget calendar, reminder errors).
+- Store text: Gold removed from every description (it is not sold yet); the D25 translations kept with that fix.
+  App Privacy and Play Data safety gain **Purchase history** (Badral publishes App Privacy before submission).
+- Play Premium can be created only after a bundle with the billing permission is uploaded (done at 09:00).

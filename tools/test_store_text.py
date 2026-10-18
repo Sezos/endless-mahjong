@@ -104,7 +104,9 @@ class AppStoreText(unittest.TestCase):
         for locale in locales("app-store"):
             self.assertIn(locale, SUBSCRIPTION_TERMS, locale + ": add its auto-renewal wording to SUBSCRIPTION_TERMS")
             text = read("app-store", locale, "description.txt")
-            for phrase in SUBSCRIPTION_TERMS[locale] + URLS:
+            # Renewal wording is required only while a subscription is sold (Gold moved to 1.2, D24).
+            sells_subscription = any(w in text.lower() for w in ("subscription", "abonnement", "suscripción", "assinatura"))
+            for phrase in list(SUBSCRIPTION_TERMS[locale] if sells_subscription else []) + list(URLS):
                 self.assertIn(phrase, text, "%s description lacks %r" % (locale, phrase))
 
     def test_review_notes_name_the_differences(self):

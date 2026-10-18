@@ -24,7 +24,7 @@ Tippen Sie auf zwei gleiche, freie Steine, um sie zu entfernen. Ein Stein ist fr
 
 Die Menüs des Spiels sind derzeit auf Englisch und kommen mit wenigen, einfachen Wörtern aus.
 
-Das Spiel ist kostenlos und zeigt Werbung zwischen den Brettern, nie während Sie spielen. Premium ist ein einmaliger Kauf, der Banner und die Werbung zwischen den Brettern entfernt, alle Themen freischaltet, auf jedem Brett einen zusätzlichen kostenlosen Hinweis gibt und auf iPhone und iPad zusätzliche App-Symbole bietet. Gold ist ein optionales Abonnement mit allem aus Premium, unbegrenzten Hinweisen und jedem neuen Thema an seinem Erscheinungstag. Steinstile in Großschrift und für Farbenblinde sind immer kostenlos. Gold verlängert sich automatisch, sofern es nicht mindestens 24 Stunden vor Ablauf des Zeitraums gekündigt wird.
+Das Spiel ist kostenlos und zeigt Werbung zwischen den Brettern, nie während Sie spielen. Premium ist ein einmaliger Kauf, der Banner und die Werbung zwischen den Brettern entfernt, alle Themen freischaltet, auf jedem Brett einen zusätzlichen kostenlosen Hinweis gibt und auf iPhone und iPad zusätzliche App-Symbole bietet. Steinstile in Großschrift und für Farbenblinde sind immer kostenlos.
 
 Nutzungsbedingungen: https://mahjong.badral.dev/terms.html
 Datenschutzerklärung: https://mahjong.badral.dev/privacy.html

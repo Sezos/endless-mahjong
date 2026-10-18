@@ -24,7 +24,7 @@ Toque em duas peças iguais que estejam livres para removê-las. Uma peça está
 
 Os menus do jogo estão por enquanto em inglês, com poucas palavras, todas simples.
 
-O jogo é gratuito e mostra anúncios entre um tabuleiro e outro, nunca enquanto você joga. O Premium é uma compra única que remove os banners e os anúncios entre tabuleiros, libera todos os temas, acrescenta uma dica grátis a mais em cada tabuleiro e, no iPhone e no iPad, ícones extras para o aplicativo. O Gold é uma assinatura opcional com tudo do Premium, dicas ilimitadas e cada tema novo no dia do lançamento. Os estilos de peça em letras grandes e para daltônicos são sempre gratuitos. O Gold é renovado automaticamente, a menos que seja cancelado pelo menos 24 horas antes do fim do período.
+O jogo é gratuito e mostra anúncios entre um tabuleiro e outro, nunca enquanto você joga. O Premium é uma compra única que remove os banners e os anúncios entre tabuleiros, libera todos os temas, acrescenta uma dica grátis a mais em cada tabuleiro e, no iPhone e no iPad, ícones extras para o aplicativo. Os estilos de peça em letras grandes e para daltônicos são sempre gratuitos.
 
 Termos de uso: https://mahjong.badral.dev/terms.html
 Política de privacidade: https://mahjong.badral.dev/privacy.html

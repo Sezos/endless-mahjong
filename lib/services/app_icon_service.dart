@@ -3,7 +3,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Premium app icons on iPhone and iPad (D25). Names match the asset catalog's alternate icons; null is the
+/// Premium app icons on iPhone and iPad (D26). Names match the asset catalog's alternate icons; null is the
 /// default blue icon. iOS shows its own short "You have changed the icon" note.
 class AppIconService {
   static const _channel = MethodChannel('endless_mahjong/app_icon');

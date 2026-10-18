@@ -480,7 +480,7 @@ Future<void> showThemeLocked(BuildContext context, GameTheme t, ThemeLock lock) 
   }
 }
 
-/// App icon choice (iPhone and iPad): the default is for everyone; the others come with Premium (D25).
+/// App icon choice (iPhone and iPad): the default is for everyone; the others come with Premium (D26).
 class _AppIconRow extends StatefulWidget {
   const _AppIconRow();
   @override

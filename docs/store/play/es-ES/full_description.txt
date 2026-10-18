@@ -24,7 +24,7 @@ Toca dos fichas iguales que estén libres para retirarlas. Una ficha está libre
 
 Los menús del juego están por ahora en inglés, con pocas palabras y todas sencillas.
 
-El juego es gratuito y muestra anuncios entre tableros, nunca mientras juegas. Premium es una compra única que quita los banners y los anuncios entre tableros, desbloquea todos los temas, añade una pista gratuita más en cada tablero y, en iPhone y iPad, iconos adicionales para la aplicación. Gold es una suscripción opcional con todo lo de Premium, pistas ilimitadas y cada tema nuevo el día de su lanzamiento. Los estilos de ficha de letra grande y para daltónicos son siempre gratuitos. Gold se renueva automáticamente salvo que se cancele al menos 24 horas antes del final del periodo.
+El juego es gratuito y muestra anuncios entre tableros, nunca mientras juegas. Premium es una compra única que quita los banners y los anuncios entre tableros, desbloquea todos los temas, añade una pista gratuita más en cada tablero y, en iPhone y iPad, iconos adicionales para la aplicación. Los estilos de ficha de letra grande y para daltónicos son siempre gratuitos.
 
 Condiciones de uso: https://mahjong.badral.dev/terms.html
 Política de privacidad: https://mahjong.badral.dev/privacy.html

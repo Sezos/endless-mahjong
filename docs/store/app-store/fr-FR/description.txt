@@ -24,7 +24,7 @@ Touchez deux tuiles identiques et libres pour les retirer. Une tuile est libre q
 
 Les menus du jeu sont pour l'instant en anglais, avec peu de mots, tous simples.
 
-Le jeu est gratuit et affiche des publicités entre les plateaux, jamais pendant que vous jouez. Premium est un achat unique qui retire les bannières et les publicités entre les plateaux, débloque tous les thèmes, ajoute un indice gratuit supplémentaire à chaque plateau et, sur iPhone et iPad, des icônes d'application supplémentaires. Gold est un abonnement facultatif qui comprend tous les avantages de Premium, des indices illimités et chaque nouveau thème le jour de sa sortie. Les styles de tuiles en gros caractères et adaptés aux daltoniens sont toujours gratuits. Gold se renouvelle automatiquement, sauf résiliation au moins 24 heures avant la fin de la période.
+Le jeu est gratuit et affiche des publicités entre les plateaux, jamais pendant que vous jouez. Premium est un achat unique qui retire les bannières et les publicités entre les plateaux, débloque tous les thèmes, ajoute un indice gratuit supplémentaire à chaque plateau et, sur iPhone et iPad, des icônes d'application supplémentaires. Les styles de tuiles en gros caractères et adaptés aux daltoniens sont toujours gratuits.
 
 Conditions d'utilisation : https://mahjong.badral.dev/terms.html
 Politique de confidentialité : https://mahjong.badral.dev/privacy.html
