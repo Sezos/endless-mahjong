@@ -1,6 +1,6 @@
 Thank you for reviewing Endless Mahjong: Big Tiles, a mahjong solitaire designed for players 55 and over.
 
-1. Accessibility first. Tiles are large by default with a big corner number, in three sizes (Settings > Tile size; bigger tiles give smaller boards rather than pinch-and-zoom). High contrast, a Simple shapes style that never relies on colour alone, left-handed buttons, separate music, sound and vibration switches, and system text size support. Free tiles have VoiceOver labels.
+1. Accessibility first. Tiles are large by default with a big corner number, in three sizes (Settings > Tile size; bigger tiles give smaller boards rather than pinch-and-zoom). High contrast, a Big numbers style (one large digit per tile), a Simple shapes style that never relies on colour alone, left-handed buttons, separate music, sound and vibration switches, and system text size support. Free tiles have VoiceOver labels.
 
 2. Honest by design (guideline 2.3.1(a)). Every board is generated so it can be cleared as dealt. "Open pairs" always shows the true number of available matches. Shuffle only happens when the player asks. How boards are dealt and how hard they are depends only on the level and the tile size; nothing reads country, ad value or purchase status. Settings > How this game works says the same.
 
