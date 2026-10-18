@@ -91,7 +91,14 @@ class MahjongApp extends StatelessWidget {
             supportedLocales: AppLocalizations.supportedLocales,
             // Text follows the system size from 1.0 up to 2.0 (HIG asks for 200%); the game screen caps its own chrome
             // at 1.3 so the board keeps its room (a11y review, 18 Oct).
-            builder: (context, child) => MediaQuery.withClampedTextScaling(minScaleFactor: 1.0, maxScaleFactor: 2.0, child: child!),
+            // Large screens (iPad) read at arm's length on a stand: text is 1.2x there before the user's own setting.
+            builder: (context, child) {
+              final mq = MediaQuery.of(context);
+              final large = mq.size.shortestSide >= 700;
+              final user = mq.textScaler.scale(10) / 10;
+              final scale = (user * (large ? 1.2 : 1.0)).clamp(1.0, 2.0);
+              return MediaQuery(data: mq.copyWith(textScaler: TextScaler.linear(scale)), child: child!);
+            },
             home: start.isNotEmpty
                 ? ScreenshotHarness.home(start)
                 : (!services.data.tutorialDone ? const GameScreen(mode: GameMode.tutorial) : const HomeScreen()),

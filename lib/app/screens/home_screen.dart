@@ -33,9 +33,13 @@ class HomeScreen extends StatelessWidget {
             builder: (context, _) {
               final settings = s.data.settings;
               final palette = TilePalette.forTheme(theme, highContrast: settings.highContrast || MediaQuery.highContrastOf(context));
+              final wideLayout = MediaQuery.sizeOf(context).width >= 760;
               final header = Row(children: [
                 // The lockup keeps its natural width, shrinking only if the screen is too narrow.
-                Expanded(child: Align(alignment: Alignment.centerLeft, child: _Lockup(accent: theme.accent, subtitle: l.brandBigTiles))),
+                Expanded(
+                    child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: _Lockup(accent: theme.accent, subtitle: l.brandBigTiles, markSize: wideLayout ? 72 : 56))),
                 const SizedBox(width: 12),
                 RoundIconButton(
                   icon: Icons.settings_rounded,
@@ -44,6 +48,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ]);
               final hero = AppCard(
+                padding: EdgeInsets.all(wideLayout ? 28 : 20),
                 onTap: () => open(GameMode.level),
                 semanticsLabel: '${l.play}, ${l.levelN(s.data.level)}',
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -52,8 +57,14 @@ class HomeScreen extends StatelessWidget {
                   Text(l.levelN(s.data.level), style: Type.title),
                   const SizedBox(height: 12),
                   SizedBox(
-                    height: 240,
-                    child: BoardPreview(level: s.data.level, style: settings.style, palette: palette, accent: theme.accent, config: s.game.config),
+                    height: wideLayout ? 440 : 240,
+                    child: BoardPreview(
+                        level: s.data.level,
+                        style: settings.style,
+                        palette: palette,
+                        accent: theme.accent,
+                        config: s.game.config,
+                        tablet: MediaQuery.sizeOf(context).shortestSide >= 600),
                   ),
                   const SizedBox(height: 16),
                   AppButton(l.play, key: const Key('play'), icon: Icons.play_arrow_rounded, height: 72, onPressed: () => open(GameMode.level)),
@@ -70,14 +81,14 @@ class HomeScreen extends StatelessWidget {
                 final wide = box.maxWidth >= 760;
                 final content = wide
                     ? ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1000),
+                        constraints: const BoxConstraints(maxWidth: 1120),
                         child: Column(mainAxisSize: MainAxisSize.min, children: [
                           header,
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 28),
                           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Expanded(flex: 5, child: hero),
-                            const SizedBox(width: 20),
-                            Expanded(flex: 4, child: Column(children: side)),
+                            Expanded(flex: 11, child: hero),
+                            const SizedBox(width: 24),
+                            Expanded(flex: 9, child: Column(children: side)),
                           ]),
                         ]),
                       )
@@ -104,7 +115,8 @@ class HomeScreen extends StatelessWidget {
 class _Lockup extends StatelessWidget {
   final Color accent;
   final String subtitle;
-  const _Lockup({required this.accent, required this.subtitle});
+  final double markSize;
+  const _Lockup({required this.accent, required this.subtitle, this.markSize = 56});
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -115,7 +127,7 @@ class _Lockup extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(10, 8, 18, 8),
           decoration: BoxDecoration(color: Palette.card.withValues(alpha: 0.94), borderRadius: BorderRadius.circular(Radii.card), boxShadow: Shadows.card),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            BrandMark(size: 56, accent: accent),
+            BrandMark(size: markSize, accent: accent),
             const SizedBox(width: 10),
             Flexible(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

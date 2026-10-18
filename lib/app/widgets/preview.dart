@@ -56,15 +56,17 @@ class BoardPreview extends StatelessWidget {
   final TilePalette palette;
   final Color accent;
   final RemoteConfig config;
-  const BoardPreview({super.key, required this.level, required this.style, required this.palette, required this.accent, required this.config});
+  final bool tablet;
+  const BoardPreview(
+      {super.key, required this.level, required this.style, required this.palette, required this.accent, required this.config, this.tablet = false});
 
-  static final Map<int, Board> _cache = {};
-  static const _footprint = Footprint(6, 8, 4);
+  static final Map<(int, bool), Board> _cache = {};
 
-  Board _board() => _cache[level] ??= () {
-        final spec = levelSpec(level, _footprint, config);
-        return deal(slots: buildLayout(spec.template, spec.tileCount, _footprint), faceIds: List.generate(spec.tileTypes, (i) => i), seed: spec.seed)
-            .board;
+  /// The board this device will deal for [level] (portrait footprint at standard size).
+  Board _board() => _cache[(level, tablet)] ??= () {
+        final f = tablet ? const Footprint(9, 11, 4) : const Footprint(6, 8, 4);
+        final spec = levelSpec(level, f, config);
+        return deal(slots: buildLayout(spec.template, spec.tileCount, f), faceIds: List.generate(spec.tileTypes, (i) => i), seed: spec.seed).board;
       }();
 
   @override

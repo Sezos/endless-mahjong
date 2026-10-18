@@ -29,7 +29,8 @@ shoot() { # <device name> <tag> <start>
 
 IFS=',' read -ra LIST <<< "$STARTS"
 # One device at a time: parallel flutter runs share build/ios and their Xcode builds collide.
+# EM_DEVICES=iphone|ipad limits the run to one device (default: both).
 for start in "${LIST[@]}"; do
-  shoot "iPhone 17" iphone "$start"
-  shoot "iPad Pro 13-inch (M5)" ipad "$start"
+  [ "${EM_DEVICES:-both}" = ipad ] || shoot "iPhone 17" iphone "$start"
+  [ "${EM_DEVICES:-both}" = iphone ] || shoot "iPad Pro 13-inch (M5)" ipad "$start"
 done

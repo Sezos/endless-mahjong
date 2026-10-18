@@ -22,21 +22,23 @@ class PaperPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: Palette.paper,
       body: SafeArea(
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-            child: Row(children: [
-              RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: l.back, onPressed: () => Navigator.of(context).maybePop()),
-              const SizedBox(width: 16),
-              Expanded(child: Semantics(header: true, child: Text(title, style: Type.display.copyWith(fontSize: 30)))),
+        // Header and content share one centred column, so the title lines up with the cards on wide screens.
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: Column(children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                child: Row(children: [
+                  RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: l.back, onPressed: () => Navigator.of(context).maybePop()),
+                  const SizedBox(width: 16),
+                  Expanded(child: Semantics(header: true, child: Text(title, style: Type.display.copyWith(fontSize: 30)))),
+                ]),
+              ),
+              Expanded(child: child),
             ]),
           ),
-          Expanded(
-            child: Center(
-              child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child),
-            ),
-          ),
-        ]),
+        ),
       ),
     );
   }
