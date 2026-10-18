@@ -484,7 +484,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopPremiumLine3 =>
-      'One-time purchase. Optional videos for extra hints stay.';
+      'One-time purchase. Optional videos for more hints stay.';
 
   @override
   String shopBuy(String price) {
@@ -510,4 +510,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ok => 'OK';
+
+  @override
+  String get shopPremiumLineHint => 'One extra free hint on every board';
 }

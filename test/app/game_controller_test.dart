@@ -92,6 +92,13 @@ void main() {
     expect(c.tap(x), TapOutcome.ignored, reason: 'a removed tile does nothing');
   });
 
+  test('premium_gets_one_extra_free_hint_per_board', () {
+    final plain = make()..start(GameMode.level, phone);
+    final premium = make(ent: const Entitlements(adsRemoved: true))..start(GameMode.level, phone);
+    expect(premium.allowances.freeHints, plain.allowances.freeHints + 1);
+    expect(premium.allowances.freeShuffles, plain.allowances.freeShuffles, reason: 'only hints change');
+  });
+
   test('open_pairs_matches_board', () {
     final c = make()..start(GameMode.level, phone);
     expect(c.openPairs, c.board!.openPairs());

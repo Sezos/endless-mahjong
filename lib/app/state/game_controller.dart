@@ -297,7 +297,9 @@ class GameController extends ChangeNotifier {
     _setup = setup;
     _board = d.board;
     final a = config.allowances;
-    _allowances = BoardAllowances(freeHints: a.freeHints, freeShuffles: a.freeShuffles, freeUndos: a.freeUndos);
+    // Premium adds one free hint per board (D25). A hint only points at a real pair, so the board is unchanged.
+    final premiumHint = entitlements().adsRemoved ? 1 : 0;
+    _allowances = BoardAllowances(freeHints: a.freeHints + premiumHint, freeShuffles: a.freeShuffles, freeUndos: a.freeUndos);
     _selected = null;
     _blocked = null;
     _hint = null;

@@ -877,7 +877,7 @@ abstract class AppLocalizations {
   /// No description provided for @shopPremiumLine3.
   ///
   /// In en, this message translates to:
-  /// **'One-time purchase. Optional videos for extra hints stay.'**
+  /// **'One-time purchase. Optional videos for more hints stay.'**
   String get shopPremiumLine3;
 
   /// No description provided for @shopBuy.
@@ -921,6 +921,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OK'**
   String get ok;
+
+  /// No description provided for @shopPremiumLineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One extra free hint on every board'**
+  String get shopPremiumLineHint;
 }
 
 class _AppLocalizationsDelegate

@@ -277,7 +277,7 @@
   "shopTitle": "Premium",
   "shopPremiumLine1": "No banners or between-board ads",
   "shopPremiumLine2": "Every theme, including new ones as they join",
-  "shopPremiumLine3": "One-time purchase. Optional videos for extra hints stay.",
+  "shopPremiumLine3": "One-time purchase. Optional videos for more hints stay.",
   "shopBuy": "Get Premium for {price}",
   "@shopBuy": {
     "placeholders": {
@@ -291,5 +291,6 @@
   "shopUnavailable": "The store isn't available right now. Please try again later.",
   "shopFailed": "The purchase didn't go through. You have not been charged.",
   "settingsPremium": "Premium",
-  "ok": "OK"
+  "ok": "OK",
+  "shopPremiumLineHint": "One extra free hint on every board"
 }

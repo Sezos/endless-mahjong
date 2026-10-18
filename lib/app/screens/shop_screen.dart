@@ -36,7 +36,7 @@ class ShopScreen extends StatelessWidget {
                   Text(l.shopTitle, style: Type.title),
                 ]),
                 const SizedBox(height: 14),
-                for (final line in [l.shopPremiumLine1, l.shopPremiumLine2])
+                for (final line in [l.shopPremiumLine1, l.shopPremiumLine2, l.shopPremiumLineHint])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
