@@ -11,6 +11,9 @@ import 'settings_screen.dart';
 class ShopScreen extends StatelessWidget {
   const ShopScreen({super.key});
 
+  /// Screenshot runs (Apple's purchase review screenshot) show the real price without a live store.
+  static String? demoPrice;
+
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
@@ -22,7 +25,7 @@ class ShopScreen extends StatelessWidget {
         listenable: Listenable.merge([if (shop != null) shop]),
         builder: (context, _) {
           final owned = s.data.premium;
-          final price = shop?.premium?.price;
+          final price = shop?.premium?.price ?? demoPrice;
           final accent = accentOf(context);
           return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
             AppCard(
@@ -47,11 +50,11 @@ class ShopScreen extends StatelessWidget {
                 const SizedBox(height: 18),
                 if (owned)
                   Text(l.shopOwned, style: Type.body.copyWith(fontWeight: FontWeight.w700))
-                else if (shop == null || !shop.available || price == null)
+                else if (price == null || (demoPrice == null && (shop == null || !shop.available)))
                   Text(l.shopUnavailable, style: Type.caption)
                 else
                   AppButton(l.shopBuy(price),
-                      key: const Key('buyPremium'), icon: Icons.lock_open_rounded, onPressed: shop.busy ? null : shop.buyPremium),
+                      key: const Key('buyPremium'), icon: Icons.lock_open_rounded, onPressed: shop == null || shop.busy ? null : shop.buyPremium),
                 if (shop != null && shop.failed && !owned) ...[
                   const SizedBox(height: 10),
                   Text(l.shopFailed, style: Type.caption),

@@ -11,6 +11,7 @@ import '../core/daily.dart';
 import 'screens/game_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/shop_screen.dart';
 import 'state/game_controller.dart';
 import 'state/save_data.dart';
 
@@ -27,11 +28,14 @@ class ScreenshotHarness {
   /// Adjusts saved data before the app starts. Returns false when [start] is not a harness start.
   static bool prepare(String start, SaveData data, DateTime now) {
     if (start.isEmpty) return false;
+    if (start == 'shop') ShopScreen.demoPrice = r'$5.99';
     data.current = null;
     const theme = String.fromEnvironment('EM_THEME');
     if (theme.isNotEmpty) data.settings.themeId = theme;
     data.tutorialDone = start != 'tutorial';
     if (start.startsWith('level:')) data.level = int.tryParse(start.substring(6)) ?? 1;
+    // Ad-video footage: the game plays itself at a calm pace (demo:N = level N; demo-hint:N shows a hint first).
+    if (start.startsWith('demo')) data.level = int.tryParse(start.split(':').last) ?? 6;
     if (start == 'home-streak' || start == 'win' || start == 'ads') {
       final yesterday = now.subtract(const Duration(days: 1));
       data
@@ -53,6 +57,8 @@ class ScreenshotHarness {
         'win' || 'stuck' || 'confirm' || 'adbreak' => _SheetOver(start),
         'ads' => const GameScreen(mode: GameMode.level),
         _ when start.startsWith('level:') => const GameScreen(mode: GameMode.level),
+        _ when start.startsWith('demo') => _AutoPlay(hints: start.startsWith('demo-hint')),
+        'shop' => const ShopScreen(),
         _ => const HomeScreen(),
       };
 }
@@ -104,6 +110,54 @@ class _SheetOverState extends State<_SheetOver> {
           if (mounted) unawaited(c.requestHint());
       }
     });
+  }
+
+  @override
+  Widget build(BuildContext context) => const GameScreen(mode: GameMode.level);
+}
+
+/// Plays a level by itself for ad-video footage: pick up a tile, a beat, match it, a pause. With [hints], every
+/// third pair is shown by the hint glow first, as a player would see it. Real moves on a real deal only.
+class _AutoPlay extends StatefulWidget {
+  final bool hints;
+  const _AutoPlay({required this.hints});
+  @override
+  State<_AutoPlay> createState() => _AutoPlayState();
+}
+
+class _AutoPlayState extends State<_AutoPlay> {
+  bool _stopped = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.delayed(const Duration(milliseconds: 2200), _play);
+  }
+
+  Future<void> _play() async {
+    var n = 0;
+    while (!_stopped && mounted) {
+      final c = AppScope.of(context).game;
+      final b = c.board;
+      if (b == null || c.win != null || b.isCleared) break;
+      final p = bestHint(b, totalBudget: 50000);
+      if (p == null) break;
+      if (widget.hints && n == 2) { // the free hint; later ones would ask for a video
+        await c.requestHint();
+        await Future<void>.delayed(const Duration(milliseconds: 1300));
+      }
+      c.tap(p.$1);
+      await Future<void>.delayed(const Duration(milliseconds: 650));
+      c.tap(p.$2);
+      await Future<void>.delayed(const Duration(milliseconds: 1000));
+      n++;
+    }
+  }
+
+  @override
+  void dispose() {
+    _stopped = true;
+    super.dispose();
   }
 
   @override
