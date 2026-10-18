@@ -7,14 +7,14 @@ import '../core/ad_policy.dart';
 /// Result of a rewarded video request.
 enum RewardResult { watched, failedGranted, cancelled }
 
-/// The ads boundary (spec §6). The MAX implementation arrives with the AppLovin keys (Task 15); until then
+/// The ads boundary (spec §6). The AdMob implementation (D19) arrives with the AdMob app IDs (Task 15); until then
 /// [FakeAdsService] stands in, so the game, the confirm sheet and the policy are exercised end to end.
 abstract class AdsService {
   bool get started;
   /// True while a banner is loaded and on screen; the game reserves space only then.
   bool get bannerAvailable;
 
-  /// The banner itself (MAX's ad view), sized by the shelf; null when there is none.
+  /// The banner itself (AdMob's AdWidget), sized by the shelf; null when there is none.
   Widget? bannerWidget(BuildContext context);
   Future<void> start();
   Future<bool> showInterstitial();

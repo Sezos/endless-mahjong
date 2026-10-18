@@ -232,3 +232,19 @@ Rules:
   purchase. Optional videos for extra hints stay." Restore Purchases sits beside it.
 - Ads still carry most revenue (brief); this lifts purchase rates and gives long-term goals. Built in M2
   with the rest of the in-app purchase work.
+
+### D19. AdMob mediation replaces AppLovin MAX (18 Oct, Badral)
+AppLovin answered the publisher sign-up the same evening: "currently not accepting new publisher accounts", no
+date. Nothing had been built on MAX yet (the app runs `FakeAdsService`), so the switch costs only the spec text.
+- **Mediation:** Google AdMob through `google_mobile_ads` (9.1.0, Google-maintained), with Google's own Flutter
+  bidding adapters (all updated Oct 2026): `gma_mediation_unity`, `gma_mediation_liftoffmonetize` at launch;
+  `gma_mediation_meta` once Meta business verification passes; `gma_mediation_mintegral` and
+  `gma_mediation_pangle` later; `gma_mediation_applovin` if AppLovin reopens.
+- **Consent:** Google UMP (in the same plugin): GDPR message, US state regulations message and the IDFA explainer
+  before ATT. Still only after the first board is won (D7).
+- **Revenue per impression:** `onPaidEvent` on every ad (micros, currency, precision) feeds Singular and the
+  ledger; daily totals from the AdMob API.
+- **Rejected:** Unity LevelPlay (also open, official Flutter plugin 9.3.0) would add a fourth ad account and still
+  need AdMob as a network inside it. Reconsider if AdMob's fill or prices disappoint after launch.
+- Unchanged: every placement rule, cap and floor in D7 and `core/ad_policy.dart`; rewarded still grants after 5 s.
+- D2 (MAX verification) stays as history.

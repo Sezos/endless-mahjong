@@ -194,8 +194,9 @@ are generated this week (Runway plan credits expire 2 Nov). Audio: loop per them
 chime, shuffle swoosh, soft error; separate music, effects and haptics toggles; muted in every automated run.
 
 ## 6. Monetisation
-**Start-up order (from the second board on):** MAX settings (terms/privacy flow on, privacy and terms URLs,
-test devices) → `AppLovinMAX.initialize` (shows UMP consent and ATT inside) → read consent → start analytics
+**Start-up order (from the second board on):** Google UMP consent (`ConsentInformation.requestConsentInfoUpdate`,
+then the form if required; the IDFA explainer leads into ATT on iOS) → `MobileAds.instance.initialize()` with
+test devices in debug → read consent → start analytics
 and the MMP with consent flags → load ads. Native auto-init of analytics and MMP is off in Info.plist and the
 Android manifest; events before that are buffered and sent or dropped per consent.
 
@@ -205,17 +206,19 @@ only tighten.
 
 **Rewarded:** always behind the confirm sheet. Hint (1 free, then 3 by video), Shuffle (1 free, then video),
 Undo (3 free, then video), Continue (once, at a true 0), Streak freeze. No ad after 5 s → reward granted.
-Remove Ads keeps the optional videos (said on the paywall). Gold: no ads, unlimited hints, all themes; other
-helpers keep their caps without videos.
+Premium keeps the optional videos (said on the paywall). Gold: no ads, unlimited hints, all themes; other
+helpers keep their caps without videos. Tiers and unlocks: D18.
 
-**Banner:** adaptive, bottom, 30 s refresh, own container below a gap; removed by Remove Ads or Gold.
+**Banner:** anchored adaptive, bottom, 30 s refresh, own container below a gap; removed by Premium or Gold.
 
-**Networks:** MAX with AdMob, Unity Ads, AppLovin Exchange at launch; Meta Audience Network in week 2;
-Mintegral later. Not child-directed. AdMob max ad content rating **G**; block gambling, simulated gambling,
-dating and get-rich categories in AdMob and MAX; MAX Ad Review on. The last 5 impressions (network, creative id,
+**Networks (D19):** AdMob mediation (`google_mobile_ads`) with Google's bidding adapters: Unity Ads and Liftoff
+at launch; Meta Audience Network in week 2 (after business verification); Mintegral and Pangle later; AppLovin
+as a bidder if it reopens to publishers. Not child-directed. AdMob max ad content rating **G**; block gambling,
+simulated gambling, dating and get-rich categories; Ad review center checked weekly. Impression-level revenue
+comes from `onPaidEvent` (value in micros, currency, precision). The last 5 impressions (network, creative id,
 ad unit, time) are kept so "Report an ad" opens a prefilled support email.
 
-**IAP:** Remove Ads $5.99, Gold $5.99/month or $19.99/year; Restore Purchases; terms page live before submission.
+**IAP:** Premium $5.99 one-time (D18), Gold $5.99/month or $19.99/year; Restore Purchases; terms page live before submission.
 
 ## 7. Honesty rule, enforced in code
 - `lib/core/` imports only `dart:` and `lib/core/` (guard test covers import, export and part directives) and
