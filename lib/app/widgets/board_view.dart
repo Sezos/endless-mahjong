@@ -23,14 +23,27 @@ const double gapRatio = 0.028;
 
 /// How many tile columns and rows a level board may use on this screen (spec §3.6). Bigger tile sizes drop a
 /// column (portrait) or a row (landscape), which makes boards smaller rather than adding pinch or pan.
-Footprint footprintFor({required Size area, required bool isTablet, required int sizeStep}) {
+Footprint footprintFor({
+  required Size area,
+  required bool isTablet,
+  required int sizeStep,
+}) {
   // A layout pass can report an empty or unbounded box (e.g. during a route transition): use the phone default.
-  if (!area.width.isFinite || !area.height.isFinite || area.width < 50 || area.height < 50) return Footprint(6 - sizeStep, 8, 4);
+  if (!area.width.isFinite ||
+      !area.height.isFinite ||
+      area.width < 50 ||
+      area.height < 50)
+    return Footprint(6 - sizeStep, 8, 4);
   final portrait = area.height >= area.width;
   if (portrait) {
-    final cols = (isTablet ? 9 : 6) - sizeStep; // phones: 6 columns at standard size, about 59 pt tiles (D16)
+    final cols =
+        (isTablet ? 9 : 6) -
+        sizeStep; // phones: 6 columns at standard size, about 59 pt tiles (D16)
     final tileW = area.width / (cols + 0.5);
-    final rows = (area.height / (tileW * tileAspect) - 0.4).floor().clamp(4, isTablet ? 11 : 10);
+    final rows = (area.height / (tileW * tileAspect) - 0.4).floor().clamp(
+      4,
+      isTablet ? 11 : 10,
+    );
     return Footprint(cols, rows, 4);
   }
   final rows = (isTablet ? 8 : 5) - (isTablet ? sizeStep : (sizeStep + 1) ~/ 2);
@@ -45,15 +58,25 @@ class BoardMetrics {
   final Offset origin;
   final Size size, box;
   final int maxLayer;
-  const BoardMetrics(this.tileW, this.tileH, this.depth, this.step, this.gap, this.origin, this.size, this.box, this.maxLayer);
+  const BoardMetrics(
+    this.tileW,
+    this.tileH,
+    this.depth,
+    this.step,
+    this.gap,
+    this.origin,
+    this.size,
+    this.box,
+    this.maxLayer,
+  );
 
   /// The tile's face rectangle; each layer steps up and to the left.
   Rect face(Slot s) => Rect.fromLTWH(
-        origin.dx + s.col * tileW / 2 + (maxLayer - s.layer) * step + gap,
-        origin.dy + s.row * tileH / 2 + (maxLayer - s.layer) * step + gap,
-        tileW - 2 * gap,
-        tileH - 2 * gap,
-      );
+    origin.dx + s.col * tileW / 2 + (maxLayer - s.layer) * step + gap,
+    origin.dy + s.row * tileH / 2 + (maxLayer - s.layer) * step + gap,
+    tileW - 2 * gap,
+    tileH - 2 * gap,
+  );
 
   /// Face plus the visible sides (down and right), which is what a finger sees and taps.
   Rect drawn(Slot s) {
@@ -81,8 +104,14 @@ class BoardMetrics {
     final byH = box.height / (rowsTiles * tileAspect + layersPad + matPad);
     final w = math.min(math.min(byW, byH), maxTileW);
     final h = w * tileAspect, d = w * depthRatio, st = w * layerRatio;
-    final size = Size(colsTiles * w + maxLayer * st + d, rowsTiles * h + maxLayer * st + d);
-    final origin = Offset((box.width - size.width) / 2, (box.height - size.height) / 2);
+    final size = Size(
+      colsTiles * w + maxLayer * st + d,
+      rowsTiles * h + maxLayer * st + d,
+    );
+    final origin = Offset(
+      (box.width - size.width) / 2,
+      (box.height - size.height) / 2,
+    );
     return BoardMetrics(w, h, d, st, w * gapRatio, origin, size, box, maxLayer);
   }
 }
@@ -136,9 +165,28 @@ class BoardView extends StatefulWidget {
 }
 
 class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
-  late final AnimationController _fade = AnimationController(vsync: this, duration: const Duration(milliseconds: 340));
-  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-  late final AnimationController _shuffle = AnimationController(vsync: this, duration: const Duration(milliseconds: 380), value: 1);
+  late final AnimationController _fade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 340),
+  );
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+  late final AnimationController _shuffle = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 380),
+    value: 1,
+  );
+  late final AnimationController _enter = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 460),
+    value: 1,
+  );
+  late final AnimationController _bloom = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
   List<_Ghost> _ghosts = const [];
   List<int>? _lastFaces;
   Geometry? _lastGeometry;
@@ -171,26 +219,44 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     _fade.dispose();
     _pulse.dispose();
     _shuffle.dispose();
+    _enter.dispose();
+    _bloom.dispose();
     super.dispose();
   }
 
   void _snapshot() {
     final b = c.board;
     _lastGeometry = b?.geometry;
-    _lastFaces = b == null ? null : [for (var i = 0; i < b.geometry.length; i++) b.faceAt(i)];
+    _lastFaces = b == null
+        ? null
+        : [for (var i = 0; i < b.geometry.length; i++) b.faceAt(i)];
   }
 
-  bool get _reduceMotion => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  bool get _reduceMotion =>
+      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
   void _onChange() {
     final b = c.board;
     final before = _lastFaces;
-    if (b != null && before != null && identical(b.geometry, _lastGeometry) && !_reduceMotion) {
+    if (b != null && !identical(b.geometry, _lastGeometry) && !_reduceMotion) {
+      _enter.forward(from: 0); // a new board settles in
+      _bloom.value = 0;
+    }
+    if (b != null && b.isCleared && _bloom.value == 0) {
+      _reduceMotion ? _bloom.value = 1 : _bloom.forward(from: 0);
+    } else if (b != null && !b.isCleared && _bloom.value > 0) {
+      _bloom.value = 0;
+    }
+    if (b != null &&
+        before != null &&
+        identical(b.geometry, _lastGeometry) &&
+        !_reduceMotion) {
       final removed = <_Ghost>[];
       var changedFaces = 0;
       for (var i = 0; i < before.length; i++) {
         final now = b.faceAt(i);
-        if (before[i] >= 0 && now < 0) removed.add(_Ghost(b.geometry.slot(i), before[i]));
+        if (before[i] >= 0 && now < 0)
+          removed.add(_Ghost(b.geometry.slot(i), before[i]));
         if (before[i] >= 0 && now >= 0 && before[i] != now) changedFaces++;
       }
       if (removed.isNotEmpty && removed.length <= 6) {
@@ -220,62 +286,131 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, box) {
-      final board = c.board;
-      if (board == null) return const SizedBox.expand();
-      final metrics = BoardMetrics.fit(board.geometry, box.biggest);
-      final faceIds = faceIdsFor(widget.style, c.setup!.tileTypes);
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapUp: (d) {
-          final hit = _hit(metrics, d.localPosition);
-          if (hit != null) (widget.onTap ?? c.tap)(hit);
-        },
-        child: Stack(fit: StackFit.expand, children: [
-          RepaintBoundary(
-            child: FadeTransition(
-              opacity: _shuffle,
-              child: CustomPaint(
-                size: box.biggest,
-                painter: _BoardPainter(c, metrics, faceIds, widget.style, widget.palette, widget.accent, widget.highlightFree, c.version,
-                    Textures.felt, Textures.grain, widget.onTap ?? c.tap),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final board = c.board;
+        if (board == null) return const SizedBox.expand();
+        final metrics = BoardMetrics.fit(board.geometry, box.biggest);
+        final faceIds = faceIdsFor(widget.style, c.setup!.tileTypes);
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (d) {
+            final hit = _hit(metrics, d.localPosition);
+            if (hit != null) (widget.onTap ?? c.tap)(hit);
+          },
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              RepaintBoundary(
+                child: FadeTransition(
+                  opacity: CurvedAnimation(
+                    parent: _enter,
+                    curve: Curves.easeOut,
+                  ),
+                  child: ScaleTransition(
+                    scale: Tween(begin: 0.965, end: 1.0).animate(
+                      CurvedAnimation(
+                        parent: _enter,
+                        curve: Curves.easeOutCubic,
+                      ),
+                    ),
+                    child: FadeTransition(
+                      opacity: _shuffle,
+                      child: CustomPaint(
+                        size: box.biggest,
+                        painter: _BoardPainter(
+                          c,
+                          metrics,
+                          faceIds,
+                          widget.style,
+                          widget.palette,
+                          widget.accent,
+                          widget.highlightFree,
+                          c.version,
+                          Textures.felt,
+                          Textures.grain,
+                          widget.onTap ?? c.tap,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ),
+              IgnorePointer(
+                child: CustomPaint(
+                  size: box.biggest,
+                  painter: _OverlayPainter(
+                    c,
+                    metrics,
+                    faceIds,
+                    widget.style,
+                    widget.palette,
+                    _ghosts,
+                    _fade,
+                    _pulse,
+                    Textures.grain,
+                    _bloom,
+                  ),
+                ),
+              ),
+            ],
           ),
-          IgnorePointer(
-            child: CustomPaint(
-              size: box.biggest,
-              painter: _OverlayPainter(c, metrics, faceIds, widget.style, widget.palette, _ghosts, _fade, _pulse, Textures.grain),
-            ),
-          ),
-        ]),
-      );
-    });
+        );
+      },
+    );
   }
 }
 
 /// Draws one tile: soft shadow, theme-coloured back, ivory slab, warm-white face with grain and bevel, the art.
 /// Free tiles sit slightly lifted with a bright bevel; tiles that can't be played yet are dimmer with faded art
 /// and no highlight (two cues, brightness and depth, never colour alone).
-void paintTile(Canvas canvas, BoardMetrics m, Rect face, int faceId, TileStyle style, TilePalette p,
-    {ui.Image? grain, double lift = 0, bool selected = false, bool blocked = false, double opacity = 1}) {
+void paintTile(
+  Canvas canvas,
+  BoardMetrics m,
+  Rect face,
+  int faceId,
+  TileStyle style,
+  TilePalette p, {
+  ui.Image? grain,
+  double lift = 0,
+  bool selected = false,
+  bool blocked = false,
+  double opacity = 1,
+}) {
   final r = face.translate(-lift, -lift);
   final radius = Radius.circular(m.tileW * 0.13);
   final t = m.depth;
-  final layer = opacity < 1 ? (Paint()..color = Color.fromRGBO(0, 0, 0, opacity)) : null;
+  final layer = opacity < 1
+      ? (Paint()..color = Color.fromRGBO(0, 0, 0, opacity))
+      : null;
   if (layer != null) canvas.saveLayer(r.inflate(t * 3), layer);
   canvas.drawRRect(
-    RRect.fromRectAndRadius(r.translate(t * 1.1 + lift, t * 1.3 + lift), radius),
+    RRect.fromRectAndRadius(
+      r.translate(t * 1.1 + lift, t * 1.3 + lift),
+      radius,
+    ),
     Paint()
-      ..color = Palette.warmShadow.withValues(alpha: 0.30 + (lift > 0 ? 0.08 : 0))
+      ..color = Palette.warmShadow.withValues(
+        alpha: 0.30 + (lift > 0 ? 0.08 : 0),
+      )
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, t * 0.9 + lift),
   );
   final back = RRect.fromRectAndRadius(r.translate(t, t), radius);
   final edge = p.edge.withValues(alpha: 0.85);
   canvas.drawRRect(back, Paint()..color = Palette.card);
   canvas.drawRRect(
-      back, Paint()..shader = ui.Gradient.linear(back.outerRect.topLeft, back.outerRect.bottomRight, [edge, Color.lerp(edge, Colors.black, 0.25)!]));
-  canvas.drawRRect(RRect.fromRectAndRadius(r.translate(t * 0.42, t * 0.42), radius), Paint()..color = const Color(0xFFEDE6D8));
+    back,
+    Paint()
+      ..shader = ui.Gradient.linear(
+        back.outerRect.topLeft,
+        back.outerRect.bottomRight,
+        [edge, Color.lerp(edge, Colors.black, 0.25)!],
+      ),
+  );
+  canvas.drawRRect(
+    RRect.fromRectAndRadius(r.translate(t * 0.42, t * 0.42), radius),
+    Paint()..color = const Color(0xFFEDE6D8),
+  );
   final body = RRect.fromRectAndRadius(r, radius);
   final highContrast = p.body == const Color(0xFFFFFFFF);
   final Color top, bottom;
@@ -289,7 +424,11 @@ void paintTile(Canvas canvas, BoardMetrics m, Rect face, int faceId, TileStyle s
     top = highContrast ? const Color(0xFFFFFFFF) : const Color(0xFFFBF8F2);
     bottom = highContrast ? const Color(0xFFF7F7F7) : const Color(0xFFF5EFE3);
   }
-  canvas.drawRRect(body, Paint()..shader = ui.Gradient.linear(r.topLeft, r.bottomRight, [top, bottom]));
+  canvas.drawRRect(
+    body,
+    Paint()
+      ..shader = ui.Gradient.linear(r.topLeft, r.bottomRight, [top, bottom]),
+  );
   if (grain != null && !selected) {
     final scale = m.tileW / 220;
     canvas.drawRRect(
@@ -297,7 +436,12 @@ void paintTile(Canvas canvas, BoardMetrics m, Rect face, int faceId, TileStyle s
       Paint()
         ..blendMode = BlendMode.multiply
         ..color = Colors.white.withValues(alpha: 0.4)
-        ..shader = ImageShader(grain, TileMode.mirror, TileMode.mirror, Matrix4.diagonal3Values(scale, scale, 1).storage),
+        ..shader = ImageShader(
+          grain,
+          TileMode.mirror,
+          TileMode.mirror,
+          Matrix4.diagonal3Values(scale, scale, 1).storage,
+        ),
     );
   }
   if (!blocked) {
@@ -306,25 +450,26 @@ void paintTile(Canvas canvas, BoardMetrics m, Rect face, int faceId, TileStyle s
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = m.tileW * 0.035
-        ..shader = ui.Gradient.linear(r.topLeft, r.bottomRight, [
-          Colors.white,
-          Colors.white.withValues(alpha: 0.0),
-          Colors.black.withValues(alpha: 0.0),
-          Colors.black.withValues(alpha: 0.07),
-        ], [
-          0,
-          0.45,
-          0.55,
-          1
-        ]),
+        ..shader = ui.Gradient.linear(
+          r.topLeft,
+          r.bottomRight,
+          [
+            Colors.white,
+            Colors.white.withValues(alpha: 0.0),
+            Colors.black.withValues(alpha: 0.0),
+            Colors.black.withValues(alpha: 0.07),
+          ],
+          [0, 0.45, 0.55, 1],
+        ),
     );
   }
   canvas.drawRRect(
-      body,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(1.0, m.tileW * 0.012)
-        ..color = Colors.black.withValues(alpha: blocked ? 0.10 : 0.16));
+    body,
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(1.0, m.tileW * 0.012)
+      ..color = Colors.black.withValues(alpha: blocked ? 0.10 : 0.16),
+  );
   if (blocked) {
     canvas.saveLayer(r, Paint()..color = const Color.fromRGBO(0, 0, 0, 0.62));
     FaceCache.draw(canvas, r.deflate(m.tileW * 0.045), faceId, style, p);
@@ -334,11 +479,12 @@ void paintTile(Canvas canvas, BoardMetrics m, Rect face, int faceId, TileStyle s
   }
   if (selected) {
     canvas.drawRRect(
-        body.deflate(m.tileW * 0.02),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = m.tileW * 0.055
-          ..color = p.edge);
+      body.deflate(m.tileW * 0.02),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = m.tileW * 0.055
+        ..color = p.edge,
+    );
   }
   if (layer != null) canvas.restore();
 }
@@ -355,7 +501,19 @@ class _BoardPainter extends CustomPainter {
   final ui.Image? felt, grain;
   final void Function(int) onTap;
 
-  _BoardPainter(this.c, this.m, this.faceIds, this.style, this.p, this.accent, this.highlightFree, this.version, this.felt, this.grain, this.onTap);
+  _BoardPainter(
+    this.c,
+    this.m,
+    this.faceIds,
+    this.style,
+    this.p,
+    this.accent,
+    this.highlightFree,
+    this.version,
+    this.felt,
+    this.grain,
+    this.onTap,
+  );
 
   void _paintMat(Canvas canvas) {
     final mat = RRect.fromRectAndRadius(m.mat, Radius.circular(m.tileW * 0.3));
@@ -373,7 +531,12 @@ class _BoardPainter extends CustomPainter {
         Paint()
           ..blendMode = BlendMode.multiply
           ..color = Colors.white.withValues(alpha: 0.25)
-          ..shader = ImageShader(felt!, TileMode.mirror, TileMode.mirror, Matrix4.diagonal3Values(scale, scale, 1).storage),
+          ..shader = ImageShader(
+            felt!,
+            TileMode.mirror,
+            TileMode.mirror,
+            Matrix4.diagonal3Values(scale, scale, 1).storage,
+          ),
       );
     }
     // A quiet inner shade at the tray's edge, and a thin accent rim.
@@ -386,11 +549,12 @@ class _BoardPainter extends CustomPainter {
         ]),
     );
     canvas.drawRRect(
-        mat.deflate(1.5),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..color = accent.withValues(alpha: 0.55));
+      mat.deflate(1.5),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..color = accent.withValues(alpha: 0.55),
+    );
   }
 
   @override
@@ -402,21 +566,44 @@ class _BoardPainter extends CustomPainter {
     for (var i = 0; i < g.length; i++) {
       if (!b.isPresent(i) || i == selected) continue;
       final free = b.isFree(i);
-      paintTile(canvas, m, m.face(g.slot(i)), faceIds[b.faceAt(i)], style, p,
-          grain: grain, blocked: highlightFree && !free, lift: highlightFree && free ? m.depth * 0.15 : 0);
+      paintTile(
+        canvas,
+        m,
+        m.face(g.slot(i)),
+        faceIds[b.faceAt(i)],
+        style,
+        p,
+        grain: grain,
+        blocked: highlightFree && !free,
+        lift: highlightFree && free ? m.depth * 0.15 : 0,
+      );
     }
     // The selected tile is drawn last, lifted towards the player.
     if (selected != null && b.isPresent(selected)) {
-      paintTile(canvas, m, m.face(g.slot(selected)), faceIds[b.faceAt(selected)], style, p, grain: grain, lift: m.depth * 0.45, selected: true);
+      paintTile(
+        canvas,
+        m,
+        m.face(g.slot(selected)),
+        faceIds[b.faceAt(selected)],
+        style,
+        p,
+        grain: grain,
+        lift: m.depth * 0.45,
+        selected: true,
+      );
     }
     final blocked = c.blocked?.$1;
     if (blocked != null && b.isPresent(blocked)) {
       canvas.drawRRect(
-          RRect.fromRectAndRadius(m.face(g.slot(blocked)), Radius.circular(m.tileW * 0.13)).deflate(m.tileW * 0.02),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = m.tileW * 0.05
-            ..color = p.blocked);
+        RRect.fromRectAndRadius(
+          m.face(g.slot(blocked)),
+          Radius.circular(m.tileW * 0.13),
+        ).deflate(m.tileW * 0.02),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = m.tileW * 0.05
+          ..color = p.blocked,
+      );
     }
   }
 
@@ -435,30 +622,31 @@ class _BoardPainter extends CustomPainter {
 
   @override
   SemanticsBuilderCallback get semanticsBuilder => (size) {
-        final b = c.board!;
-        final g = b.geometry;
-        // Free tiles in reading order (top to bottom, left to right), hinted ones say so.
-        final free = b.freeTiles()
-          ..sort((x, y) {
-            final a = g.slot(x), z = g.slot(y);
-            return a.row != z.row ? a.row - z.row : a.col - z.col;
-          });
-        final hint = c.hintPair;
-        return [
-          for (final (n, i) in free.indexed)
-            CustomPainterSemantics(
-              rect: m.face(g.slot(i)),
-              properties: SemanticsProperties(
-                label: '${faceLabel(faceIds[b.faceAt(i)], style)}, free${hint != null && (hint.$1 == i || hint.$2 == i) ? ', hint' : ''}',
-                selected: c.selected == i,
-                button: true,
-                sortKey: OrdinalSortKey(n.toDouble()),
-                textDirection: TextDirection.ltr,
-                onTap: () => onTap(i),
-              ),
-            ),
-        ];
-      };
+    final b = c.board!;
+    final g = b.geometry;
+    // Free tiles in reading order (top to bottom, left to right), hinted ones say so.
+    final free = b.freeTiles()
+      ..sort((x, y) {
+        final a = g.slot(x), z = g.slot(y);
+        return a.row != z.row ? a.row - z.row : a.col - z.col;
+      });
+    final hint = c.hintPair;
+    return [
+      for (final (n, i) in free.indexed)
+        CustomPainterSemantics(
+          rect: m.face(g.slot(i)),
+          properties: SemanticsProperties(
+            label:
+                '${faceLabel(faceIds[b.faceAt(i)], style)}, free${hint != null && (hint.$1 == i || hint.$2 == i) ? ', hint' : ''}',
+            selected: c.selected == i,
+            button: true,
+            sortKey: OrdinalSortKey(n.toDouble()),
+            textDirection: TextDirection.ltr,
+            onTap: () => onTap(i),
+          ),
+        ),
+    ];
+  };
 
   @override
   bool shouldRebuildSemantics(_BoardPainter old) => old.version != version;
@@ -476,9 +664,21 @@ class _OverlayPainter extends CustomPainter {
   final ui.Image? grain;
   final int version;
 
-  _OverlayPainter(this.c, this.m, this.faceIds, this.style, this.p, this.ghosts, this.fade, this.pulse, this.grain)
-      : version = c.version,
-        super(repaint: Listenable.merge([fade, pulse]));
+  final Animation<double> bloom;
+
+  _OverlayPainter(
+    this.c,
+    this.m,
+    this.faceIds,
+    this.style,
+    this.p,
+    this.ghosts,
+    this.fade,
+    this.pulse,
+    this.grain,
+    this.bloom,
+  ) : version = c.version,
+      super(repaint: Listenable.merge([fade, pulse, bloom]));
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -487,8 +687,19 @@ class _OverlayPainter extends CustomPainter {
       for (final g in ghosts) {
         if (g.face >= faceIds.length) continue;
         final r = m.face(g.slot);
-        final grow = r.inflate(r.width * 0.06 * v).translate(0, -m.tileH * 0.35 * v);
-        paintTile(canvas, m, grow, faceIds[g.face], style, p, grain: grain, opacity: 1 - v);
+        final grow = r
+            .inflate(r.width * 0.06 * v)
+            .translate(0, -m.tileH * 0.35 * v);
+        paintTile(
+          canvas,
+          m,
+          grow,
+          faceIds[g.face],
+          style,
+          p,
+          grain: grain,
+          opacity: 1 - v,
+        );
       }
     }
     final hint = c.hintPair;
@@ -498,36 +709,53 @@ class _OverlayPainter extends CustomPainter {
       final grow = m.tileW * 0.02 * (pulse.isAnimating ? pulse.value : 1);
       for (final i in [hint.$1, hint.$2]) {
         if (!b.isPresent(i)) continue;
-        final rr = RRect.fromRectAndRadius(m.face(b.geometry.slot(i)), Radius.circular(m.tileW * 0.13));
+        final rr = RRect.fromRectAndRadius(
+          m.face(b.geometry.slot(i)),
+          Radius.circular(m.tileW * 0.13),
+        );
         canvas.drawRRect(
-            rr.inflate(m.tileW * 0.045 + grow),
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = m.tileW * 0.09
-              ..color = Colors.white);
+          rr.inflate(m.tileW * 0.045 + grow),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = m.tileW * 0.09
+            ..color = Colors.white,
+        );
         canvas.drawRRect(
-            rr.inflate(m.tileW * 0.01 + grow),
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = m.tileW * 0.05
-              ..color = p.hint);
+          rr.inflate(m.tileW * 0.01 + grow),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = m.tileW * 0.05
+            ..color = p.hint,
+        );
       }
     }
-    if (b != null && b.isCleared) {
-      // The win moment: a warm bloom of light where the board was.
+    if (b != null && b.isCleared && bloom.value > 0) {
+      // The win moment: a warm bloom of light rising where the board was.
+      final v = Curves.easeOutCubic.transform(bloom.value);
+      final r = m.mat.longestSide * (0.3 + 0.35 * v);
       canvas.drawCircle(
         m.mat.center,
-        m.mat.longestSide * 0.6,
+        r,
         Paint()
-          ..shader = ui.Gradient.radial(m.mat.center, m.mat.longestSide * 0.6, [
-            const Color(0xFFFFF4D6).withValues(alpha: 0.9),
-            const Color(0xFFFFF4D6).withValues(alpha: 0.0),
-          ]),
+          ..shader = ui.Gradient.radial(
+            m.mat.center,
+            r,
+            [
+              const Color(0xFFFFF4D6).withValues(alpha: 0.95 * v),
+              const Color(0xFFFFE9B0).withValues(alpha: 0.35 * v),
+              const Color(0xFFFFF4D6).withValues(alpha: 0.0),
+            ],
+            [0, 0.45, 1],
+          ),
       );
     }
   }
 
   @override
   bool shouldRepaint(_OverlayPainter old) =>
-      old.ghosts != ghosts || old.m.tileW != m.tileW || old.version != version || old.style != style || old.p != p;
+      old.ghosts != ghosts ||
+      old.m.tileW != m.tileW ||
+      old.version != version ||
+      old.style != style ||
+      old.p != p;
 }

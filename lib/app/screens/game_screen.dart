@@ -129,7 +129,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (c.win != null) {
       _sheetOpen = true;
       s.audio.play(Sfx.win);
-      WidgetsBinding.instance.addPostFrameCallback((_) => _showWin());
+      // Let the last pair float away and the bloom rise before the sheet (a moment, not a pop-up).
+      final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      Future<void>.delayed(Duration(milliseconds: reduce ? 150 : 800), () {
+        if (mounted) _showWin();
+      });
     } else if (c.stuck && _stuckShownAt != c.version) {
       _stuckShownAt = c.version;
       _sheetOpen = true;

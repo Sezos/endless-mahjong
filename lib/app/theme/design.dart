@@ -254,6 +254,7 @@ Future<T?> showAppSheet<T>(
   Widget? content,
   required List<Widget> Function(BuildContext) actions,
   bool dismissible = true,
+  Color? barrierColor,
 }) {
   Widget build(BuildContext context) {
     final accent = accentOf(context);
@@ -282,6 +283,7 @@ Future<T?> showAppSheet<T>(
     return showDialog<T>(
       context: context,
       barrierDismissible: dismissible,
+      barrierColor: barrierColor ?? Colors.black54,
       builder: (context) => Dialog(
         backgroundColor: Palette.paper,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card)),
@@ -294,6 +296,7 @@ Future<T?> showAppSheet<T>(
   }
   return showModalBottomSheet<T>(
     context: context,
+    barrierColor: barrierColor,
     isDismissible: dismissible,
     enableDrag: dismissible,
     isScrollControlled: true,

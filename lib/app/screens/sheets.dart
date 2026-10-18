@@ -72,7 +72,7 @@ Future<bool> showWinSheet(BuildContext context, WinSummary w, GameMode mode, {in
             stat('${w.score}', l.statScore),
             stat(formatDuration(w.timeMs), l.statTime),
             if (w.newBest)
-              stat('★', l.statNewBest)
+              stat('★', l.statNewBest) // new best, never a 'you did worse'
             else if (nextLevel != null)
               stat('$nextLevel', l.statNext)
           ]),
@@ -83,6 +83,8 @@ Future<bool> showWinSheet(BuildContext context, WinSummary w, GameMode mode, {in
     icon: Icons.spa_rounded,
     content: stats,
     dismissible: false,
+    // A light, warm veil so the bloom over the cleared board stays visible behind the sheet.
+    barrierColor: const Color(0x332B2418),
     actions: (context) => [
       if (mode == GameMode.level || mode == GameMode.tutorial) ...[
         AppButton(l.nextBoard, key: const Key('nextBoard'), icon: Icons.arrow_forward_rounded, onPressed: () => Navigator.pop(context, true)),
