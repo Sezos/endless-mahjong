@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -13,6 +14,7 @@ import 'firebase_options.dart';
 import 'services/admob_ads_service.dart';
 import 'services/analytics_service.dart';
 import 'services/purchase_service.dart';
+import 'services/remote_config_service.dart';
 import 'services/reminder_service.dart';
 import 'services/review_service.dart';
 import 'services/widget_service.dart';
@@ -26,7 +28,6 @@ Future<void> main() async {
   const start = String.fromEnvironment('EM_START');
   final DateTime Function()? clock = start.isEmpty ? null : ScreenshotHarness.clock;
   ScreenshotHarness.prepare(start, data, (clock ?? DateTime.now)());
-  // Bundled defaults now; the remote file is fetched by the remote-config service (Task 15).
   // Real ads (AdMob, D19) except in screenshot runs and EM_ADS=test, which draw the neutral test banner.
   const adsMode = String.fromEnvironment('EM_ADS');
   final useAdMob = start.isEmpty && adsMode != 'test' && adsMode != 'off';
@@ -46,8 +47,12 @@ Future<void> main() async {
     }
   }
   final ads = useAdMob ? AdMobAdsService(onPaid: (p) => analytics?.adImpression(p)) : null;
-  final services = AppServices.create(
-      data: data, store: store, config: RemoteConfig.defaults(), ads: ads, analytics: analytics, now: clock);
+  // Remote tuning: the last good copy from the site (else bundled defaults); a fresh copy is fetched in the
+  // background for the next launch, so nothing changes mid-session.
+  final remote = RemoteConfigService();
+  final config = useAdMob ? await remote.cachedOrDefaults() : RemoteConfig.defaults();
+  if (useAdMob) unawaited(remote.refresh());
+  final services = AppServices.create(data: data, store: store, config: config, ads: ads, analytics: analytics, now: clock);
   // Consent is gathered when ads start (after the first won board); measurement switches on at the same moment.
   if (ads != null && analytics != null) {
     final sink = analytics;
