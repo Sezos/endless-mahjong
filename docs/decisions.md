@@ -289,3 +289,5 @@ while a board is open. No in-app purchases in 1.0: they wait for Apple's Paid Ap
 1.1 (D18). No ad spend at launch: the first days are free installs; the $150 test (D21) follows once analytics
 shows real data. App Store: build 1.0.0 (3) attached, release type manual (Badral presses release after approval).
 Android: `Builds/Android-Release/EndlessMahjong-1.0.0-1.aab`, first upload by hand (docs/store/play/first-upload.md).
+- **Submitted (19 Oct, 02:04 UB):** Badral published App Privacy and submitted 1.0.0 (build 3) himself; state
+  WAITING_FOR_REVIEW, release type MANUAL (Badral presses release after approval).
