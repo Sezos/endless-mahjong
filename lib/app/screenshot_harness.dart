@@ -146,6 +146,10 @@ class _AutoPlayState extends State<_AutoPlay> {
   }
 
   Future<void> _play() async {
+    // Wait for the board to exist (a slow debug start can take longer than the first delay).
+    for (var i = 0; i < 100 && mounted && AppScope.of(context).game.board == null; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
     var n = 0;
     while (!_stopped && mounted) {
       final c = AppScope.of(context).game;
