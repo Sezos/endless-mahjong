@@ -273,8 +273,12 @@ def promote(api, track, code, status, version_name, notes, public=False):
 
 PREMIUM_ID = "endlessmahjong.premium"
 PREMIUM_USD = "5.99"
-PREMIUM_LISTING = {"languageCode": "en-US", "title": "Premium",
-                   "description": "No ads between boards, every theme, and an extra hint on every board."}
+PREMIUM_LISTINGS = [{"languageCode": code, "title": "Premium", "description": text} for code, text in (
+    ("en-US", "No ads between boards, every theme, and an extra hint on every board."),
+    ("de-DE", "Keine Werbung zwischen den Brettern, alle Themen und ein zusätzlicher Tipp auf jedem Brett."),
+    ("fr-FR", "Pas de publicité entre les plateaux, tous les thèmes et un indice en plus sur chaque plateau."),
+    ("es-ES", "Sin anuncios entre tableros, todos los temas y una pista extra en cada tablero."),
+    ("pt-BR", "Sem anúncios entre os tabuleiros, todos os temas e uma dica extra em cada tabuleiro."))]
 
 
 def money(usd):
@@ -283,7 +287,7 @@ def money(usd):
     return {"currencyCode": "USD", "units": whole, "nanos": int((cents + "000000000")[:9])}
 
 
-def premium(api, product_id=PREMIUM_ID, usd=PREMIUM_USD, listing=PREMIUM_LISTING):
+def premium(api, product_id=PREMIUM_ID, usd=PREMIUM_USD, listings=PREMIUM_LISTINGS):
     """Creates or updates the one-time product with a price in every region Play converts to, then activates its
     purchase option. Uses the monetization.onetimeproducts API (the old inappproducts API refuses new apps)."""
     converted = api.call("POST", "/pricing:convertRegionPrices", {"price": money(usd)})
@@ -294,7 +298,7 @@ def premium(api, product_id=PREMIUM_ID, usd=PREMIUM_USD, listing=PREMIUM_LISTING
     if not version:
         raise PlayError("Play's price conversion gave no regions version")
     configs = [{"regionCode": code, "price": value["price"], "availability": "AVAILABLE"} for code, value in sorted(regions.items())]
-    body = {"packageName": PACKAGE, "productId": product_id, "listings": [listing],
+    body = {"packageName": PACKAGE, "productId": product_id, "listings": listings,
             "purchaseOptions": [{"purchaseOptionId": "buy", "buyOption": {"legacyCompatible": True},
                                  "regionalPricingAndAvailabilityConfigs": configs}]}
     query = urllib.parse.urlencode({"allowMissing": "true", "regionsVersion.version": version, "updateMask": "listings,purchaseOptions"})

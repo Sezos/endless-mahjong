@@ -112,6 +112,8 @@ class Premium(unittest.TestCase):
         configs = patch.args[2]["purchaseOptions"][0]["regionalPricingAndAvailabilityConfigs"]
         self.assertEqual([c["regionCode"] for c in configs], ["DE", "US"])
         self.assertEqual(activate.args[1], "/onetimeproducts/endlessmahjong.premium/purchaseOptions:batchUpdateStates")
+        self.assertEqual([l["languageCode"] for l in patch.args[2]["listings"]], ["en-US", "de-DE", "fr-FR", "es-ES", "pt-BR"])
+        self.assertTrue(all(len(l["description"]) <= 200 and len(l["title"]) <= 55 for l in patch.args[2]["listings"]))
 
     def test_premium_stops_when_play_converts_nothing(self):
         api = mock.Mock(); api.call.return_value = {}
