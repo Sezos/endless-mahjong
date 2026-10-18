@@ -531,4 +531,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopPremiumLineIcons => 'Extra app icons for your home screen';
+
+  @override
+  String get shopHeadline => 'Every board, no interruptions';
 }

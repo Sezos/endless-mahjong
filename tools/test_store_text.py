@@ -64,7 +64,7 @@ class AppStoreText(unittest.TestCase):
 
 class PlayText(unittest.TestCase):
     def test_play_limits(self):
-        for locale in sorted(os.listdir(os.path.join(STORE, "play"))):
+        for locale in sorted(n for n in os.listdir(os.path.join(STORE, "play")) if os.path.isdir(os.path.join(STORE, "play", n))):
             self.assertLessEqual(len(read("play", locale, "title.txt")), 30)
             self.assertLessEqual(len(read("play", locale, "short_description.txt")), 80)
             self.assertLessEqual(len(read("play", locale, "full_description.txt")), 4000)
@@ -88,7 +88,8 @@ class AllText(unittest.TestCase):
 
     def test_no_personal_data(self):
         for path, text in every_text():
-            self.assertNotRegex(text, r"[\w.+-]+@[\w-]+\.[\w.]+", path + " contains an email address")
+            # The public support alias (site, both stores) is the one address allowed; no personal ones.
+            self.assertNotRegex(text.replace("mahjong@badral.dev", ""), r"[\w.+-]+@[\w-]+\.[\w.]+", path + " contains an email address")
             self.assertNotRegex(text, r"\+?\d[\d \-]{7,}\d", path + " contains a phone number")
 
 

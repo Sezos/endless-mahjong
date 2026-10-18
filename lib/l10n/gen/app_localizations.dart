@@ -963,6 +963,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Extra app icons for your home screen'**
   String get shopPremiumLineIcons;
+
+  /// No description provided for @shopHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Every board, no interruptions'**
+  String get shopHeadline;
 }
 
 class _AppLocalizationsDelegate

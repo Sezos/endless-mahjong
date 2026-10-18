@@ -22,7 +22,7 @@ MADE FOR COMFORT
 HOW TO PLAY
 Tap two matching tiles that are free to remove them. A tile is free when nothing is on top of it and its left or right side is open. Clear every tile to finish the board.
 
-The game is free and shows ads between boards, never while you play. Premium is a one-time purchase that removes banners and between-board ads and opens every theme and tile set. Gold is an optional subscription with everything in Premium, unlimited hints and each new theme on its release day. Large-print and color-blind tile styles are always free. Gold renews automatically unless cancelled at least 24 hours before the end of the period.
+The game is free and shows ads between boards, never while you play. Premium is a one-time purchase that removes banners and between-board ads, opens every theme, adds an extra free hint on every board and, on iPhone and iPad, extra app icons. Gold is an optional subscription with everything in Premium, unlimited hints and each new theme on its release day. Large-print and color-blind tile styles are always free. Gold renews automatically unless cancelled at least 24 hours before the end of the period.
 
 Terms of use: https://mahjong.badral.dev/terms.html
 Privacy policy: https://mahjong.badral.dev/privacy.html

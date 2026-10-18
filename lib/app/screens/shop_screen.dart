@@ -34,7 +34,7 @@ class ShopScreen extends StatelessWidget {
                 Row(children: [
                   Icon(Icons.workspace_premium_rounded, color: accent, size: 36),
                   const SizedBox(width: 10),
-                  Text(l.shopTitle, style: Type.title),
+                  Expanded(child: Text(l.shopHeadline, style: Type.title.copyWith(fontSize: 24))),
                 ]),
                 const SizedBox(height: 14),
                 for (final line in [l.shopPremiumLine1, l.shopPremiumLine2, l.shopPremiumLineHint, if (AppIconService.supported) l.shopPremiumLineIcons])
