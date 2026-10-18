@@ -163,3 +163,6 @@ From `docs/research/monetization-stack.md` (18 Oct, every claim sourced):
   routine stores every day it reads.
 - **Meta Audience Network** is bidding-only via MAX and needs the live app plus app-ads.txt verification;
   expect 1-2.5 weeks after launch (brief already plans week 2).
+
+### D16. App icon
+Two thick warm-white tiles with sage sides on deep blue, front tile a big red 中 (Runway task dae79c4b, chosen from five concepts at 60 px; source `art/source/icon/icon-1024.png`).
