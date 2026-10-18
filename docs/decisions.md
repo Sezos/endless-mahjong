@@ -291,3 +291,6 @@ shows real data. App Store: build 1.0.0 (3) attached, release type manual (Badra
 Android: `Builds/Android-Release/EndlessMahjong-1.0.0-1.aab`, first upload by hand (docs/store/play/first-upload.md).
 - **Submitted (19 Oct, 02:04 UB):** Badral published App Privacy and submitted 1.0.0 (build 3) himself; state
   WAITING_FOR_REVIEW, release type MANUAL (Badral presses release after approval).
+- **Google Play (19 Oct, 02:29 UB):** Badral uploaded the first bundle (1.0.0, code 1) and sent the production
+  release ("Initial Release", all countries) for review. Without managed publishing it goes live by itself when
+  approved; later Android builds go up with `tools/release-android.sh`.
