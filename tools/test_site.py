@@ -6,7 +6,7 @@
 import json, os, re, unittest
 
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
-PAGES = ("index.html", "privacy.html", "terms.html", "support.html", "how-it-works.html")
+PAGES = ("index.html", "privacy.html", "terms.html", "support.html", "how-it-works.html", "delete-data.html")
 # Every SDK the app ships or will ship at launch must be named in the privacy policy (Play Data safety / App Privacy).
 SDKS = ("AppLovin", "AdMob", "Unity Ads", "Singular", "Firebase Analytics", "Crashlytics")
 BANNED = ("win cash", "prize", "ad-free", "no ads", "train your brain", "doctor", "Vita", "Blast", "Shanghai")
