@@ -255,3 +255,11 @@ date. Nothing had been built on MAX yet (the app runs `FakeAdsService`), so the 
   second Google account (his main account hit its Cloud project quota) and shared with the main account as Owner.
   Apps registered: iOS `1:494682114906:ios:61881265d202381be24163` (App Store ID 6824193048), Android
   `1:494682114906:android:1da42587852c40bae24163`. SDK wiring (Analytics, Crashlytics, consent-gated) is M1 work.
+
+### D20. Meta under Mind Collaboration LLC, already verified (18 Oct, Badral)
+Badral chose his existing, Meta-verified business portfolio "Mind Collaboration LLC" (401211483030219) over a
+new "Badral Games" portfolio, so no verification wait. Ad account "Endless Mahjong" (act_27751693987840458, USD,
+Ulaanbaatar). Developer app "Endless Mahjong: Big Tiles" (1896165954697937) with the app-install ads and
+Marketing API use cases, contact mahjong@badral.dev; client token in `~/.config/endless-mahjong/meta.env`.
+Still to do: a card and the account spending limit (= the monthly cap Badral sets), the iOS and Android
+platforms on the app once the store pages are live, and Meta Audience Network as a bidder inside AdMob.
