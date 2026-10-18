@@ -24,7 +24,7 @@ class ShopScreen extends StatelessWidget {
     return PaperPage(
       title: l.shopTitle,
       child: ListenableBuilder(
-        listenable: Listenable.merge([if (shop != null) shop]),
+        listenable: Listenable.merge([?shop]),
         builder: (context, _) {
           final owned = s.data.premium;
           final price = shop?.premium?.price ?? demoPrice;

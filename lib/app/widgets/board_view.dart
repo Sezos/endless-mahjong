@@ -32,8 +32,9 @@ Footprint footprintFor({
   if (!area.width.isFinite ||
       !area.height.isFinite ||
       area.width < 50 ||
-      area.height < 50)
+      area.height < 50) {
     return Footprint(6 - sizeStep, 8, 4);
+  }
   final portrait = area.height >= area.width;
   if (portrait) {
     final cols =
@@ -255,8 +256,9 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
       var changedFaces = 0;
       for (var i = 0; i < before.length; i++) {
         final now = b.faceAt(i);
-        if (before[i] >= 0 && now < 0)
+        if (before[i] >= 0 && now < 0) {
           removed.add(_Ghost(b.geometry.slot(i), before[i]));
+        }
         if (before[i] >= 0 && now >= 0 && before[i] != now) changedFaces++;
       }
       if (removed.isNotEmpty && removed.length <= 6) {

@@ -10,8 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 class _Sheet extends CustomPainter {
   final TileStyle style;
   final int count;
-  final bool blocked;
-  _Sheet(this.style, this.count, {this.blocked = false});
+  _Sheet(this.style, this.count);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -21,7 +20,7 @@ class _Sheet extends CustomPainter {
     final p = TilePalette.forTheme(const GameTheme('garden', '', Color(0xFF4F7F6A), ThemeAccess.free));
     for (var i = 0; i < count; i++) {
       final x = 16 + (i % cols) * (w + 18), y = 16 + (i ~/ cols) * (h + 22);
-      paintTile(canvas, m, Rect.fromLTWH(x, y, w, h), i, style, p, blocked: blocked && i.isOdd);
+      paintTile(canvas, m, Rect.fromLTWH(x, y, w, h), i, style, p, blocked: false);
     }
   }
 

@@ -151,7 +151,8 @@ class _AutoPlayState extends State<_AutoPlay> {
       await Future<void>.delayed(const Duration(milliseconds: 200));
     }
     var n = 0;
-    while (!_stopped && mounted) {
+    while (true) {
+      if (_stopped || !mounted) return;
       final c = AppScope.of(context).game;
       final b = c.board;
       if (b == null || c.win != null || b.isCleared) break;

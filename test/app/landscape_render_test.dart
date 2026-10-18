@@ -2,7 +2,6 @@ import 'package:endless_mahjong/app/app.dart';
 import 'package:endless_mahjong/app/state/save_data.dart';
 import 'package:endless_mahjong/core/remote_config.dart';
 import 'package:endless_mahjong/services/ads_service.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
