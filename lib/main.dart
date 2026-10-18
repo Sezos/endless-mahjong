@@ -1,3 +1,7 @@
+import 'dart:ui';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -5,7 +9,9 @@ import 'app/app.dart';
 import 'app/screenshot_harness.dart';
 import 'app/state/save_data.dart';
 import 'core/remote_config.dart';
+import 'firebase_options.dart';
 import 'services/admob_ads_service.dart';
+import 'services/analytics_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,8 +26,32 @@ Future<void> main() async {
   // Real ads (AdMob, D19) except in screenshot runs and EM_ADS=test, which draw the neutral test banner.
   const adsMode = String.fromEnvironment('EM_ADS');
   final useAdMob = start.isEmpty && adsMode != 'test' && adsMode != 'off';
+  // Firebase (D15) in the real app only: crash handlers now, collection only after consent (D7).
+  FirebaseAnalyticsSink? analytics;
+  if (useAdMob) {
+    try {
+      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+      FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+      PlatformDispatcher.instance.onError = (error, stack) {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        return true;
+      };
+      analytics = FirebaseAnalyticsSink();
+    } catch (e) {
+      debugPrint('firebase: $e');
+    }
+  }
+  final ads = useAdMob ? AdMobAdsService(onPaid: (p) => analytics?.adImpression(p)) : null;
   final services = AppServices.create(
-      data: data, store: store, config: RemoteConfig.defaults(), ads: useAdMob ? AdMobAdsService() : null, now: clock);
+      data: data, store: store, config: RemoteConfig.defaults(), ads: ads, analytics: analytics, now: clock);
+  // Consent is gathered when ads start (after the first won board); measurement switches on at the same moment.
+  if (ads != null && analytics != null) {
+    final sink = analytics;
+    void onAds() {
+      if (ads.started) sink.enable();
+    }
+    ads.addListener(onAds);
+  }
   services.game.restore();
   runApp(MahjongApp(services: services, start: start));
   // Ads and consent wait for the first won board (D7); after that, every launch starts them once the UI is up.

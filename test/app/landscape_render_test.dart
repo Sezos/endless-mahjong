@@ -26,7 +26,10 @@ Future<void> render(WidgetTester t, Size size, String start, String name, {bool 
     ..level = 12
     ..firstOpenUtcMs = 0
     ..settings.leftHanded = leftHanded;
-  final s = AppServices.create(data: data, store: MemorySaveStore(), config: RemoteConfig.defaults(), ads: FakeAdsService(testBanner: true));
+  // A fixed clock: the home screen's week row depends on the day (the goldens were drawn on Sunday 18 Oct 2026).
+  final s = AppServices.create(
+      data: data, store: MemorySaveStore(), config: RemoteConfig.defaults(), ads: FakeAdsService(testBanner: true),
+      now: () => DateTime(2026, 10, 18, 9));
   await t.pumpWidget(MahjongApp(services: s, start: start));
   await t.pump();
   await t.pump(const Duration(milliseconds: 300));

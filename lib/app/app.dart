@@ -25,7 +25,8 @@ class AppServices {
 
   AppServices._(this.data, this.store, this.game, this.audio, this.ads, this.interstitials);
 
-  factory AppServices.create({required SaveData data, required SaveStore store, required RemoteConfig config, AdsService? ads, DateTime Function()? now}) {
+  factory AppServices.create(
+      {required SaveData data, required SaveStore store, required RemoteConfig config, AdsService? ads, Analytics? analytics, DateTime Function()? now}) {
     final clock = now ?? DateTime.now;
     final adsService = ads ?? FakeAdsService(testBanner: const String.fromEnvironment('EM_ADS') == 'test');
     final isFirstSession = data.firstOpenUtcMs == null;
@@ -43,6 +44,7 @@ class AppServices {
       data: data,
       config: config.forBucket(data.installId),
       persist: () => store.write(data.encode()),
+      analytics: analytics ?? NullAnalytics(),
       now: clock,
     );
     services = AppServices._(data, store, game, AudioService(data.settings), adsService, scheduler);
