@@ -36,7 +36,7 @@ Future<AppServices> pump(WidgetTester t, Widget Function() home, {Size size = co
       theme: ThemeData(fontFamily: 'Atkinson'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, child) => MediaQuery.withClampedTextScaling(minScaleFactor: 1.0, maxScaleFactor: 1.4, child: child!),
+      builder: (context, child) => MediaQuery.withClampedTextScaling(minScaleFactor: 1.0, maxScaleFactor: 2.0, child: child!),
       home: home(),
     ),
   ));
@@ -124,12 +124,23 @@ void main() {
     expect(ads.rewardeds, 0);
   });
 
+  for (final size in const [Size(375, 667), Size(1024, 1366)]) {
+    testWidgets('no_overflow_at_200_percent_text_${size.width.toInt()}', (t) async {
+      await pump(t, () => const HomeScreen(), size: size, textScale: 2.0);
+      expect(t.takeException(), isNull, reason: 'home');
+      await pump(t, () => const SettingsScreen(), size: size, textScale: 2.0);
+      expect(t.takeException(), isNull, reason: 'settings');
+      await pump(t, () => const ThemesScreen(), size: size, textScale: 2.0);
+      expect(t.takeException(), isNull, reason: 'themes');
+    });
+  }
+
   testWidgets('home_shows_level_daily_weekly_and_streak', (t) async {
     await pump(t, () => const HomeScreen(), size: const Size(402, 874), data: SaveData.fresh()
       ..tutorialDone = true
       ..level = 12);
     expect(find.textContaining('Level 12'), findsOneWidget);
-    expect(find.text('Daily board'), findsOneWidget);
+    expect(find.text("Today's board"), findsOneWidget);
     expect(find.text('Weekly board'), findsOneWidget);
     expect(find.text('No streak yet'), findsOneWidget);
   });
@@ -151,5 +162,27 @@ void main() {
     }
     expect(g.board!.remainingCount, before - 2);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('stuck_sheet_appears_when_no_pairs_are_open', (t) async {
+    final s = await pump(t, () => const GameScreen(mode: GameMode.level), size: const Size(402, 874));
+    await t.pump(const Duration(milliseconds: 50));
+    final c = s.game;
+    // Random legal moves until stuck (restart and retry if a board clears).
+    var seed = 1;
+    for (var tries = 0; tries < 30 && !c.stuck; tries++) {
+      while (!c.stuck && c.win == null && c.board!.matchablePairs().isNotEmpty) {
+        final pairs = c.board!.matchablePairs();
+        final (a, b) = pairs[(seed = (seed * 1103515245 + 12345) & 0x7fffffff) % pairs.length];
+        c.tap(a);
+        c.tap(b);
+      }
+      if (!c.stuck) c.restartBoard();
+    }
+    expect(c.stuck, isTrue);
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.byKey(const Key('stuckRestart')), findsOneWidget);
   });
 }

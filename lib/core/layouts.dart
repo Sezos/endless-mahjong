@@ -20,7 +20,8 @@ class Footprint {
   const Footprint(this.maxCols, this.maxRows, [this.maxLayers = 4]);
 
   @override
-  bool operator ==(Object o) => o is Footprint && o.maxCols == maxCols && o.maxRows == maxRows && o.maxLayers == maxLayers;
+  bool operator ==(Object other) =>
+      other is Footprint && other.maxCols == maxCols && other.maxRows == maxRows && other.maxLayers == maxLayers;
 
   @override
   int get hashCode => Object.hash(maxCols, maxRows, maxLayers);

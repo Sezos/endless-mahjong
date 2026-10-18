@@ -9,7 +9,7 @@ class Slot implements Comparable<Slot> {
   int compareTo(Slot o) => layer != o.layer ? layer - o.layer : (row != o.row ? row - o.row : col - o.col);
 
   @override
-  bool operator ==(Object o) => o is Slot && o.col == col && o.row == row && o.layer == layer;
+  bool operator ==(Object other) => other is Slot && other.col == col && other.row == row && other.layer == layer;
 
   @override
   int get hashCode => Object.hash(col, row, layer);

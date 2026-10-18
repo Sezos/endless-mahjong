@@ -352,6 +352,15 @@ class GameController extends ChangeNotifier {
     _changed();
   }
 
+  /// Tutorial only: points at a real pair without spending a hint.
+  void guideHint() {
+    final b = _board;
+    if (b == null || _setup?.mode != GameMode.tutorial) return;
+    final pairs = b.matchablePairs();
+    _hint = pairs.isEmpty ? null : pairs.first;
+    _changed(save: false);
+  }
+
   void clearBlocked() {
     if (_blocked == null) return;
     _blocked = null;

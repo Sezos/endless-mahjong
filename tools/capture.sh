@@ -1,25 +1,35 @@
 #!/bin/bash
-# Screenshot capture on simulators: tools/capture.sh <out-dir> <label> [start]
-# start: level:N (default level:2) or home. Boots iPhone 17 and iPad Pro 13-inch (M5), installs a fresh muted build,
-# and saves <out-dir>/<label>-iphone.png and <label>-ipad.png.
+# Screenshot capture on simulators: tools/capture.sh <out-dir> <label> [starts]
+# starts: comma-separated harness starts (lib/app/screenshot_harness.dart), default level:2.
+# For each start, installs a fresh muted build on iPhone 17 and iPad Pro 13-inch (M5) and saves
+# <out-dir>/<label>-<start>-iphone.png and -ipad.png (':' in a start becomes '-').
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
-OUT="${1:?out dir}"; LABEL="${2:?label}"; START="${3:-level:2}"
+OUT="${1:?out dir}"; LABEL="${2:?label}"; STARTS="${3:-level:2}"
 mkdir -p "$OUT" Builds/logs
-DEVICES=("iPhone 17:iphone" "iPad Pro 13-inch (M5):ipad")
-for entry in "${DEVICES[@]}"; do
-  name="${entry%%:*}"; tag="${entry##*:}"
-  udid=$(xcrun simctl list devices available | grep -F "    $name (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
-  [ -n "$udid" ] || { echo "no simulator named $name"; exit 2; }
+
+udid_of() { xcrun simctl list devices available | grep -F "    $1 (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/'; }
+
+shoot() { # <device name> <tag> <start>
+  local name="$1" tag="$2" start="$3" udid log pid file
+  udid=$(udid_of "$name"); [ -n "$udid" ] || { echo "no simulator named $name"; return 2; }
   xcrun simctl boot "$udid" 2>/dev/null || true
   xcrun simctl uninstall "$udid" dev.badral.endlessmahjong 2>/dev/null || true
   log="Builds/logs/capture-$tag.log"
-  flutter run -d "$udid" --dart-define=MUTED=true --dart-define=EM_START=$START > "$log" 2>&1 &
+  flutter run -d "$udid" --dart-define=MUTED=true --dart-define=EM_START="$start" > "$log" 2>&1 &
   pid=$!
-  for i in $(seq 1 100); do sleep 3; grep -q "Flutter run key commands" "$log" && break; kill -0 $pid 2>/dev/null || { echo "flutter run exited (see $log)"; exit 3; }; done
-  sleep 6
-  xcrun simctl io "$udid" screenshot "$OUT/$LABEL-$tag.png" >/dev/null
+  for i in $(seq 1 120); do sleep 2; grep -q "Flutter run key commands" "$log" && break; kill -0 $pid 2>/dev/null || { echo "flutter run exited on $tag (see $log)"; return 3; }; done
+  sleep 5
+  file="$OUT/$LABEL-${start//:/-}-$tag.png"
+  xcrun simctl io "$udid" screenshot "$file" >/dev/null 2>&1
   kill $pid 2>/dev/null || true; wait $pid 2>/dev/null || true
-  grep -q "EXCEPTION" "$log" && { echo "exception during $tag run (see $log)"; exit 4; }
-  echo "captured $OUT/$LABEL-$tag.png"
+  if grep -q "EXCEPTION" "$log"; then echo "exception on $tag $start (see $log)"; return 4; fi
+  echo "captured $file"
+}
+
+IFS=',' read -ra LIST <<< "$STARTS"
+# One device at a time: parallel flutter runs share build/ios and their Xcode builds collide.
+for start in "${LIST[@]}"; do
+  shoot "iPhone 17" iphone "$start"
+  shoot "iPad Pro 13-inch (M5)" ipad "$start"
 done

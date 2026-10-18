@@ -11,9 +11,13 @@ It should feel like a well-made paper puzzle book, not a slot machine.
 ## Rules
 1. **Tiles read first.** Backgrounds are blurred and darkened 25-35% under the board; the centre 70% of any
    background has no strong detail, faces, text or high-contrast edges.
-2. **Warm white tiles, coloured edge.** Tile body `#FBF8F2` with a 3-4 px edge in the theme's accent and a
-   soft drop shadow for depth. Never beige-and-gold, never ivory-and-brass, never red-and-gold.
-3. **Big, simple glyphs.** Six shapes (circle, square, triangle, diamond, star, flower), one to three marks,
+2. **Warm white tiles, coloured edge.** Tile face `#FBF8F2` → `#F5EFE3`, an ivory slab, and the theme's accent (85%)
+   as the back/edge, with a soft warm shadow. Tiles that can't be played yet are dimmer with faded art; free tiles
+   sit slightly lifted. Never beige-and-gold, never ivory-and-brass, never red-and-gold.
+   The board sits on a quiet **linen tray** (`#E9E2D3`, thin accent rim) that hugs the layout. No green felt: it
+   reads as a card table and echoes a competitor.
+3. **Tile faces.** Default: **Classic** (our own drawings of dots, bamboo, characters, winds and dragons, with a
+   large corner index, at least 17 pt). Option: **Simple shapes**: six shapes (circle, square, triangle, diamond, star, flower), one to three marks,
    flat fills with a thin darker outline. No gradients inside glyphs. Glyph colours (non-text contrast
    ≥ 3:1 on the tile body, checked in tests):
 
@@ -39,8 +43,12 @@ It should feel like a well-made paper puzzle book, not a slot machine.
    | Winter / holiday | pine `#2F5D50` | snow on pines, warm window glow, no characters |
 
 5. **Type:** Atkinson Hyperlegible only. Body 20 pt, buttons 22 pt, numbers bold. Sentence case. Few words.
-6. **Buttons:** large rounded rectangles (min 56 pt tall), icon plus label, accent fill with white text or
-   white fill with accent text; 12 pt corner radius; generous spacing.
+6. **Design system** (`lib/app/theme/design.dart`): paper `#F6F2EA`, card `#FFFFFF`, ink `#1F2328`, muted ink
+   `#4A5250`. Four type steps: display 34, title 26, body 20, caption 18 (bold only for titles, buttons, numbers).
+   Three button tiers: primary (solid accent, white text), secondary (white, accent text, light accent border),
+   tertiary (text); radius 16 for controls, 24 for cards and sheets; two warm shadows. Game helpers are white tool
+   buttons with accent icons. One card, one sheet template (bottom sheet on phones, centred dialog on iPad).
+   Backgrounds: the theme photo, blurred, under a warm scrim with a darker top band for header contrast.
 7. **Motion:** short and soft (150-300 ms ease-out). Matched tiles lift and fade. Win: tiles drift up and
    fade with a warm light bloom; no confetti storms, coins or fireworks.
 8. **Icon:** two or three big tiles, slightly fanned, on one strong accent colour (deep sage or deep blue),

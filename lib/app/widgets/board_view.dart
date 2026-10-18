@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../theme/design.dart';
+
 import '../../core/faces.dart';
 import '../../core/geometry.dart';
 import '../../core/layouts.dart';
@@ -59,10 +61,13 @@ class BoardMetrics {
     return Rect.fromLTRB(f.left, f.top, f.right + depth, f.bottom + depth);
   }
 
-  /// The felt mat fills the whole board area, so it never costs tile size.
-  Rect get mat => (Offset.zero & box).deflate(4);
+  /// The linen tray hugs the board (design review: a quiet tray, not a felt table).
+  Rect get mat {
+    final r = (origin & size).inflate(tileW * 0.18);
+    return r.intersect((Offset.zero & box).deflate(2));
+  }
 
-  static BoardMetrics fit(Geometry g, Size box, {double maxTileW = 120}) {
+  static BoardMetrics fit(Geometry g, Size box, {double maxTileW = 150}) {
     var maxCol = 0, maxRow = 0, maxLayer = 0;
     for (final s in g.slots) {
       maxCol = math.max(maxCol, s.col);
@@ -71,7 +76,7 @@ class BoardMetrics {
     }
     final colsTiles = (maxCol + 2) / 2, rowsTiles = (maxRow + 2) / 2;
     final layersPad = maxLayer * layerRatio + depthRatio;
-    const matPad = 0.22; // breathing room inside the mat, in tile widths
+    const matPad = 0.36; // the tray's margin on both sides, in tile widths
     final byW = box.width / (colsTiles + layersPad + matPad);
     final byH = box.height / (rowsTiles * tileAspect + layersPad + matPad);
     final w = math.min(math.min(byW, byH), maxTileW);
@@ -121,7 +126,7 @@ class BoardView extends StatefulWidget {
     required this.controller,
     required this.style,
     required this.palette,
-    this.accent = const Color(0xFF4F7F6A),
+    required this.accent,
     this.highlightFree = true,
     this.onTap,
   });
@@ -233,7 +238,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
               child: CustomPaint(
                 size: box.biggest,
                 painter: _BoardPainter(c, metrics, faceIds, widget.style, widget.palette, widget.accent, widget.highlightFree, c.version,
-                    Textures.felt, Textures.grain),
+                    Textures.felt, Textures.grain, widget.onTap ?? c.tap),
               ),
             ),
           ),
@@ -249,33 +254,41 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   }
 }
 
-/// Draws one tile: soft shadow, coloured back, ivory slab, lit face with grain, bevel, outline and the face art.
+/// Draws one tile: soft shadow, theme-coloured back, ivory slab, warm-white face with grain and bevel, the art.
+/// Free tiles sit slightly lifted with a bright bevel; tiles that can't be played yet are dimmer with faded art
+/// and no highlight (two cues, brightness and depth, never colour alone).
 void paintTile(Canvas canvas, BoardMetrics m, Rect face, int faceId, TileStyle style, TilePalette p,
-    {ui.Image? grain, double lift = 0, bool selected = false, bool veiled = false, double opacity = 1}) {
+    {ui.Image? grain, double lift = 0, bool selected = false, bool blocked = false, double opacity = 1}) {
   final r = face.translate(-lift, -lift);
   final radius = Radius.circular(m.tileW * 0.13);
   final t = m.depth;
   final layer = opacity < 1 ? (Paint()..color = Color.fromRGBO(0, 0, 0, opacity)) : null;
   if (layer != null) canvas.saveLayer(r.inflate(t * 3), layer);
-  // Shadow, larger when the tile is lifted.
   canvas.drawRRect(
     RRect.fromRectAndRadius(r.translate(t * 1.1 + lift, t * 1.3 + lift), radius),
     Paint()
-      ..color = Colors.black.withValues(alpha: 0.26 + (lift > 0 ? 0.1 : 0))
+      ..color = Palette.warmShadow.withValues(alpha: 0.30 + (lift > 0 ? 0.08 : 0))
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, t * 0.9 + lift),
   );
-  // Back (theme colour), then the ivory slab, like a real tile seen from above at an angle.
   final back = RRect.fromRectAndRadius(r.translate(t, t), radius);
+  final edge = p.edge.withValues(alpha: 0.85);
+  canvas.drawRRect(back, Paint()..color = Palette.card);
   canvas.drawRRect(
-    back,
-    Paint()
-      ..shader = ui.Gradient.linear(back.outerRect.topLeft, back.outerRect.bottomRight, [p.edge, Color.lerp(p.edge, Colors.black, 0.28)!]),
-  );
-  canvas.drawRRect(RRect.fromRectAndRadius(r.translate(t * 0.42, t * 0.42), radius), Paint()..color = const Color(0xFFE6DCC8));
-  // Face.
+      back, Paint()..shader = ui.Gradient.linear(back.outerRect.topLeft, back.outerRect.bottomRight, [edge, Color.lerp(edge, Colors.black, 0.25)!]));
+  canvas.drawRRect(RRect.fromRectAndRadius(r.translate(t * 0.42, t * 0.42), radius), Paint()..color = const Color(0xFFEDE6D8));
   final body = RRect.fromRectAndRadius(r, radius);
-  final top = selected ? const Color(0xFFFFF1C2) : p.body == const Color(0xFFFFFFFF) ? const Color(0xFFFFFFFF) : const Color(0xFFFFFDF8);
-  final bottom = selected ? const Color(0xFFFFE08A) : p.body == const Color(0xFFFFFFFF) ? const Color(0xFFF7F7F7) : const Color(0xFFF1EADB);
+  final highContrast = p.body == const Color(0xFFFFFFFF);
+  final Color top, bottom;
+  if (selected) {
+    top = const Color(0xFFFFF1C2);
+    bottom = Palette.highlight;
+  } else if (blocked) {
+    top = highContrast ? const Color(0xFFD9D9D9) : const Color(0xFFE6E0D3);
+    bottom = highContrast ? const Color(0xFFD2D2D2) : const Color(0xFFDDD6C8);
+  } else {
+    top = highContrast ? const Color(0xFFFFFFFF) : const Color(0xFFFBF8F2);
+    bottom = highContrast ? const Color(0xFFF7F7F7) : const Color(0xFFF5EFE3);
+  }
   canvas.drawRRect(body, Paint()..shader = ui.Gradient.linear(r.topLeft, r.bottomRight, [top, bottom]));
   if (grain != null && !selected) {
     final scale = m.tileW / 220;
@@ -283,38 +296,41 @@ void paintTile(Canvas canvas, BoardMetrics m, Rect face, int faceId, TileStyle s
       body,
       Paint()
         ..blendMode = BlendMode.multiply
-        ..color = Colors.white.withValues(alpha: 0.5)
+        ..color = Colors.white.withValues(alpha: 0.4)
         ..shader = ImageShader(grain, TileMode.mirror, TileMode.mirror, Matrix4.diagonal3Values(scale, scale, 1).storage),
     );
   }
-  // Bevel: light from the top left, a soft shade at the bottom right.
-  final inner = body.deflate(m.tileW * 0.022);
-  canvas.drawRRect(
-    inner,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = m.tileW * 0.035
-      ..shader = ui.Gradient.linear(r.topLeft, r.bottomRight, [
-        Colors.white.withValues(alpha: 0.95),
-        Colors.white.withValues(alpha: 0.0),
-        Colors.black.withValues(alpha: 0.0),
-        Colors.black.withValues(alpha: 0.08),
-      ], [
-        0,
-        0.45,
-        0.55,
-        1
-      ]),
-  );
+  if (!blocked) {
+    canvas.drawRRect(
+      body.deflate(m.tileW * 0.022),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = m.tileW * 0.035
+        ..shader = ui.Gradient.linear(r.topLeft, r.bottomRight, [
+          Colors.white,
+          Colors.white.withValues(alpha: 0.0),
+          Colors.black.withValues(alpha: 0.0),
+          Colors.black.withValues(alpha: 0.07),
+        ], [
+          0,
+          0.45,
+          0.55,
+          1
+        ]),
+    );
+  }
   canvas.drawRRect(
       body,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = math.max(1.0, m.tileW * 0.012)
-        ..color = Colors.black.withValues(alpha: 0.14));
-  FaceCache.draw(canvas, r.deflate(m.tileW * 0.045), faceId, style, p);
-  if (veiled) {
-    canvas.drawRRect(body, Paint()..color = const Color(0xFF2E2A22).withValues(alpha: 0.24));
+        ..color = Colors.black.withValues(alpha: blocked ? 0.10 : 0.16));
+  if (blocked) {
+    canvas.saveLayer(r, Paint()..color = const Color.fromRGBO(0, 0, 0, 0.62));
+    FaceCache.draw(canvas, r.deflate(m.tileW * 0.045), faceId, style, p);
+    canvas.restore();
+  } else {
+    FaceCache.draw(canvas, r.deflate(m.tileW * 0.045), faceId, style, p);
   }
   if (selected) {
     canvas.drawRRect(
@@ -337,43 +353,44 @@ class _BoardPainter extends CustomPainter {
   final bool highlightFree;
   final int version;
   final ui.Image? felt, grain;
+  final void Function(int) onTap;
 
-  _BoardPainter(this.c, this.m, this.faceIds, this.style, this.p, this.accent, this.highlightFree, this.version, this.felt, this.grain);
+  _BoardPainter(this.c, this.m, this.faceIds, this.style, this.p, this.accent, this.highlightFree, this.version, this.felt, this.grain, this.onTap);
 
   void _paintMat(Canvas canvas) {
-    final mat = RRect.fromRectAndRadius(m.mat, Radius.circular(m.tileW * 0.32));
+    final mat = RRect.fromRectAndRadius(m.mat, Radius.circular(m.tileW * 0.3));
     canvas.drawRRect(
-      mat.shift(Offset(0, m.tileW * 0.08)),
+      mat.shift(Offset(0, m.tileW * 0.06)),
       Paint()
-        ..color = Colors.black.withValues(alpha: 0.35)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, m.tileW * 0.22),
+        ..color = Palette.warmShadow.withValues(alpha: 0.28)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, m.tileW * 0.2),
     );
-    final base = Color.lerp(accent, Colors.black, 0.18)!;
-    canvas.drawRRect(mat, Paint()..color = base);
+    canvas.drawRRect(mat, Paint()..color = Palette.tray);
     if (felt != null) {
-      final scale = m.tileW / 160;
+      final scale = m.tileW / 200;
       canvas.drawRRect(
         mat,
         Paint()
-          ..blendMode = BlendMode.overlay
+          ..blendMode = BlendMode.multiply
+          ..color = Colors.white.withValues(alpha: 0.25)
           ..shader = ImageShader(felt!, TileMode.mirror, TileMode.mirror, Matrix4.diagonal3Values(scale, scale, 1).storage),
       );
     }
-    // Soft light in the middle of the mat, darker at its edges.
+    // A quiet inner shade at the tray's edge, and a thin accent rim.
     canvas.drawRRect(
       mat,
       Paint()
-        ..shader = ui.Gradient.radial(m.mat.center, m.mat.longestSide * 0.62, [
-          Colors.white.withValues(alpha: 0.10),
-          Colors.black.withValues(alpha: 0.22),
+        ..shader = ui.Gradient.radial(m.mat.center, m.mat.longestSide * 0.7, [
+          Colors.white.withValues(alpha: 0.18),
+          Palette.warmShadow.withValues(alpha: 0.10),
         ]),
     );
     canvas.drawRRect(
-        mat.deflate(1),
+        mat.deflate(1.5),
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = Colors.white.withValues(alpha: 0.12));
+          ..strokeWidth = 3
+          ..color = accent.withValues(alpha: 0.55));
   }
 
   @override
@@ -384,7 +401,9 @@ class _BoardPainter extends CustomPainter {
     final selected = c.selected;
     for (var i = 0; i < g.length; i++) {
       if (!b.isPresent(i) || i == selected) continue;
-      paintTile(canvas, m, m.face(g.slot(i)), faceIds[b.faceAt(i)], style, p, grain: grain, veiled: highlightFree && !b.isFree(i));
+      final free = b.isFree(i);
+      paintTile(canvas, m, m.face(g.slot(i)), faceIds[b.faceAt(i)], style, p,
+          grain: grain, blocked: highlightFree && !free, lift: highlightFree && free ? m.depth * 0.15 : 0);
     }
     // The selected tile is drawn last, lifted towards the player.
     if (selected != null && b.isPresent(selected)) {
@@ -418,16 +437,24 @@ class _BoardPainter extends CustomPainter {
   SemanticsBuilderCallback get semanticsBuilder => (size) {
         final b = c.board!;
         final g = b.geometry;
+        // Free tiles in reading order (top to bottom, left to right), hinted ones say so.
+        final free = b.freeTiles()
+          ..sort((x, y) {
+            final a = g.slot(x), z = g.slot(y);
+            return a.row != z.row ? a.row - z.row : a.col - z.col;
+          });
+        final hint = c.hintPair;
         return [
-          for (final i in b.freeTiles())
+          for (final (n, i) in free.indexed)
             CustomPainterSemantics(
               rect: m.face(g.slot(i)),
               properties: SemanticsProperties(
-                label: '${faceLabel(faceIds[b.faceAt(i)], style)}, free',
+                label: '${faceLabel(faceIds[b.faceAt(i)], style)}, free${hint != null && (hint.$1 == i || hint.$2 == i) ? ', hint' : ''}',
                 selected: c.selected == i,
                 button: true,
+                sortKey: OrdinalSortKey(n.toDouble()),
                 textDirection: TextDirection.ltr,
-                onTap: () => c.tap(i),
+                onTap: () => onTap(i),
               ),
             ),
         ];
@@ -467,18 +494,36 @@ class _OverlayPainter extends CustomPainter {
     final hint = c.hintPair;
     final b = c.board;
     if (hint != null && b != null) {
-      final a = 0.55 + 0.45 * (pulse.isAnimating ? pulse.value : 1);
+      // Two strokes so the outline reads on both the tile and the tray (white outside, deep blue inside).
+      final grow = m.tileW * 0.02 * (pulse.isAnimating ? pulse.value : 1);
       for (final i in [hint.$1, hint.$2]) {
         if (!b.isPresent(i)) continue;
         final rr = RRect.fromRectAndRadius(m.face(b.geometry.slot(i)), Radius.circular(m.tileW * 0.13));
         canvas.drawRRect(
-            rr.inflate(m.tileW * 0.02),
+            rr.inflate(m.tileW * 0.045 + grow),
             Paint()
               ..style = PaintingStyle.stroke
-              ..strokeWidth = m.tileW * 0.07
-              ..color = p.hint.withValues(alpha: a)
-              ..maskFilter = MaskFilter.blur(BlurStyle.solid, m.tileW * 0.03));
+              ..strokeWidth = m.tileW * 0.09
+              ..color = Colors.white);
+        canvas.drawRRect(
+            rr.inflate(m.tileW * 0.01 + grow),
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = m.tileW * 0.05
+              ..color = p.hint);
       }
+    }
+    if (b != null && b.isCleared) {
+      // The win moment: a warm bloom of light where the board was.
+      canvas.drawCircle(
+        m.mat.center,
+        m.mat.longestSide * 0.6,
+        Paint()
+          ..shader = ui.Gradient.radial(m.mat.center, m.mat.longestSide * 0.6, [
+            const Color(0xFFFFF4D6).withValues(alpha: 0.9),
+            const Color(0xFFFFF4D6).withValues(alpha: 0.0),
+          ]),
+      );
     }
   }
 

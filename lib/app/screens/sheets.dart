@@ -2,123 +2,94 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../state/game_controller.dart';
+import '../theme/design.dart';
 import '../widgets/common.dart';
 
-Future<T?> _sheet<T>(BuildContext context, Widget Function(BuildContext) body, {bool dismissible = true}) => showModalBottomSheet<T>(
-      context: context,
-      isDismissible: dismissible,
-      enableDrag: dismissible,
-      isScrollControlled: true,
-      showDragHandle: dismissible,
-      backgroundColor: const Color(0xFFFDFBF7),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(24, 8, 24, 24), child: body(context)),
-      ),
-    );
-
-/// "Watch a short video for a hint?" — every rewarded video starts here (spec §4.4).
+/// "Watch a short video for a hint?" Every rewarded video starts here (spec §4.4), and says what it costs and gives.
 Future<bool> showRewardedConfirm(BuildContext context, RewardedPlacement p) async {
   final l = AppLocalizations.of(context);
-  final title = switch (p) {
-    RewardedPlacement.hint => l.watchTitleHint,
-    RewardedPlacement.shuffle => l.watchTitleShuffle,
-    RewardedPlacement.undo => l.watchTitleUndo,
-    RewardedPlacement.continueBoard => l.watchTitleContinue,
-    RewardedPlacement.streakFreeze => l.watchTitleFreeze,
+  final (String title, String body, IconData icon) = switch (p) {
+    RewardedPlacement.hint => (l.watchTitleHint, l.watchBodyHint, Icons.lightbulb_rounded),
+    RewardedPlacement.shuffle => (l.watchTitleShuffle, l.watchBodyShuffle, Icons.shuffle_rounded),
+    RewardedPlacement.undo => (l.watchTitleUndo, l.watchBodyUndo, Icons.undo_rounded),
+    RewardedPlacement.continueBoard => (l.watchTitleContinue, l.watchBodyContinue, Icons.layers_clear_rounded),
+    RewardedPlacement.streakFreeze => (l.watchTitleFreeze, l.watchBodyFreeze, Icons.ac_unit_rounded),
   };
-  final yes = await _sheet<bool>(
+  final yes = await showAppSheet<bool>(
     context,
-    (context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(title, style: Theme.of(context).textTheme.titleLarge),
-      const SizedBox(height: 20),
-      FilledButton.icon(
-        key: const Key('watch'),
-        icon: const Icon(Icons.play_circle_fill_rounded, size: 28),
-        onPressed: () => Navigator.pop(context, true),
-        label: Text(l.watchVideo),
-      ),
-      const SizedBox(height: 12),
-      OutlinedButton(key: const Key('noThanks'), onPressed: () => Navigator.pop(context, false), child: Text(l.noThanks)),
-    ]),
+    title: title,
+    body: body,
+    icon: icon,
+    actions: (context) => [
+      AppButton(l.watchVideo, key: const Key('watch'), icon: Icons.play_circle_fill_rounded, onPressed: () => Navigator.pop(context, true)),
+      AppButton.secondary(l.noThanks, key: const Key('noThanks'), onPressed: () => Navigator.pop(context, false)),
+    ],
   );
   return yes ?? false;
 }
 
 enum StuckChoice { shuffle, continueBoard, restart }
 
-/// No open pairs: always a free way forward (spec §3.4).
+/// No open pairs: one recommended way forward and always a free one (spec §3.4). Not dismissible by a stray tap.
 Future<StuckChoice?> showStuckSheet(BuildContext context, {required bool shufflePossible, required bool continueAvailable}) {
   final l = AppLocalizations.of(context);
-  return _sheet<StuckChoice>(
+  return showAppSheet<StuckChoice>(
     context,
-    (context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(l.stuckTitle, style: Theme.of(context).textTheme.titleLarge),
-      const SizedBox(height: 8),
-      Text(l.stuckBody),
-      const SizedBox(height: 20),
+    title: l.stuckTitle,
+    body: shufflePossible ? l.stuckBody : '${l.stuckBody}\n\n${l.stuckShuffleImpossible}',
+    icon: Icons.grid_view_rounded,
+    dismissible: false,
+    actions: (context) => [
       if (shufflePossible)
-        FilledButton.icon(
-          key: const Key('stuckShuffle'),
-          icon: const Icon(Icons.shuffle_rounded),
-          onPressed: () => Navigator.pop(context, StuckChoice.shuffle),
-          label: Text(l.stuckShuffle),
-        )
-      else
-        Text(l.stuckShuffleImpossible, style: const TextStyle(fontStyle: FontStyle.italic)),
-      if (continueAvailable) ...[
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          key: const Key('stuckContinue'),
-          icon: const Icon(Icons.layers_clear_rounded),
-          onPressed: () => Navigator.pop(context, StuckChoice.continueBoard),
-          label: Text(l.stuckContinue),
-        ),
-      ],
-      const SizedBox(height: 12),
-      OutlinedButton.icon(
-        key: const Key('stuckRestart'),
-        icon: const Icon(Icons.replay_rounded),
-        onPressed: () => Navigator.pop(context, StuckChoice.restart),
-        label: Text(l.stuckRestart),
-      ),
-    ]),
+        AppButton(l.stuckShuffle, key: const Key('stuckShuffle'), icon: Icons.shuffle_rounded, onPressed: () => Navigator.pop(context, StuckChoice.shuffle)),
+      if (continueAvailable && shufflePossible)
+        AppButton.secondary(l.stuckContinue,
+            key: const Key('stuckContinue'), icon: Icons.layers_clear_rounded, onPressed: () => Navigator.pop(context, StuckChoice.continueBoard))
+      else if (continueAvailable)
+        AppButton(l.stuckContinue,
+            key: const Key('stuckContinue'), icon: Icons.layers_clear_rounded, onPressed: () => Navigator.pop(context, StuckChoice.continueBoard)),
+      AppButton.tertiary(l.stuckRestart, key: const Key('stuckRestart'), icon: Icons.replay_rounded, onPressed: () => Navigator.pop(context, StuckChoice.restart)),
+    ],
   );
 }
 
-/// Board cleared: score, time, best, next. Returns true for "Next board".
-Future<bool> showWinSheet(BuildContext context, WinSummary w, GameMode mode) async {
+/// Board cleared: a calm moment with the numbers that matter. Returns true for "Next board".
+Future<bool> showWinSheet(BuildContext context, WinSummary w, GameMode mode, {int? nextLevel}) async {
   final l = AppLocalizations.of(context);
-  final next = await _sheet<bool>(
+  Widget stat(String value, String label) => Expanded(
+        child: Column(children: [
+          FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: Type.number)),
+          const SizedBox(height: 2),
+          Text(label, textAlign: TextAlign.center, style: Type.caption),
+        ]),
+      );
+  final stats = mode == GameMode.tutorial
+      ? null
+      : Container(
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+          decoration: BoxDecoration(color: Palette.card, borderRadius: BorderRadius.circular(Radii.control), boxShadow: Shadows.card),
+          child: Row(children: [
+            stat('${w.score}', l.statScore),
+            stat(formatDuration(w.timeMs), l.statTime),
+            if (w.newBest)
+              stat('★', l.statNewBest)
+            else if (nextLevel != null)
+              stat('$nextLevel', l.statNext)
+          ]),
+        );
+  final next = await showAppSheet<bool>(
     context,
+    title: l.winTitle,
+    icon: Icons.spa_rounded,
+    content: stats,
     dismissible: false,
-    (context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      // A calm bloom, not fireworks; skipped under Reduce Motion.
-      TweenAnimationBuilder<double>(
-        tween: Tween(begin: (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ? 1 : 0.4, end: 1),
-        duration: const Duration(milliseconds: 650),
-        curve: Curves.easeOutBack,
-        builder: (context, v, child) => Opacity(opacity: v.clamp(0.0, 1.0), child: Transform.scale(scale: v, child: child)),
-        child: const Icon(Icons.spa_rounded, size: 64, color: Color(0xFF4F7F6A)),
-      ),
-      const SizedBox(height: 8),
-      Text(l.winTitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
-      const SizedBox(height: 16),
-      if (mode != GameMode.tutorial) ...[
-        Text(l.winScore(w.score), textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        Text(l.winTime(formatDuration(w.timeMs)), textAlign: TextAlign.center),
-        if (w.newBest)
-          Text(l.winNewBest, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700))
-        else if (w.bestMs != null)
-          Text(l.winBest(formatDuration(w.bestMs!)), textAlign: TextAlign.center),
-        const SizedBox(height: 20),
-      ],
-      if (mode == GameMode.level || mode == GameMode.tutorial)
-        FilledButton(key: const Key('nextBoard'), onPressed: () => Navigator.pop(context, true), child: Text(l.nextBoard))
-      else
-        FilledButton(key: const Key('backHome'), onPressed: () => Navigator.pop(context, false), child: Text(l.backHome)),
-    ]),
+    actions: (context) => [
+      if (mode == GameMode.level || mode == GameMode.tutorial) ...[
+        AppButton(l.nextBoard, key: const Key('nextBoard'), icon: Icons.arrow_forward_rounded, onPressed: () => Navigator.pop(context, true)),
+        if (mode == GameMode.level) AppButton.tertiary(l.home, key: const Key('winHome'), icon: Icons.home_rounded, onPressed: () => Navigator.pop(context, false)),
+      ] else
+        AppButton(l.backHome, key: const Key('backHome'), icon: Icons.home_rounded, onPressed: () => Navigator.pop(context, false)),
+    ],
   );
   return next ?? false;
 }

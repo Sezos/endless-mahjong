@@ -64,12 +64,14 @@ List<Offset> _pips(int n) {
 void _paintClassic(Canvas c, Rect r, ClassicFace f, TilePalette p) {
   // Art area below the corner index.
   final index = f.index;
-  final indexSize = r.width * 0.24;
-  if (index.isNotEmpty) {
-    _text(c, index, Offset(r.left + r.width * 0.15, r.top + r.height * 0.1), indexSize, p.ink);
+  // Corner index: at least 17 pt, the only rank most US players can read on characters tiles (a11y review).
+  // Small tiles (home preview, brand mark) skip the index: there it only adds clutter.
+  final showIndex = r.width >= 34;
+  final indexSize = math.max(r.width * 0.34, 17.0);
+  if (index.isNotEmpty && showIndex) {
+    _text(c, index, Offset(r.left + indexSize * 0.42 + r.width * 0.04, r.top + indexSize * 0.55), indexSize, p.ink);
   }
-  // The art fills most of the face; the index sits in the top-left corner (polish pass, 18 Oct).
-  final art = Rect.fromLTRB(r.left + r.width * 0.07, r.top + r.height * 0.17, r.right - r.width * 0.06, r.bottom - r.height * 0.04);
+  final art = Rect.fromLTRB(r.left + r.width * 0.07, r.top + r.height * (showIndex ? 0.23 : 0.08), r.right - r.width * 0.06, r.bottom - r.height * 0.04);
   switch (f.suit) {
     case Suit.dots:
       final pips = _pips(f.rank);

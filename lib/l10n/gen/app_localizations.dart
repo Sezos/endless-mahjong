@@ -355,19 +355,19 @@ abstract class AppLocalizations {
   /// No description provided for @tutorial1.
   ///
   /// In en, this message translates to:
-  /// **'Tap two matching tiles.'**
+  /// **'Tap two matching tiles to clear them. Try the two that are glowing.'**
   String get tutorial1;
 
   /// No description provided for @tutorial2.
   ///
   /// In en, this message translates to:
-  /// **'A tile is free when nothing is on it and one side is open.'**
+  /// **'A tile is free when nothing is on top of it and its left or right side is open.'**
   String get tutorial2;
 
   /// No description provided for @tutorial3.
   ///
   /// In en, this message translates to:
-  /// **'Hint, Shuffle and Undo are here.'**
+  /// **'Hint, Shuffle and Undo are the big buttons at the bottom.'**
   String get tutorial3;
 
   /// No description provided for @tutorialNext.
@@ -549,6 +549,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get close;
+
+  /// No description provided for @brandBigTiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Big Tiles'**
+  String get brandBigTiles;
+
+  /// No description provided for @todaysBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s board'**
+  String get todaysBoard;
+
+  /// No description provided for @yourTimeYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Your time yesterday: {time}'**
+  String yourTimeYesterday(String time);
+
+  /// No description provided for @weeklyDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{A bigger board · last day} other{A bigger board · {n} days left}}'**
+  String weeklyDaysLeft(int n);
+
+  /// No description provided for @inARow.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 day in a row} other{{n} days in a row}}'**
+  String inARow(int n);
+
+  /// No description provided for @weekdayLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'MTWTFSS'**
+  String get weekdayLetters;
+
+  /// No description provided for @nextBoardLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next board'**
+  String get nextBoardLabel;
+
+  /// No description provided for @opensAtLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens at level {n}'**
+  String opensAtLevel(int n);
+
+  /// No description provided for @inUse.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get inUse;
+
+  /// No description provided for @howToPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'How to play'**
+  String get howToPlay;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @nothingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet'**
+  String get nothingYet;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @statScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get statScore;
+
+  /// No description provided for @statTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get statTime;
+
+  /// No description provided for @statNewBest.
+  ///
+  /// In en, this message translates to:
+  /// **'New best!'**
+  String get statNewBest;
+
+  /// No description provided for @statNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get statNext;
+
+  /// No description provided for @levelNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {n}'**
+  String levelNext(int n);
+
+  /// No description provided for @watchBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A short video, usually under half a minute. Then we\'ll show you one open pair.'**
+  String get watchBodyHint;
+
+  /// No description provided for @watchBodyShuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'A short video, usually under half a minute. Then the tiles are mixed so the board can still be cleared.'**
+  String get watchBodyShuffle;
+
+  /// No description provided for @watchBodyUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'A short video, usually under half a minute. Then your last match is undone.'**
+  String get watchBodyUndo;
+
+  /// No description provided for @watchBodyContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'A short video, usually under half a minute. Then 6 tiles are cleared from the top.'**
+  String get watchBodyContinue;
+
+  /// No description provided for @watchBodyFreeze.
+  ///
+  /// In en, this message translates to:
+  /// **'A short video, usually under half a minute. Then your streak is safe if you miss one day.'**
+  String get watchBodyFreeze;
+
+  /// No description provided for @sectionTiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiles'**
+  String get sectionTiles;
+
+  /// No description provided for @sectionSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound and touch'**
+  String get sectionSound;
+
+  /// No description provided for @sectionPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing'**
+  String get sectionPlay;
+
+  /// No description provided for @sectionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and information'**
+  String get sectionHelp;
+
+  /// No description provided for @chooseTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a theme'**
+  String get chooseTheme;
 }
 
 class _AppLocalizationsDelegate

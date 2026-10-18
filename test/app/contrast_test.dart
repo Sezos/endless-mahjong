@@ -4,7 +4,7 @@ import 'package:endless_mahjong/app/app.dart';
 import 'package:endless_mahjong/app/screens/settings_screen.dart';
 import 'package:endless_mahjong/app/screens/sheets.dart';
 import 'package:endless_mahjong/app/state/save_data.dart';
-import 'package:endless_mahjong/app/widgets/common.dart';
+import 'package:endless_mahjong/app/theme/design.dart';
 import 'package:endless_mahjong/core/remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -32,6 +32,24 @@ Future<AppServices> pumpReal(WidgetTester t) async {
   return s;
 }
 
+/// The nearest opaque fill behind [e] (a Material or a decorated box), else [fallback].
+Color backgroundOf(Element e, Color fallback) {
+  Color? found;
+  e.visitAncestorElements((a) {
+    final w = a.widget;
+    Color? c;
+    if (w is Material && w.type != MaterialType.transparency) c = w.color;
+    if (w is DecoratedBox && w.decoration is BoxDecoration) c = (w.decoration as BoxDecoration).color;
+    if (w is Container && w.decoration is BoxDecoration) c = (w.decoration as BoxDecoration).color;
+    if (c != null && c.a > 0.9) {
+      found = c;
+      return false;
+    }
+    return true;
+  });
+  return found ?? fallback;
+}
+
 void expectReadable(WidgetTester t, Finder scope, Color background, String where) {
   final paragraphs = find.descendant(of: scope, matching: find.byType(RichText));
   expect(paragraphs, findsWidgets, reason: where);
@@ -41,14 +59,15 @@ void expectReadable(WidgetTester t, Finder scope, Color background, String where
     final text = p.text.toPlainText();
     if (text.trim().isEmpty) continue;
     expect(color, isNotNull, reason: '$where: "$text" has no colour');
-    expect(contrast(color!, background), greaterThanOrEqualTo(4.5), reason: '$where: "$text" contrast ${contrast(color, background).toStringAsFixed(2)}');
+    final bg = backgroundOf(e, background);
+    expect(contrast(color!, bg), greaterThanOrEqualTo(4.5), reason: '$where: "$text" contrast ${contrast(color, bg).toStringAsFixed(2)}');
   }
 }
 
 void main() {
   testWidgets('home_card_text_is_dark_on_light_cards', (t) async {
     await pumpReal(t);
-    for (final card in find.byType(BigCard).evaluate()) {
+    for (final card in find.byType(AppCard).evaluate()) {
       expectReadable(t, find.byWidget(card.widget), const Color(0xFFFFFFFF), 'home card');
     }
   });
@@ -57,8 +76,8 @@ void main() {
     await pumpReal(t);
     Navigator.of(t.element(find.byType(Scaffold).first)).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
     await t.pumpAndSettle();
-    for (final tile in find.byType(SwitchListTile).evaluate()) {
-      expectReadable(t, find.byWidget(tile.widget), const Color(0xFFFFFFFF), 'settings row');
+    for (final card in find.byType(AppCard).evaluate()) {
+      expectReadable(t, find.byWidget(card.widget), const Color(0xFFFFFFFF), 'settings card');
     }
   });
 
@@ -67,8 +86,7 @@ void main() {
     final ctx = t.element(find.byType(Scaffold).first);
     showStuckSheet(ctx, shufflePossible: true, continueAvailable: true);
     await t.pumpAndSettle();
-    final sheet = find.byType(BottomSheet);
-    final title = find.descendant(of: sheet, matching: find.text('No pairs are open.'));
+    final title = find.text('No pairs are open.');
     final p = t.renderObject<RenderParagraph>(find.descendant(of: title, matching: find.byType(RichText)));
     expect(contrast(p.text.style!.color!, const Color(0xFFFDFBF7)), greaterThanOrEqualTo(4.5));
   });

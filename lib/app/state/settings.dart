@@ -1,3 +1,5 @@
+// Private fields with public named parameters: Dart has no private named parameters, so the lint cannot apply.
+// ignore_for_file: prefer_initializing_formals
 import 'package:flutter/foundation.dart';
 
 import '../../core/faces.dart';

@@ -164,14 +164,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backHome => 'Back to home';
 
   @override
-  String get tutorial1 => 'Tap two matching tiles.';
+  String get tutorial1 =>
+      'Tap two matching tiles to clear them. Try the two that are glowing.';
 
   @override
   String get tutorial2 =>
-      'A tile is free when nothing is on it and one side is open.';
+      'A tile is free when nothing is on top of it and its left or right side is open.';
 
   @override
-  String get tutorial3 => 'Hint, Shuffle and Undo are here.';
+  String get tutorial3 =>
+      'Hint, Shuffle and Undo are the big buttons at the bottom.';
 
   @override
   String get tutorialNext => 'Next';
@@ -265,4 +267,115 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get close => 'Close';
+
+  @override
+  String get brandBigTiles => 'Big Tiles';
+
+  @override
+  String get todaysBoard => 'Today\'s board';
+
+  @override
+  String yourTimeYesterday(String time) {
+    return 'Your time yesterday: $time';
+  }
+
+  @override
+  String weeklyDaysLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'A bigger board · $n days left',
+      one: 'A bigger board · last day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inARow(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days in a row',
+      one: '1 day in a row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekdayLetters => 'MTWTFSS';
+
+  @override
+  String get nextBoardLabel => 'Your next board';
+
+  @override
+  String opensAtLevel(int n) {
+    return 'Opens at level $n';
+  }
+
+  @override
+  String get inUse => 'In use';
+
+  @override
+  String get howToPlay => 'How to play';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get nothingYet => 'Nothing yet';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get statScore => 'Score';
+
+  @override
+  String get statTime => 'Time';
+
+  @override
+  String get statNewBest => 'New best!';
+
+  @override
+  String get statNext => 'Next';
+
+  @override
+  String levelNext(int n) {
+    return 'Level $n';
+  }
+
+  @override
+  String get watchBodyHint =>
+      'A short video, usually under half a minute. Then we\'ll show you one open pair.';
+
+  @override
+  String get watchBodyShuffle =>
+      'A short video, usually under half a minute. Then the tiles are mixed so the board can still be cleared.';
+
+  @override
+  String get watchBodyUndo =>
+      'A short video, usually under half a minute. Then your last match is undone.';
+
+  @override
+  String get watchBodyContinue =>
+      'A short video, usually under half a minute. Then 6 tiles are cleared from the top.';
+
+  @override
+  String get watchBodyFreeze =>
+      'A short video, usually under half a minute. Then your streak is safe if you miss one day.';
+
+  @override
+  String get sectionTiles => 'Tiles';
+
+  @override
+  String get sectionSound => 'Sound and touch';
+
+  @override
+  String get sectionPlay => 'Playing';
+
+  @override
+  String get sectionHelp => 'Help and information';
+
+  @override
+  String get chooseTheme => 'Choose a theme';
 }

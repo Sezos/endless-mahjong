@@ -9,6 +9,7 @@ import '../../services/ads_service.dart';
 import '../../services/audio_service.dart';
 import '../app.dart';
 import '../state/game_controller.dart';
+import '../theme/design.dart';
 import '../theme/themes.dart';
 import '../widgets/board_view.dart';
 import '../widgets/common.dart';
@@ -35,6 +36,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   int? _stuckShownAt;
   int _lastRemaining = -1;
   Timer? _blockedTimer;
+  (int, BlockReason)? _lastBlocked;
 
   @override
   void initState() {
@@ -85,6 +87,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _started = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!(c.hasBoard && c.mode == widget.mode && c.win == null)) c.start(widget.mode, f);
+      if (widget.mode == GameMode.tutorial) c.guideHint();
       c.resumeClock();
       s.audio.playMusic(themeById(s.data.settings.themeId).music);
     });
@@ -106,14 +109,21 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       if (_lastRemaining != -1 && b.remainingCount < _lastRemaining) {
         s.audio.play(Sfx.match);
         s.audio.haptic();
+        announce(context, AppLocalizations.of(context).openPairs(c.openPairs));
+        // The tutorial's first lesson ends with the first match.
+        if (widget.mode == GameMode.tutorial && _tutorialStep == 0) setState(() => _tutorialStep = 1);
       }
       _lastRemaining = b.remainingCount;
     }
-    if (c.blocked != null) {
+    final blocked = c.blocked;
+    if (blocked != null && blocked != _lastBlocked) {
       s.audio.play(Sfx.error);
+      final l = AppLocalizations.of(context);
+      announce(context, blocked.$2 == BlockReason.covered ? l.blockedCovered : l.blockedSides);
       _blockedTimer?.cancel();
-      _blockedTimer = Timer(const Duration(seconds: 2), c.clearBlocked);
+      _blockedTimer = Timer(const Duration(seconds: 5), c.clearBlocked);
     }
+    _lastBlocked = blocked;
     if (_sheetOpen) return;
     if (c.win != null) {
       _sheetOpen = true;
@@ -127,8 +137,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _showWin() async {
-    final mode = c.mode!;
-    final next = await showWinSheet(context, c.win!, mode);
+    final win = c.win, mode = c.mode;
+    if (win == null || mode == null) {
+      // The state moved on before the sheet could open (e.g. a restart): never leave the screen wedged.
+      _sheetOpen = false;
+      _onGame();
+      return;
+    }
+    final next = await showWinSheet(context, win, mode, nextLevel: mode == GameMode.level ? s.data.level : null);
     _sheetOpen = false;
     if (!mounted) return;
     if (mode == GameMode.level || mode == GameMode.tutorial) {
@@ -149,6 +165,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _showStuck() async {
+    if (!c.stuck) {
+      _sheetOpen = false;
+      _onGame();
+      return;
+    }
     final choice = await showStuckSheet(context, shufflePossible: c.shufflePossible, continueAvailable: c.continueAvailable);
     _sheetOpen = false;
     if (!mounted) return;
@@ -171,11 +192,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: Builder(builder: _build));
+
+  Widget _build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final settings = s.data.settings;
     final theme = themeById(settings.themeId);
-    final palette = TilePalette.forTheme(theme, highContrast: settings.highContrast);
+    final palette = TilePalette.forTheme(theme, highContrast: settings.highContrast || MediaQuery.highContrastOf(context));
     final media = MediaQuery.of(context);
     final isTablet = media.size.shortestSide >= 600;
     final landscape = media.size.width > media.size.height;
@@ -203,54 +227,61 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       );
     });
 
-    final helpers = ListenableBuilder(
-      listenable: c,
-      builder: (context, _) => _HelperBar(c: c, s: s, accent: theme.accent, vertical: landscape, leftHanded: settings.leftHanded),
+    final helpers = MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: ListenableBuilder(
+        listenable: c,
+        builder: (context, _) => _HelperBar(c: c, s: s, vertical: landscape, leftHanded: settings.leftHanded),
+      ),
     );
 
-    final topBar = ListenableBuilder(
+    final title = switch (widget.mode) {
+      GameMode.daily => l.daily,
+      GameMode.weekly => l.weekly,
+      GameMode.tutorial => l.howToPlay,
+      GameMode.level => l.levelN(c.setup?.level ?? s.data.level),
+    };
+    final pairsChip = ListenableBuilder(
       listenable: c,
-      builder: (context, _) {
-        final title = switch (widget.mode) {
-          GameMode.daily => l.daily,
-          GameMode.weekly => l.weekly,
-          GameMode.tutorial => l.appTitle,
-          GameMode.level => l.levelN(c.setup?.level ?? s.data.level),
-        };
-        const shadow = [Shadow(color: Color(0x99000000), blurRadius: 8, offset: Offset(0, 1))];
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
-          child: Row(children: [
-            if (widget.mode != GameMode.tutorial)
-              RoundIconButton(icon: Icons.home_rounded, tooltip: l.home, onPressed: _goHome)
-            else
-              const SizedBox(width: 52),
-            Expanded(
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w700, shadows: shadow)),
-                const SizedBox(height: 4),
-                Semantics(
-                  liveRegion: true,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
-                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.28), borderRadius: BorderRadius.circular(20)),
-                    child: Text(l.openPairs(c.openPairs), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w700)),
-                  ),
-                ),
-              ]),
-            ),
-            if (widget.mode != GameMode.tutorial)
-              RoundIconButton(
-                icon: Icons.settings_rounded,
-                tooltip: l.settings,
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
-              )
-            else
-              const SizedBox(width: 52),
-          ]),
-        );
-      },
+      builder: (context, _) => Semantics(
+        liveRegion: true,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+          decoration: BoxDecoration(color: Palette.card.withValues(alpha: 0.94), borderRadius: BorderRadius.circular(20), boxShadow: Shadows.card),
+          child: Text(l.openPairs(c.openPairs), style: Type.caption.copyWith(color: Palette.ink, fontWeight: FontWeight.w700, fontSize: 19)),
+        ),
+      ),
+    );
+    final topBar = MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
+        child: Row(children: [
+          if (widget.mode != GameMode.tutorial)
+            RoundIconButton(icon: Icons.home_rounded, tooltip: l.home, onPressed: _goHome)
+          else
+            const SizedBox(width: 60),
+          Expanded(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Semantics(
+                header: true,
+                child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
+                    style: Type.title.copyWith(color: Colors.white, fontSize: 28)),
+              ),
+              const SizedBox(height: 6),
+              pairsChip,
+            ]),
+          ),
+          if (widget.mode != GameMode.tutorial)
+            RoundIconButton(
+              icon: Icons.settings_rounded,
+              tooltip: l.settings,
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+            )
+          else
+            const SizedBox(width: 60),
+        ]),
+      ),
     );
 
     final blockedNote = ListenableBuilder(
@@ -260,12 +291,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         if (b == null) return const SizedBox.shrink();
         return Align(
           alignment: Alignment.bottomCenter,
-          child: Container(
-            margin: const EdgeInsets.all(12),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(12)),
-            child: Text(b.$2 == BlockReason.covered ? l.blockedCovered : l.blockedSides,
-                style: const TextStyle(color: Colors.white, fontSize: 20)),
+          child: Semantics(
+            liveRegion: true,
+            child: Container(
+              margin: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              decoration: BoxDecoration(color: Palette.ink.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(Radii.control)),
+              child: Text(b.$2 == BlockReason.covered ? l.blockedCovered : l.blockedSides, style: Type.body.copyWith(color: Colors.white)),
+            ),
           ),
         );
       },
@@ -275,6 +308,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         ? _TutorialCard(
             step: _tutorialStep,
             onNext: () => setState(() => _tutorialStep++),
+            onSkip: () => setState(() => _tutorialStep = 3),
           )
         : const SizedBox.shrink();
 
@@ -292,30 +326,25 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
     if (landscape) {
       final rail = SizedBox(
-        width: isTablet ? 240 : 200,
+        width: isTablet ? 240 : 210,
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            ListenableBuilder(
-              listenable: c,
-              builder: (context, _) => FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(l.openPairs(c.openPairs), style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
-              ),
-            ),
+            Center(child: pairsChip),
             const SizedBox(height: 4),
             Expanded(child: helpers),
             if (widget.mode != GameMode.tutorial)
-              Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                IconButton(iconSize: 32, tooltip: l.home, color: Colors.white, icon: const Icon(Icons.home_rounded), onPressed: _goHome),
-                IconButton(
-                  iconSize: 32,
-                  tooltip: l.settings,
-                  color: Colors.white,
-                  icon: const Icon(Icons.settings_rounded),
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
-                ),
-              ]),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                  RoundIconButton(icon: Icons.home_rounded, tooltip: l.home, onPressed: _goHome),
+                  RoundIconButton(
+                    icon: Icons.settings_rounded,
+                    tooltip: l.settings,
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                  ),
+                ]),
+              ),
           ]),
         ),
       );
@@ -340,6 +369,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         Positioned.fill(child: ThemedBackground(theme: theme)),
         SafeArea(
           child: Column(children: [
+            // (portrait) header, board with the lesson card, tools, banner
             topBar,
             Expanded(child: Column(children: [
               Expanded(child: boardArea),
@@ -356,15 +386,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 class _HelperBar extends StatelessWidget {
   final GameController c;
   final AppServices s;
-  final Color accent;
   final bool vertical, leftHanded;
-  const _HelperBar({required this.c, required this.s, required this.accent, required this.vertical, required this.leftHanded});
-
-  String? _badge(AppLocalizations l, Cost cost, int free) => switch (cost) {
-        Cost.free => l.freeCount(free),
-        Cost.rewarded => l.video,
-        Cost.none => l.noneLeft,
-      };
+  const _HelperBar({required this.c, required this.s, required this.vertical, required this.leftHanded});
 
   @override
   Widget build(BuildContext context) {
@@ -373,31 +396,29 @@ class _HelperBar extends StatelessWidget {
     final a = c.allowances;
     final hintCost = c.hintCost(), undoCost = c.undoCost(), shuffleCost = c.shuffleCost();
     final playing = c.hasBoard && c.win == null && !c.busy;
+    final canUndo = playing && c.canUndo;
     final buttons = [
-      HelperButton(
+      ToolButton(
         icon: Icons.undo_rounded,
         label: l.undo,
-        badge: undoCost == Cost.free && !gold ? l.freeCount(a.freeUndos) : (undoCost == Cost.rewarded ? null : null),
-        showVideo: undoCost == Cost.rewarded,
-        accent: accent,
+        chip: !canUndo ? l.nothingYet : (undoCost == Cost.free && !gold ? l.freeCount(a.freeUndos) : null),
+        showVideo: canUndo && undoCost == Cost.rewarded,
         compact: vertical,
-        onPressed: playing && c.canUndo ? c.requestUndo : null,
+        onPressed: canUndo ? c.requestUndo : null,
       ),
-      HelperButton(
+      ToolButton(
         icon: Icons.lightbulb_rounded,
         label: l.hint,
-        badge: gold ? null : (hintCost == Cost.none ? l.noneLeft : (hintCost == Cost.free ? _badge(l, hintCost, a.freeHints) : null)),
+        chip: gold ? null : (hintCost == Cost.none ? l.noneLeft : (hintCost == Cost.free ? l.freeCount(a.freeHints) : null)),
         showVideo: hintCost == Cost.rewarded,
-        accent: accent,
         compact: vertical,
         onPressed: playing && hintCost != Cost.none && c.openPairs > 0 ? c.requestHint : null,
       ),
-      HelperButton(
+      ToolButton(
         icon: Icons.shuffle_rounded,
         label: l.shuffle,
-        badge: shuffleCost == Cost.free && !gold ? l.freeCount(a.freeShuffles) : null,
+        chip: shuffleCost == Cost.free && !gold ? l.freeCount(a.freeShuffles) : null,
         showVideo: shuffleCost == Cost.rewarded,
-        accent: accent,
         compact: vertical,
         onPressed: playing && c.shufflePossible
             ? () async {
@@ -410,31 +431,52 @@ class _HelperBar extends StatelessWidget {
     final ordered = leftHanded && !vertical ? buttons.reversed.toList() : buttons;
     if (vertical) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (final b in ordered) Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: b)),
+        for (final b in ordered) Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: b)),
       ]);
     }
     return Row(children: [
-      for (final b in ordered) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: b)),
+      for (final b in ordered) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 5), child: b)),
     ]);
   }
 }
 
+/// The three-step lesson: step 1 ends when the player makes their first match (a real pair glows);
+/// steps 2 and 3 are read and dismissed. "Skip" is always there.
 class _TutorialCard extends StatelessWidget {
   final int step;
-  final VoidCallback onNext;
-  const _TutorialCard({required this.step, required this.onNext});
+  final VoidCallback onNext, onSkip;
+  const _TutorialCard({required this.step, required this.onNext, required this.onSkip});
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final accent = accentOf(context);
     final text = [l.tutorial1, l.tutorial2, l.tutorial3][step];
     return Padding(
-      padding: const EdgeInsets.all(12),
-      child: BigCard(
-        child: Row(children: [
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Color(0xFF1F2328)))),
-          const SizedBox(width: 12),
-          FilledButton(onPressed: onNext, child: Text(step < 2 ? l.tutorialNext : l.tutorialGotIt)),
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+      child: AppCard(
+        padding: const EdgeInsets.fromLTRB(18, 14, 12, 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            for (var i = 0; i < 3; i++)
+              Container(
+                margin: const EdgeInsets.only(right: 6),
+                width: i == step ? 22 : 10,
+                height: 10,
+                decoration: BoxDecoration(color: i <= step ? accent : Palette.line, borderRadius: BorderRadius.circular(5)),
+              ),
+            const Spacer(),
+            AppButton.tertiary(l.skip, height: 44, onPressed: onSkip),
+          ]),
+          const SizedBox(height: 4),
+          Text(text, style: Type.body.copyWith(fontWeight: FontWeight.w700)),
+          if (step > 0) ...[
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: AppButton(step < 2 ? l.tutorialNext : l.tutorialGotIt, height: 56, onPressed: onNext),
+            ),
+          ],
         ]),
       ),
     );

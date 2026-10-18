@@ -65,7 +65,7 @@ class TilePalette {
           outline: const Color(0xFF111111),
           ink: const Color(0xFF111111),
           selected: const Color(0xFFFFD84D),
-          hint: const Color(0xFF00A3FF),
+          hint: const Color(0xFF0B3D91),
           blocked: const Color(0xFFB00020),
           glyph: const [Color(0xFF0A4F80), Color(0xFFA33A08), Color(0xFF075C40), Color(0xFF7A4D00), Color(0xFF6E2E6C), Color(0xFF111111)],
           dots: const Color(0xFF0A4F80),
@@ -83,7 +83,7 @@ class TilePalette {
           outline: const Color(0x332E3440),
           ink: const Color(0xFF2E3440),
           selected: const Color(0xFFFFE08A),
-          hint: const Color(0xFF6FB7E9),
+          hint: const Color(0xFF0B3D91),
           blocked: const Color(0xFFC24A14),
           glyph: const [Color(0xFF0F6CA8), Color(0xFFC24A14), Color(0xFF0B7A57), Color(0xFFA86A00), Color(0xFF8E4A8C), Color(0xFF2E3440)],
           dots: const Color(0xFF0F6CA8),
@@ -111,8 +111,13 @@ TextTheme _textTheme(TextTheme t) => t
 
 /// App-wide Material theme: Atkinson, big type, high-contrast surfaces.
 ThemeData appThemeData(Color accent) {
-  final scheme = ColorScheme.fromSeed(seedColor: accent, brightness: Brightness.light).copyWith(primary: accent);
-  final base = ThemeData(useMaterial3: true, colorScheme: scheme, fontFamily: 'Atkinson');
+  final scheme = ColorScheme.fromSeed(seedColor: accent, brightness: Brightness.light).copyWith(
+    primary: accent,
+    surface: const Color(0xFFF6F2EA),
+    surfaceTint: Colors.transparent,
+    onSurface: inkColor,
+  );
+  final base = ThemeData(useMaterial3: true, colorScheme: scheme, fontFamily: 'Atkinson', scaffoldBackgroundColor: const Color(0xFFF6F2EA));
   return base.copyWith(
     textTheme: _textTheme(base.textTheme),
     filledButtonTheme: FilledButtonThemeData(

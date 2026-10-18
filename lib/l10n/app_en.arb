@@ -3,18 +3,42 @@
   "appTitle": "Endless Mahjong",
   "play": "Play",
   "levelN": "Level {n}",
-  "@levelN": {"placeholders": {"n": {"type": "int"}}},
+  "@levelN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "openPairs": "Open pairs: {n}",
-  "@openPairs": {"placeholders": {"n": {"type": "int"}}},
+  "@openPairs": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "daily": "Daily board",
   "dailyDone": "Done today",
   "dailyBeat": "Beat {time}",
-  "@dailyBeat": {"placeholders": {"time": {"type": "String"}}},
+  "@dailyBeat": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dailyNew": "A new board every day",
   "weekly": "Weekly board",
   "weeklyDone": "Done this week",
   "streakDays": "{n, plural, =0{No streak yet} =1{1 day in a row} other{{n} days in a row}}",
-  "@streakDays": {"placeholders": {"n": {"type": "int"}}},
+  "@streakDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "home": "Home",
   "settings": "Settings",
   "themes": "Themes",
@@ -23,7 +47,13 @@
   "hint": "Hint",
   "shuffle": "Shuffle",
   "freeCount": "{n} free",
-  "@freeCount": {"placeholders": {"n": {"type": "int"}}},
+  "@freeCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "video": "Video",
   "noneLeft": "None left",
   "blockedCovered": "This tile is covered.",
@@ -43,17 +73,35 @@
   "noThanks": "No thanks",
   "winTitle": "Board cleared!",
   "winScore": "Score {n}",
-  "@winScore": {"placeholders": {"n": {"type": "int"}}},
+  "@winScore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "winTime": "Time {time}",
-  "@winTime": {"placeholders": {"time": {"type": "String"}}},
+  "@winTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "winBest": "Best {time}",
-  "@winBest": {"placeholders": {"time": {"type": "String"}}},
+  "@winBest": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "winNewBest": "New best time!",
   "nextBoard": "Next board",
   "backHome": "Back to home",
-  "tutorial1": "Tap two matching tiles.",
-  "tutorial2": "A tile is free when nothing is on it and one side is open.",
-  "tutorial3": "Hint, Shuffle and Undo are here.",
+  "tutorial1": "Tap two matching tiles to clear them. Try the two that are glowing.",
+  "tutorial2": "A tile is free when nothing is on top of it and its left or right side is open.",
+  "tutorial3": "Hint, Shuffle and Undo are the big buttons at the bottom.",
   "tutorialNext": "Next",
   "tutorialGotIt": "Got it",
   "settingsTileSize": "Tile size",
@@ -83,5 +131,68 @@
   "howItWorksBody": "Every board can be cleared as it is dealt.\n\n\"Open pairs\" counts the matches you can make right now. It is always true.\n\nShuffle and \"Clear 6 tiles\" deal the remaining tiles again so the board can still be cleared. They never happen unless you ask.\n\nAds only appear between boards, never while you play.\n\nNothing about you, your country or your purchases changes the boards you get.",
   "streakFreeze": "Streak freeze",
   "streakFreezeBody": "A freeze keeps your streak if you miss one day.",
-  "close": "Close"
+  "close": "Close",
+  "brandBigTiles": "Big Tiles",
+  "todaysBoard": "Today's board",
+  "yourTimeYesterday": "Your time yesterday: {time}",
+  "@yourTimeYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "weeklyDaysLeft": "{n, plural, =1{A bigger board · last day} other{A bigger board · {n} days left}}",
+  "@weeklyDaysLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "inARow": "{n, plural, =1{1 day in a row} other{{n} days in a row}}",
+  "@inARow": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "weekdayLetters": "MTWTFSS",
+  "nextBoardLabel": "Your next board",
+  "opensAtLevel": "Opens at level {n}",
+  "@opensAtLevel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "inUse": "In use",
+  "howToPlay": "How to play",
+  "skip": "Skip",
+  "nothingYet": "Nothing yet",
+  "back": "Back",
+  "statScore": "Score",
+  "statTime": "Time",
+  "statNewBest": "New best!",
+  "statNext": "Next",
+  "levelNext": "Level {n}",
+  "@levelNext": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "watchBodyHint": "A short video, usually under half a minute. Then we'll show you one open pair.",
+  "watchBodyShuffle": "A short video, usually under half a minute. Then the tiles are mixed so the board can still be cleared.",
+  "watchBodyUndo": "A short video, usually under half a minute. Then your last match is undone.",
+  "watchBodyContinue": "A short video, usually under half a minute. Then 6 tiles are cleared from the top.",
+  "watchBodyFreeze": "A short video, usually under half a minute. Then your streak is safe if you miss one day.",
+  "sectionTiles": "Tiles",
+  "sectionSound": "Sound and touch",
+  "sectionPlay": "Playing",
+  "sectionHelp": "Help and information",
+  "chooseTheme": "Choose a theme"
 }

@@ -180,3 +180,25 @@ Follow-up after the first after-shot: tiles had shrunk to about 51 pt on a phone
 standard size (5 and 4 at the larger sizes), about 59 pt tiles; the mat fills the board area and the layer step is 8% of width.
 Runway made the felt and grain textures. Meshy was not used: no API access on this machine and Blender is not installed, and
 the tiles are seen flat; it stays an option for 3D ad and store shots.
+
+### D17. Design system and accessibility pass across every screen (18 Oct)
+Badral asked for the installed design, accessibility and critique skills to be run over every screen. Two
+independent reviews (design critique with the impeccable and design-critique skills; accessibility audit with the
+accessibility-review skill and Apple HIG references) found 37 issues; all were taken except where noted.
+- One design system (`lib/app/theme/design.dart`, art direction rule 6): paper/card/ink, four type steps, three
+  button tiers, one card, one sheet template, two warm shadows; accent only for actions and tile edges.
+- Green felt mat replaced by a linen tray (it read as a card table and echoed Vita's board).
+- Tiles: warm-white faces; blocked tiles dimmer with faded art, free tiles lifted (no dark veil); corner index at
+  least 17 pt; hint drawn as white-plus-deep-blue outline (3:1 on tile and tray).
+- Home rebuilt: brand lockup with a tile mark, the next board as the hero, today's board with a Monday-to-Sunday
+  streak row, weekly board, themes; two columns on iPad.
+- Settings, Themes and How it works on paper with grouped cards, a round Back button, large pill choices, adaptive
+  switches; theme cards show "In use" and "Opens at level N".
+- Sheets: one template; win shows score/time and "best" only when it is a new best, with a Home option; stuck sheet
+  cannot be dismissed by accident; video confirmation says how long and what it gives.
+- Tutorial: "How to play" with step dots; a real pair glows and step 1 ends with the first match; Skip always.
+- Accessibility: warm scrim with a top contrast band; system text up to 200% (game chrome capped at 130%);
+  Increase Contrast honoured; blocked-tile note lasts 5 s and is announced; matches announced; board tiles in
+  reading order with "hint" in labels; 60 pt round buttons; disabled Undo says "Nothing yet".
+- Not taken: the slashed zero. Atkinson Hyperlegible draws 0 with a slash on purpose (to tell 0 from O); kept.
+- Not taken yet: renaming "Open pairs" (brief's wording; the tutorial explains it).

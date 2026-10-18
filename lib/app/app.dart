@@ -6,6 +6,7 @@ import '../core/remote_config.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../services/ads_service.dart';
 import '../services/audio_service.dart';
+import 'screenshot_harness.dart';
 import 'screens/game_screen.dart';
 import 'screens/home_screen.dart';
 import 'state/game_controller.dart';
@@ -66,8 +67,8 @@ class AppScope extends InheritedWidget {
 
 class MahjongApp extends StatelessWidget {
   final AppServices services;
-  final bool startInGame;
-  const MahjongApp({super.key, required this.services, this.startInGame = false});
+  final String start; // screenshot harness start; empty in normal runs
+  const MahjongApp({super.key, required this.services, this.start = ''});
 
   @override
   Widget build(BuildContext context) {
@@ -88,11 +89,12 @@ class MahjongApp extends StatelessWidget {
               GlobalCupertinoLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            // Text follows the system size within 1.0-1.4 so the 17 pt floor holds and layouts fit (spec §2).
-            builder: (context, child) => MediaQuery.withClampedTextScaling(minScaleFactor: 1.0, maxScaleFactor: 1.4, child: child!),
-            home: !services.data.tutorialDone
-                ? const GameScreen(mode: GameMode.tutorial)
-                : (startInGame ? const GameScreen(mode: GameMode.level) : const HomeScreen()),
+            // Text follows the system size from 1.0 up to 2.0 (HIG asks for 200%); the game screen caps its own chrome
+            // at 1.3 so the board keeps its room (a11y review, 18 Oct).
+            builder: (context, child) => MediaQuery.withClampedTextScaling(minScaleFactor: 1.0, maxScaleFactor: 2.0, child: child!),
+            home: start.isNotEmpty
+                ? ScreenshotHarness.home(start)
+                : (!services.data.tutorialDone ? const GameScreen(mode: GameMode.tutorial) : const HomeScreen()),
           );
         },
       ),
