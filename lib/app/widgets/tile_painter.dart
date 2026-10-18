@@ -74,32 +74,9 @@ void _paintClassic(Canvas c, Rect r, ClassicFace f, TilePalette p) {
   final art = Rect.fromLTRB(r.left + r.width * 0.07, r.top + r.height * (showIndex ? 0.23 : 0.08), r.right - r.width * 0.06, r.bottom - r.height * 0.04);
   switch (f.suit) {
     case Suit.dots:
-      final pips = _pips(f.rank);
-      final radius = math.min(art.width, art.height) * (f.rank == 1 ? 0.36 : f.rank <= 4 ? 0.19 : f.rank <= 6 ? 0.155 : 0.125);
-      for (final o in pips) {
-        final center = Offset(art.left + o.dx * art.width, art.top + o.dy * art.height);
-        c.drawCircle(center, radius, Paint()..color = p.dots);
-        c.drawCircle(center, radius * 0.55, Paint()..color = p.body);
-        c.drawCircle(center, radius * 0.28, Paint()..color = f.rank == 1 ? p.dragonRed : p.dots);
-      }
+      _paintDots(c, art, f.rank, p);
     case Suit.bamboo:
-      final pips = _pips(f.rank);
-      final stickW = art.width * (f.rank == 1 ? 0.26 : f.rank <= 4 ? 0.17 : 0.135);
-      final stickH = art.height * (f.rank == 1 ? 0.86 : f.rank <= 3 ? 0.4 : f.rank <= 6 ? 0.34 : 0.25);
-      for (final o in pips) {
-        final center = Offset(art.left + o.dx * art.width, art.top + o.dy * art.height);
-        final stick = RRect.fromRectAndRadius(Rect.fromCenter(center: center, width: stickW, height: stickH), Radius.circular(stickW / 2));
-        c.drawRRect(stick, Paint()..color = p.bamboo);
-        final node = Paint()
-          ..color = p.body
-          ..strokeWidth = math.max(1.2, stickW * 0.18);
-        c.drawLine(Offset(center.dx - stickW / 2, center.dy), Offset(center.dx + stickW / 2, center.dy), node);
-        if (f.rank == 1) {
-          for (final dy in [-stickH * 0.28, stickH * 0.28]) {
-            c.drawLine(Offset(center.dx - stickW / 2, center.dy + dy), Offset(center.dx + stickW / 2, center.dy + dy), node);
-          }
-        }
-      }
+      _paintBamboo(c, art, f.rank, p);
     case Suit.characters:
       _text(c, f.glyph!, Offset(art.center.dx, art.top + art.height * 0.28), art.height * 0.48, p.characters, family: 'ClassicTilesCJK');
       _text(c, '萬', Offset(art.center.dx, art.top + art.height * 0.76), art.height * 0.46, p.dragonRed, family: 'ClassicTilesCJK');
@@ -216,4 +193,118 @@ void _paintShapes(Canvas c, Rect r, FaceSpec f, TilePalette p) {
           ..strokeWidth = math.max(1.0, rad * 0.08)
           ..color = Color.lerp(color, Colors.black, 0.35)!);
   }
+}
+
+// ---------------------------------------------------------------------------------------------- dots & bamboo
+
+/// Colour of each dot by rank, in the traditional spirit (blue, green, red), so ranks differ by more than count.
+List<Color> _dotColours(int rank, TilePalette p) {
+  final b = p.dots, g = p.bamboo, r = p.dragonRed;
+  return switch (rank) {
+    2 => [g, b],
+    3 => [b, r, g],
+    4 => [b, g, g, b],
+    5 => [b, g, r, g, b],
+    6 => [g, g, r, r, r, r],
+    7 => [g, g, g, r, r, r, r],
+    8 => List.filled(8, b),
+    9 => [b, b, b, r, r, r, g, g, g],
+    _ => [b],
+  };
+}
+
+void _paintDots(Canvas c, Rect art, int rank, TilePalette p) {
+  if (rank == 1) {
+    // One large rosette: blue ring, green ring, red centre.
+    final o = art.center;
+    final rad = math.min(art.width, art.height) * 0.4;
+    c.drawCircle(o, rad, Paint()..color = p.dots);
+    c.drawCircle(o, rad * 0.78, Paint()..color = p.body);
+    c.drawCircle(o, rad * 0.66, Paint()..color = p.bamboo);
+    c.drawCircle(o, rad * 0.46, Paint()..color = p.body);
+    c.drawCircle(o, rad * 0.32, Paint()..color = p.dragonRed);
+    c.drawCircle(o, rad * 0.1, Paint()..color = p.body);
+    return;
+  }
+  final pips = _pips(rank);
+  final colours = _dotColours(rank, p);
+  final radius = math.min(art.width, art.height) * (rank <= 4 ? 0.19 : rank <= 6 ? 0.155 : 0.128);
+  for (var i = 0; i < pips.length; i++) {
+    final o = Offset(art.left + pips[i].dx * art.width, art.top + pips[i].dy * art.height);
+    final col = colours[i % colours.length];
+    c.drawCircle(o, radius, Paint()..color = col);
+    c.drawCircle(o, radius * 0.6, Paint()..color = p.body);
+    c.drawCircle(o, radius * 0.38, Paint()..color = col);
+  }
+}
+
+/// Bamboo stick positions (centre, unit square) per rank, laid out so sticks never touch.
+List<List<Offset>> _bambooRows(int rank) {
+  List<Offset> row(double y, int n) => [for (var i = 0; i < n; i++) Offset(n == 1 ? 0.5 : 0.2 + 0.6 * i / (n - 1), y)];
+  return switch (rank) {
+    2 => [row(0.27, 1), row(0.73, 1)],
+    3 => [row(0.27, 1), row(0.73, 2)],
+    4 => [row(0.27, 2), row(0.73, 2)],
+    5 => [row(0.27, 2), row(0.5, 1), row(0.73, 2)],
+    6 => [row(0.27, 3), row(0.73, 3)],
+    7 => [row(0.17, 1), row(0.5, 3), row(0.83, 3)],
+    8 => [row(0.27, 4), row(0.73, 4)],
+    _ => [row(0.17, 3), row(0.5, 3), row(0.83, 3)],
+  };
+}
+
+void _paintBamboo(Canvas c, Rect art, int rank, TilePalette p) {
+  if (rank == 1) {
+    _paintSprout(c, art, p);
+    return;
+  }
+  final rows = _bambooRows(rank);
+  final stickH = art.height * (rows.length == 2 ? 0.42 : 0.29);
+  final perRow = rows.map((r) => r.length).reduce(math.max);
+  final stickW = math.min(art.width * (perRow >= 4 ? 0.115 : perRow == 3 ? 0.155 : 0.2), stickH * 0.5);
+  var n = 0;
+  for (final r in rows) {
+    for (final o in r) {
+      final centre = Offset(art.left + o.dx * art.width, art.top + o.dy * art.height);
+      // Traditional accents: the middle stick of 5, the top stick of 7 and the middle column of 9 are red.
+      final red = (rank == 5 && n == 2) || (rank == 7 && n == 0) || (rank == 9 && o.dx == 0.5);
+      _stick(c, Rect.fromCenter(center: centre, width: stickW, height: stickH), red ? p.dragonRed : p.bamboo, p.body);
+      n++;
+    }
+  }
+}
+
+void _stick(Canvas c, Rect r, Color colour, Color body) {
+  final rr = RRect.fromRectAndRadius(r, Radius.circular(r.width * 0.45));
+  c.drawRRect(rr, Paint()..color = colour);
+  // Highlight down one side and two joints, so it reads as a bamboo stem rather than a bar.
+  c.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(r.left + r.width * 0.22, r.top + r.height * 0.12, r.width * 0.18, r.height * 0.76), Radius.circular(r.width)),
+      Paint()..color = body.withValues(alpha: 0.35));
+  final joint = Paint()
+    ..color = body
+    ..strokeWidth = math.max(1.2, r.height * 0.06);
+  for (final f in [0.36, 0.64]) {
+    final y = r.top + r.height * f;
+    c.drawLine(Offset(r.left, y), Offset(r.right, y), joint);
+  }
+}
+
+/// The one of bamboo: a young sprout with two leaves (our own drawing).
+void _paintSprout(Canvas c, Rect art, TilePalette p) {
+  final stem = Rect.fromCenter(center: Offset(art.center.dx, art.top + art.height * 0.56), width: art.width * 0.16, height: art.height * 0.78);
+  _stick(c, stem, p.bamboo, p.body);
+  Path leaf(Offset base, double dir) {
+    final len = art.width * 0.34;
+    final tip = base + Offset(dir * len, -len * 0.55);
+    return Path()
+      ..moveTo(base.dx, base.dy)
+      ..quadraticBezierTo(base.dx + dir * len * 0.45, base.dy - len * 0.85, tip.dx, tip.dy)
+      ..quadraticBezierTo(base.dx + dir * len * 0.6, base.dy - len * 0.05, base.dx, base.dy)
+      ..close();
+  }
+
+  c.drawPath(leaf(Offset(stem.center.dx, stem.top + stem.height * 0.3), -1), Paint()..color = p.bamboo);
+  c.drawPath(leaf(Offset(stem.center.dx, stem.top + stem.height * 0.5), 1), Paint()..color = p.bamboo);
+  c.drawCircle(Offset(stem.center.dx, stem.top - art.height * 0.02), art.width * 0.08, Paint()..color = p.dragonRed);
 }
