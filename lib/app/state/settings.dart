@@ -6,7 +6,7 @@ import '../../core/faces.dart';
 class Settings extends ChangeNotifier {
   double _tileScale;
   TileStyle _style;
-  bool _highContrast, _leftHanded, _music, _sfx, _haptics, _autoFinish;
+  bool _highContrast, _leftHanded, _music, _sfx, _haptics, _autoFinish, _highlightFree;
   String? _reminderTime;
   String _themeId;
 
@@ -19,6 +19,7 @@ class Settings extends ChangeNotifier {
     bool sfx = true,
     bool haptics = true,
     bool autoFinish = false,
+    bool highlightFree = true,
     String? reminderTime,
     String themeId = 'garden',
   })  : _tileScale = tileScale,
@@ -29,6 +30,7 @@ class Settings extends ChangeNotifier {
         _sfx = sfx,
         _haptics = haptics,
         _autoFinish = autoFinish,
+        _highlightFree = highlightFree,
         _reminderTime = reminderTime,
         _themeId = themeId;
 
@@ -42,6 +44,7 @@ class Settings extends ChangeNotifier {
   bool get sfx => _sfx;
   bool get haptics => _haptics;
   bool get autoFinish => _autoFinish;
+  bool get highlightFree => _highlightFree;
   String? get reminderTime => _reminderTime;
   String get themeId => _themeId;
 
@@ -61,6 +64,7 @@ class Settings extends ChangeNotifier {
   set sfx(bool v) => _set(() => _sfx = v);
   set haptics(bool v) => _set(() => _haptics = v);
   set autoFinish(bool v) => _set(() => _autoFinish = v);
+  set highlightFree(bool v) => _set(() => _highlightFree = v);
   set reminderTime(String? v) => _set(() => _reminderTime = v);
   set themeId(String v) => _set(() => _themeId = v);
 
@@ -73,6 +77,7 @@ class Settings extends ChangeNotifier {
         'sfx': _sfx,
         'haptics': _haptics,
         'autoFinish': _autoFinish,
+        'highlightFree': _highlightFree,
         'reminderTime': _reminderTime,
         'themeId': _themeId,
       };
@@ -86,6 +91,7 @@ class Settings extends ChangeNotifier {
         sfx: j['sfx'] as bool? ?? true,
         haptics: j['haptics'] as bool? ?? true,
         autoFinish: j['autoFinish'] as bool? ?? false,
+        highlightFree: j['highlightFree'] as bool? ?? true,
         reminderTime: j['reminderTime'] as String?,
         themeId: j['themeId'] as String? ?? 'garden',
       );

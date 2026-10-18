@@ -69,13 +69,13 @@ final Map<TemplateId, _HeightFn> _heights = {
   // Classic stepped pyramid: each layer one tile in from every edge.
   TemplateId.pyramid: (x, y, w, h, l) => _clampH(1 + math.min(math.min(x, w - 1 - x), math.min(y, h - 1 - y)), l),
 
-  // Bridge: a two-high deck across the middle, three-high piers at the quarter points, open arches below.
+  // Bridge: a hump-backed bridge seen from the side; the deck arches up in the middle and is highest there.
+  // (Revised 18 Oct before release: the earlier open arches read as a hole in the board.)
   TemplateId.bridge: (x, y, w, h, l) {
-    final cy = (h - 1) / 2;
-    final pier = (x - (w - 1) / 4).abs() < 0.75 || (x - 3 * (w - 1) / 4).abs() < 0.75;
-    if ((y - cy).abs() <= 0.5 + (h >= 7 ? 0.5 : 0)) return _clampH(pier ? 3 : 2, l);
-    if (y > cy) return pier ? _clampH(2, l) : (y == h - 1 ? 1 : 0);
-    return 1;
+    final nx = _nx(x, w).abs();
+    final topEdge = ((h - 1) * 0.4 * nx * nx).round();
+    if (y < topEdge) return 0;
+    return _clampH(1 + (1 - nx) * 2.2, l);
   },
 
   // Stepped turtle: an oval rising in steps towards a centre dome.
@@ -214,15 +214,36 @@ int capacity(TemplateId t, Footprint f) {
 List<Slot> buildLayout(TemplateId t, int tileCount, Footprint f) {
   if (tileCount.isOdd || tileCount < 2) throw ArgumentError('tileCount must be even and >= 2');
   if (tileCount > capacity(t, f)) throw ArgumentError('$t holds at most ${capacity(t, f)} tiles in $f');
-  // Lowest lift first (fewest stacked tiles); within a lift, the smallest shape that holds the count, ties to
-  // the larger, flatter area (bigger tiles, more open tiles).
+  // Lowest lift first (fewest stacked tiles). Within a lift, among shapes that hold the count without trimming
+  // more than a quarter, prefer the one that gives the biggest tiles on this screen (it fills the footprint in
+  // proportion), then the fewest tiles to trim, then the larger area.
+  double tileScale(_Shape s) => math.min(f.maxCols / s.w, f.maxRows / s.h);
   for (var lift = 0; lift < f.maxLayers; lift++) {
     _Shape? best;
     for (var w = 2; w <= f.maxCols; w++) {
       for (var h = 2; h <= f.maxRows; h++) {
         final s = _shape(t, w, h, f.maxLayers, lift);
-        if (s.count < tileCount) continue;
-        if (best == null || s.count < best.count || (s.count == best.count && w * h > best.w * best.h)) best = s;
+        if (s.count < tileCount || s.count > tileCount * 1.25 + 2) continue;
+        if (best == null) {
+          best = s;
+          continue;
+        }
+        final a = tileScale(s), b = tileScale(best);
+        if (a > b + 1e-9 ||
+            ((a - b).abs() <= 1e-9 && (s.count < best.count || (s.count == best.count && w * h > best.w * best.h)))) {
+          best = s;
+        }
+      }
+    }
+    if (best != null) return _normalise(_trim(best.slots(), tileCount));
+  }
+  // Nothing within a quarter of the count: the smallest shape that holds it.
+  for (var lift = 0; lift < f.maxLayers; lift++) {
+    _Shape? best;
+    for (var w = 2; w <= f.maxCols; w++) {
+      for (var h = 2; h <= f.maxRows; h++) {
+        final s = _shape(t, w, h, f.maxLayers, lift);
+        if (s.count >= tileCount && (best == null || s.count < best.count)) best = s;
       }
     }
     if (best != null) return _normalise(_trim(best.slots(), tileCount));
@@ -245,15 +266,34 @@ List<Slot> _trim(List<Slot> slots, int target) {
   Slot mirror(Slot s) => Slot(minC + maxC - s.col, s.row, s.layer);
   bool hasTileOn(Slot s) => set.any((o) => o.layer > s.layer && overlaps(o, s));
   int score(Slot s) => ((s.col - cc).abs() * 2 + (s.row - cr).abs() * 2 + s.layer * 3).round() * 1000 + s.col * 10 + s.row;
+  int byScore(Slot a, Slot b) {
+    final d = score(b) - score(a);
+    return d != 0 ? d : a.compareTo(b);
+  }
+
+  // Remove mirror pairs (both uncovered) so the shape stays symmetric; a centre-column tile is its own mirror.
+  // Only when no symmetric choice exists does a single off-centre tile go.
   while (set.length > target) {
-    final removable = (set.where((s) => !hasTileOn(s)).toList()..sort((a, b) {
-        final d = score(b) - score(a);
-        return d != 0 ? d : a.compareTo(b);
-      }));
-    final pick = removable.first;
-    set.remove(pick);
-    final m = mirror(pick);
-    if (set.length > target && m != pick && set.contains(m) && !hasTileOn(m)) set.remove(m);
+    final removable = set.where((s) => !hasTileOn(s)).toList()..sort(byScore);
+    final need = set.length - target;
+    Slot? single;
+    var removed = false;
+    for (final pick in removable) {
+      final m = mirror(pick);
+      if (m == pick) {
+        single ??= pick;
+        continue;
+      }
+      if (need >= 2 && set.contains(m) && !hasTileOn(m)) {
+        set
+          ..remove(pick)
+          ..remove(m);
+        removed = true;
+        break;
+      }
+    }
+    if (removed) continue;
+    set.remove(single ?? removable.first);
   }
   return (set.toList()..sort());
 }

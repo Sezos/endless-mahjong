@@ -207,6 +207,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsHighContrast => 'High contrast';
 
   @override
+  String get settingsHighlightFree => 'Shade tiles that can\'t be played yet';
+
+  @override
   String get settingsLeftHanded => 'Left-handed buttons';
 
   @override

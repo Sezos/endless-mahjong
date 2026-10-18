@@ -1,9 +1,30 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
 import '../../core/faces.dart';
 import '../theme/themes.dart';
+
+/// Records each face once per (face, style, palette, size) and replays it: faces draw text and paths, and a
+/// board repaints on every tap.
+class FaceCache {
+  static final Map<(int, TileStyle, TilePalette, int), ui.Picture> _pictures = {};
+
+  static void draw(Canvas canvas, Rect r, int faceId, TileStyle style, TilePalette p) {
+    final key = (faceId, style, p, (r.width * 4).round());
+    final picture = _pictures[key] ??= () {
+      final recorder = ui.PictureRecorder();
+      paintFace(Canvas(recorder), Offset.zero & r.size, faceId, style, p);
+      return recorder.endRecording();
+    }();
+    canvas.save();
+    canvas.translate(r.left, r.top);
+    canvas.drawPicture(picture);
+    canvas.restore();
+    if (_pictures.length > 600) _pictures.clear();
+  }
+}
 
 /// Draws one tile face (not the body) inside [r]. All drawing is our own vector art (spec §3.7).
 void paintFace(Canvas canvas, Rect r, int faceId, TileStyle style, TilePalette p) {
@@ -43,15 +64,16 @@ List<Offset> _pips(int n) {
 void _paintClassic(Canvas c, Rect r, ClassicFace f, TilePalette p) {
   // Art area below the corner index.
   final index = f.index;
-  final indexSize = r.width * 0.30;
+  final indexSize = r.width * 0.24;
   if (index.isNotEmpty) {
-    _text(c, index, Offset(r.left + r.width * 0.2, r.top + r.height * 0.13), indexSize, p.ink);
+    _text(c, index, Offset(r.left + r.width * 0.15, r.top + r.height * 0.1), indexSize, p.ink);
   }
-  final art = Rect.fromLTRB(r.left + r.width * 0.12, r.top + r.height * 0.24, r.right - r.width * 0.1, r.bottom - r.height * 0.06);
+  // The art fills most of the face; the index sits in the top-left corner (polish pass, 18 Oct).
+  final art = Rect.fromLTRB(r.left + r.width * 0.07, r.top + r.height * 0.17, r.right - r.width * 0.06, r.bottom - r.height * 0.04);
   switch (f.suit) {
     case Suit.dots:
       final pips = _pips(f.rank);
-      final radius = math.min(art.width, art.height) * (f.rank == 1 ? 0.3 : f.rank <= 4 ? 0.15 : f.rank <= 6 ? 0.125 : 0.105);
+      final radius = math.min(art.width, art.height) * (f.rank == 1 ? 0.36 : f.rank <= 4 ? 0.19 : f.rank <= 6 ? 0.155 : 0.125);
       for (final o in pips) {
         final center = Offset(art.left + o.dx * art.width, art.top + o.dy * art.height);
         c.drawCircle(center, radius, Paint()..color = p.dots);
@@ -60,8 +82,8 @@ void _paintClassic(Canvas c, Rect r, ClassicFace f, TilePalette p) {
       }
     case Suit.bamboo:
       final pips = _pips(f.rank);
-      final stickW = art.width * (f.rank == 1 ? 0.22 : f.rank <= 4 ? 0.14 : 0.11);
-      final stickH = art.height * (f.rank == 1 ? 0.8 : f.rank <= 3 ? 0.36 : f.rank <= 6 ? 0.3 : 0.22);
+      final stickW = art.width * (f.rank == 1 ? 0.26 : f.rank <= 4 ? 0.17 : 0.135);
+      final stickH = art.height * (f.rank == 1 ? 0.86 : f.rank <= 3 ? 0.4 : f.rank <= 6 ? 0.34 : 0.25);
       for (final o in pips) {
         final center = Offset(art.left + o.dx * art.width, art.top + o.dy * art.height);
         final stick = RRect.fromRectAndRadius(Rect.fromCenter(center: center, width: stickW, height: stickH), Radius.circular(stickW / 2));
@@ -77,13 +99,13 @@ void _paintClassic(Canvas c, Rect r, ClassicFace f, TilePalette p) {
         }
       }
     case Suit.characters:
-      _text(c, f.glyph!, Offset(art.center.dx, art.top + art.height * 0.3), art.height * 0.42, p.characters, family: 'ClassicTilesCJK');
-      _text(c, '萬', Offset(art.center.dx, art.top + art.height * 0.76), art.height * 0.4, p.dragonRed, family: 'ClassicTilesCJK');
+      _text(c, f.glyph!, Offset(art.center.dx, art.top + art.height * 0.28), art.height * 0.48, p.characters, family: 'ClassicTilesCJK');
+      _text(c, '萬', Offset(art.center.dx, art.top + art.height * 0.76), art.height * 0.46, p.dragonRed, family: 'ClassicTilesCJK');
     case Suit.wind:
-      _text(c, f.glyph!, art.center, art.height * 0.62, p.wind, family: 'ClassicTilesCJK');
+      _text(c, f.glyph!, art.center, art.height * 0.72, p.wind, family: 'ClassicTilesCJK');
     case Suit.dragon:
       if (f.glyph != null) {
-        _text(c, f.glyph!, art.center, art.height * 0.62, f.rank == 1 ? p.dragonRed : p.dragonGreen, family: 'ClassicTilesCJK');
+        _text(c, f.glyph!, art.center, art.height * 0.72, f.rank == 1 ? p.dragonRed : p.dragonGreen, family: 'ClassicTilesCJK');
       } else {
         final frame = Rect.fromCenter(center: r.center, width: r.width * 0.62, height: r.height * 0.7);
         final paint = Paint()
@@ -170,7 +192,7 @@ void _pattern(Canvas c, Path shape, Rect bounds, int pattern, Color body) {
 
 void _paintShapes(Canvas c, Rect r, FaceSpec f, TilePalette p) {
   final color = p.glyph[f.colour];
-  final art = r.deflate(r.width * 0.1);
+  final art = r.deflate(r.width * 0.06);
   final centres = switch (f.count) {
     1 => [art.center],
     2 => [Offset(art.center.dx, art.top + art.height * 0.27), Offset(art.center.dx, art.top + art.height * 0.73)],
@@ -180,7 +202,7 @@ void _paintShapes(Canvas c, Rect r, FaceSpec f, TilePalette p) {
         Offset(art.left + art.width * 0.72, art.top + art.height * 0.72),
       ],
   };
-  final rad = art.width * (f.count == 1 ? 0.36 : f.count == 2 ? 0.26 : 0.22);
+  final rad = art.width * (f.count == 1 ? 0.42 : f.count == 2 ? 0.3 : 0.25);
   for (final o in centres) {
     final path = _shapePath(f.shape, o, rad);
     c.drawPath(path, Paint()..color = color);

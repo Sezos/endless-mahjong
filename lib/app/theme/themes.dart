@@ -52,7 +52,12 @@ class TilePalette {
     required this.dragonWhite,
   });
 
-  static TilePalette forTheme(GameTheme t, {bool highContrast = false}) => highContrast
+  static final Map<(String, bool), TilePalette> _cache = {};
+
+  /// One instance per theme and contrast mode, so face pictures can be cached by palette.
+  static TilePalette forTheme(GameTheme t, {bool highContrast = false}) => _cache[(t.id, highContrast)] ??= _build(t, highContrast);
+
+  static TilePalette _build(GameTheme t, bool highContrast) => highContrast
       ? TilePalette(
           body: const Color(0xFFFFFFFF),
           edge: const Color(0xFF1F2933),

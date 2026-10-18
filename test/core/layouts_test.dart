@@ -65,13 +65,13 @@ void main() {
   });
 
   test('mirror_symmetry_where_designed', () {
-    for (final t in [TemplateId.pyramid, TemplateId.butterfly, TemplateId.fortress, TemplateId.lantern]) {
+    for (final t in [TemplateId.pyramid, TemplateId.bridge, TemplateId.butterfly, TemplateId.fortress, TemplateId.lantern, TemplateId.gardenRows]) {
       for (final n in [60, 80, 100]) {
         final s = buildLayout(t, n, const Footprint(7, 8));
         final maxC = s.map((x) => x.col).reduce((a, b) => a > b ? a : b);
         final minC = s.map((x) => x.col).reduce((a, b) => a < b ? a : b);
         final mirrored = s.where((x) => s.contains(Slot(minC + maxC - x.col, x.row, x.layer))).length;
-        expect(mirrored, greaterThanOrEqualTo(n - 2), reason: '$t $n');
+        expect(mirrored, greaterThanOrEqualTo(n - 1), reason: '$t $n');
       }
     }
   });

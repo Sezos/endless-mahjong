@@ -124,7 +124,7 @@ template never repeats on consecutive levels. Level seed = `seedFromString("leve
 ### 3.6 Layout templates
 Pyramid, Bridge, Stepped Turtle, Two Towers, Butterfly, Fortress, Garden Rows, Crescent, Lantern, Arrow,
 Spiral Steps, Island. Each is code that emits slots for (target count, aspect class) where the classes are
-**portrait** (≤ 7 tile-columns on phones), **landscape** (≤ 12 tile-columns, ≤ 5 tile-rows on phones) and
+**portrait** (≤ 6 tile-columns on phones at standard size, about 59 pt tiles; D16), **landscape** (≤ 12 tile-columns, ≤ 5 tile-rows on phones) and
 **square** (used by daily and weekly boards so everyone gets the same board in any orientation). Column caps
 drop by one per tile-size step. Row caps come from the budgeted viewport: safe areas, top bar, button bar or
 side rail, gap, and the banner (50 pt phone, 90 pt tablet) are reserved first. Original shapes only; no

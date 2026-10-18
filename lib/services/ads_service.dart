@@ -9,6 +9,8 @@ enum RewardResult { watched, failedGranted, cancelled }
 /// [FakeAdsService] stands in, so the game, the confirm sheet and the policy are exercised end to end.
 abstract class AdsService {
   bool get started;
+  /// True while a banner is loaded and on screen; the game reserves space only then.
+  bool get bannerAvailable;
   Future<void> start();
   Future<bool> showInterstitial();
   Future<RewardResult> showRewarded(String placement);
@@ -68,6 +70,8 @@ class FakeAdsService implements AdsService {
 
   @override
   bool get started => _started;
+  @override
+  bool get bannerAvailable => false; // the fake never draws one
   @override
   Future<void> start() async => _started = true;
   @override

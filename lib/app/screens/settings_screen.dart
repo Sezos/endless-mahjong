@@ -63,6 +63,7 @@ class SettingsScreen extends StatelessWidget {
             onSelectionChanged: (v) => st.style = v.first,
           ),
           const SizedBox(height: 12),
+          toggle(l.settingsHighlightFree, st.highlightFree, (v) => st.highlightFree = v),
           toggle(l.settingsHighContrast, st.highContrast, (v) => st.highContrast = v),
           toggle(l.settingsLeftHanded, st.leftHanded, (v) => st.leftHanded = v),
           toggle(l.settingsMusic, st.music, (v) {

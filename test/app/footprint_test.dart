@@ -5,13 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('empty_or_unbounded_area_gives_default', () {
-    expect(footprintFor(area: Size.zero, isTablet: false, sizeStep: 0), const Footprint(7, 8, 4));
-    expect(footprintFor(area: const Size(double.infinity, 500), isTablet: false, sizeStep: 1), const Footprint(6, 8, 4));
+    expect(footprintFor(area: Size.zero, isTablet: false, sizeStep: 0), const Footprint(6, 8, 4));
+    expect(footprintFor(area: const Size(double.infinity, 500), isTablet: false, sizeStep: 1), const Footprint(5, 8, 4));
   });
 
   test('portrait_phone_columns_drop_with_size_step', () {
     for (final step in [0, 1, 2]) {
-      expect(footprintFor(area: const Size(390, 560), isTablet: false, sizeStep: step).maxCols, 7 - step);
+      expect(footprintFor(area: const Size(390, 560), isTablet: false, sizeStep: step).maxCols, 6 - step);
     }
   });
 

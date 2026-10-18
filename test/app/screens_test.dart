@@ -112,13 +112,15 @@ void main() {
     // Spend the free hint, then ask again: the confirm sheet must appear before any video.
     await t.tap(find.text('Hint'));
     await t.pump(const Duration(milliseconds: 400));
-    await t.pumpAndSettle();
+    await t.pump(const Duration(milliseconds: 400));
     await t.tap(find.text('Hint'));
-    await t.pumpAndSettle();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600)); // the hint keeps pulsing, so never pumpAndSettle here
     expect(find.byKey(const Key('watch')), findsOneWidget);
     expect((ads as FakeAdsService).rewardeds, 0);
     await t.tap(find.byKey(const Key('noThanks')));
-    await t.pumpAndSettle();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
     expect(ads.rewardeds, 0);
   });
 
@@ -130,5 +132,24 @@ void main() {
     expect(find.text('Daily board'), findsOneWidget);
     expect(find.text('Weekly board'), findsOneWidget);
     expect(find.text('No streak yet'), findsOneWidget);
+  });
+
+  testWidgets('matching_animates_and_settles_without_errors', (t) async {
+    final s = await pump(t, () => const GameScreen(mode: GameMode.level), size: const Size(402, 874));
+    await t.pump(const Duration(milliseconds: 50));
+    final g = s.game;
+    final before = g.board!.remainingCount;
+    final (a, b) = g.board!.matchablePairs().first;
+    final box = t.getRect(find.byType(BoardView));
+    final m = BoardMetrics.fit(g.board!.geometry, box.size);
+    await t.tapAt(m.face(g.board!.geometry.slot(a)).center + box.topLeft);
+    await t.pump(const Duration(milliseconds: 50));
+    expect(g.selected, a);
+    await t.tapAt(m.face(g.board!.geometry.slot(b)).center + box.topLeft);
+    for (var i = 0; i < 8; i++) {
+      await t.pump(const Duration(milliseconds: 60)); // the matched pair floats away
+    }
+    expect(g.board!.remainingCount, before - 2);
+    expect(t.takeException(), isNull);
   });
 }

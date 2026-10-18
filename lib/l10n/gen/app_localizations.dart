@@ -436,6 +436,12 @@ abstract class AppLocalizations {
   /// **'High contrast'**
   String get settingsHighContrast;
 
+  /// No description provided for @settingsHighlightFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Shade tiles that can\'t be played yet'**
+  String get settingsHighlightFree;
+
   /// No description provided for @settingsLeftHanded.
   ///
   /// In en, this message translates to:

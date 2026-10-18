@@ -179,7 +179,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final media = MediaQuery.of(context);
     final isTablet = media.size.shortestSide >= 600;
     final landscape = media.size.width > media.size.height;
-    final showBanner = widget.mode != GameMode.tutorial && !(s.entitlements.adsRemoved || s.entitlements.gold);
+    // The slot exists only while a real banner is showing: an empty reserved strip looks unfinished.
+    final showBanner = widget.mode != GameMode.tutorial && !(s.entitlements.adsRemoved || s.entitlements.gold) && s.ads.bannerAvailable;
     final bannerHeight = isTablet ? 90.0 : 50.0;
 
     Widget board = LayoutBuilder(builder: (context, box) {
@@ -192,6 +193,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           controller: c,
           style: settings.style,
           palette: palette,
+          accent: theme.accent,
+          highlightFree: settings.highlightFree && widget.mode != GameMode.tutorial,
           onTap: (i) {
             s.audio.play(Sfx.click);
             c.tap(i);
@@ -214,31 +217,37 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           GameMode.tutorial => l.appTitle,
           GameMode.level => l.levelN(c.setup?.level ?? s.data.level),
         };
+        const shadow = [Shadow(color: Color(0x99000000), blurRadius: 8, offset: Offset(0, 1))];
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
           child: Row(children: [
             if (widget.mode != GameMode.tutorial)
-              IconButton(iconSize: 34, tooltip: l.home, color: Colors.white, icon: const Icon(Icons.home_rounded), onPressed: _goHome),
+              RoundIconButton(icon: Icons.home_rounded, tooltip: l.home, onPressed: _goHome)
+            else
+              const SizedBox(width: 52),
             Expanded(
-              child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700)),
-            ),
-            Semantics(
-              liveRegion: true,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(12)),
-                child: Text(l.openPairs(c.openPairs), style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
-              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w700, shadows: shadow)),
+                const SizedBox(height: 4),
+                Semantics(
+                  liveRegion: true,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.28), borderRadius: BorderRadius.circular(20)),
+                    child: Text(l.openPairs(c.openPairs), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              ]),
             ),
             if (widget.mode != GameMode.tutorial)
-              IconButton(
-                iconSize: 34,
+              RoundIconButton(
+                icon: Icons.settings_rounded,
                 tooltip: l.settings,
-                color: Colors.white,
-                icon: const Icon(Icons.settings_rounded),
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
-              ),
+              )
+            else
+              const SizedBox(width: 52),
           ]),
         );
       },
@@ -277,7 +286,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final banner = showBanner
         ? Column(mainAxisSize: MainAxisSize.min, children: [
             const SizedBox(height: 12),
-            Container(height: 1, color: Colors.white24),
             SizedBox(height: bannerHeight, width: double.infinity), // MAX banner sits here (Task 15)
           ])
         : const SizedBox(height: 8);

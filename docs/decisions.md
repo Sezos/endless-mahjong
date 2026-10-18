@@ -163,3 +163,20 @@ From `docs/research/monetization-stack.md` (18 Oct, every claim sourced):
   routine stores every day it reads.
 - **Meta Audience Network** is bidding-only via MAX and needs the live app plus app-ads.txt verification;
   expect 1-2.5 weeks after launch (brief already plans week 2).
+
+### D16. UI polish pass after Badral's review of the Level 2 screen (18 Oct)
+Badral: the screen "doesn't justify spending $1,000". Agreed; seven fixes taken:
+1. Blocked tiles get a soft veil ("Shade tiles that can't be played yet", on by default; off in the tutorial).
+2. Real tile material, drawn in code: ivory face with a lit bevel and faint grain over an ivory slab and a theme-coloured back, gaps
+   between tiles, a thicker layer step (11% of tile width), soft shadows.
+3. Tile art fills most of the face; the corner index is smaller.
+4. Lighter, warmer background (12% darkening instead of 32%); the board sits on a felt mat tinted with the theme colour.
+5. Trimming removes mirror pairs, so boards stay left-right symmetric; Bridge redrawn as a hump-backed bridge (its open arches read
+   as a hole). Golden hashes re-pinned once for Bridge, Garden Rows, Spiral Steps and Island; nothing had shipped.
+6. Header: level as the heading, "Open pairs" as a chip, round Home and Settings buttons; raised pill buttons with a readable
+   disabled state; the banner slot appears only while a real banner shows.
+7. Motion: selected tile lifts, matched pairs float away, hints pulse, shuffles fade in; all off with Reduce Motion.
+Follow-up after the first after-shot: tiles had shrunk to about 51 pt on a phone, so phone portrait now uses 6 tile columns at
+standard size (5 and 4 at the larger sizes), about 59 pt tiles; the mat fills the board area and the layer step is 8% of width.
+Runway made the felt and grain textures. Meshy was not used: no API access on this machine and Blender is not installed, and
+the tiles are seen flat; it stays an option for 3D ad and store shots.

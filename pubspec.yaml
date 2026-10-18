@@ -63,6 +63,7 @@ flutter:
   assets:
     - assets/config/
     - assets/audio/
+    - assets/textures/
     - assets/themes/garden/
     - assets/themes/beach/
     - assets/themes/lake/

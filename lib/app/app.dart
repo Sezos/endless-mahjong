@@ -66,7 +66,8 @@ class AppScope extends InheritedWidget {
 
 class MahjongApp extends StatelessWidget {
   final AppServices services;
-  const MahjongApp({super.key, required this.services});
+  final bool startInGame;
+  const MahjongApp({super.key, required this.services, this.startInGame = false});
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +90,9 @@ class MahjongApp extends StatelessWidget {
             supportedLocales: AppLocalizations.supportedLocales,
             // Text follows the system size within 1.0-1.4 so the 17 pt floor holds and layouts fit (spec §2).
             builder: (context, child) => MediaQuery.withClampedTextScaling(minScaleFactor: 1.0, maxScaleFactor: 1.4, child: child!),
-            home: services.data.tutorialDone ? const HomeScreen() : const GameScreen(mode: GameMode.tutorial),
+            home: !services.data.tutorialDone
+                ? const GameScreen(mode: GameMode.tutorial)
+                : (startInGame ? const GameScreen(mode: GameMode.level) : const HomeScreen()),
           );
         },
       ),

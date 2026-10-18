@@ -65,6 +65,7 @@
   "styleClassic": "Classic",
   "styleShapes": "Simple shapes",
   "settingsHighContrast": "High contrast",
+  "settingsHighlightFree": "Shade tiles that can't be played yet",
   "settingsLeftHanded": "Left-handed buttons",
   "settingsMusic": "Music",
   "settingsSounds": "Sound effects",

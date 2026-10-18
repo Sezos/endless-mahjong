@@ -14,7 +14,7 @@ String boardHash(TemplateId t, int seed) {
   return seedFromString(text).toRadixString(16).padLeft(8, '0');
 }
 
-const golden = <String>['21373eae', 'b545b828', '0e1de6b6', '49fc8a9e', '0af0c179', 'af7e9d9a', '06e89108', 'aadadb36', '77493484', 'bbdcd622', '4330e607', '9207ec36'];
+const golden = <String>['21373eae', 'f8b99760', '0e1de6b6', '49fc8a9e', '0af0c179', 'af7e9d9a', '06e89108', '3d1a08b0', '77493484', 'bbdcd622', '0cd1e5ef', '1e7d4edc'];
 
 void main() {
   test('golden_board_hashes', () {

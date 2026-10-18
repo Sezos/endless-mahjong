@@ -93,7 +93,14 @@ Future<bool> showWinSheet(BuildContext context, WinSummary w, GameMode mode) asy
     context,
     dismissible: false,
     (context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Icon(Icons.spa_rounded, size: 56, color: Color(0xFF4F7F6A)),
+      // A calm bloom, not fireworks; skipped under Reduce Motion.
+      TweenAnimationBuilder<double>(
+        tween: Tween(begin: (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ? 1 : 0.4, end: 1),
+        duration: const Duration(milliseconds: 650),
+        curve: Curves.easeOutBack,
+        builder: (context, v, child) => Opacity(opacity: v.clamp(0.0, 1.0), child: Transform.scale(scale: v, child: child)),
+        child: const Icon(Icons.spa_rounded, size: 64, color: Color(0xFF4F7F6A)),
+      ),
       const SizedBox(height: 8),
       Text(l.winTitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 16),
