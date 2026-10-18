@@ -30,7 +30,10 @@ class ScreenshotHarness {
         ..level = 12
         ..streak = StreakState(
             count: 4, lastDay: dayKey(yesterday), lastWinUtcMs: yesterday.toUtc().millisecondsSinceEpoch, freezes: 1, best: 6)
-        ..dailyTimesMs[dayKey(yesterday)] = 4 * 60 * 1000 + 12 * 1000;
+        ..dailyTimesMs.addAll({
+          // Four days in a row ending yesterday, matching the streak count; yesterday's time is 4:21.
+          for (var d = 1; d <= 4; d++) dayKey(now.subtract(Duration(days: d))): (4 * 60 + 12 + 9 * d) * 1000,
+        });
     }
     return true;
   }
