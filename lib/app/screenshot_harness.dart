@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/faces.dart';
 import '../core/rng.dart';
 import '../core/solver.dart';
 import 'app.dart';
@@ -39,6 +40,8 @@ class ScreenshotHarness {
     data.current = null;
     const theme = String.fromEnvironment('EM_THEME');
     if (theme.isNotEmpty) data.settings.themeId = theme;
+    const style = String.fromEnvironment('EM_STYLE');
+    if (style.isNotEmpty) data.settings.style = TileStyle.values.firstWhere((s) => s.name == style, orElse: () => data.settings.style);
     data.tutorialDone = start != 'tutorial';
     if (start.startsWith('level:')) data.level = int.tryParse(start.substring(6)) ?? 1;
     // Ad-video footage: the game plays itself at a calm pace (demo:N = level N; demo-hint:N shows a hint first).

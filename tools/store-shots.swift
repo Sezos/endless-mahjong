@@ -21,7 +21,7 @@ let shots: [(String, String)] = [
   ("home-streak", "A new board\nevery day."),
   ("win", "Every board\ncan be solved."),
   ("themes", "Calm themes\nfor every season."),
-  ("settings", "Bigger tiles and text,\nif you like."),
+  ("level-3", "Big numbers,\nif you like."), // captured with EM_STYLE=numbers
 ]
 
 func font(_ size: CGFloat) -> NSFont { NSFont(name: "AtkinsonHyperlegible-Bold", size: size) ?? .boldSystemFont(ofSize: size) }
