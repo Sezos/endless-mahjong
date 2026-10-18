@@ -48,7 +48,7 @@ the English text describes it. The in-app label stays in English, with the local
 |---|---|---|
 | de-DE | Endless Mahjong: Große Steine | Ohne Zeitdruck. Immer lösbar. |
 | fr-FR | Endless Mahjong: Grand format | Sans chrono, solution garantie |
-| es-ES | Endless Mahjong: Ficha grande | Sin reloj. Siempre resoluble. |
+| es-ES | Endless Mahjong: Ficha grande | Sin reloj. Todo se resuelve. |
 | pt-BR | Endless Mahjong: Peças Grandes | Sem relógio. Tudo tem solução. |
 
 "Endless Mahjong" stays in every title (it is what the ads and the website say; the installed app is called Big

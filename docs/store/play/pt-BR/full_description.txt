@@ -7,7 +7,7 @@ SEM RELÓGIO, SEM PRESSA
 Leve o tempo que quiser. Não há relógio em nenhum lugar do jogo.
 
 SEMPRE TEM SOLUÇÃO
-Todo tabuleiro pode ser concluído do jeito que é distribuído. O indicador "Open pairs" (pares livres) mostra quantos pares você pode formar agora, e ele sempre diz a verdade. As peças só são embaralhadas quando você pede, e se um dia você ficar preso, pode recomeçar o mesmo tabuleiro de graça.
+Todo tabuleiro pode ser concluído do jeito que é distribuído. O indicador “Open pairs” (pares livres) mostra quantos pares você pode formar agora, e ele sempre diz a verdade. As peças só são embaralhadas quando você pede, e se em algum momento você ficar sem saída, pode recomeçar o mesmo tabuleiro de graça.
 
 UM TABULEIRO NOVO TODOS OS DIAS
 Jogue o tabuleiro do dia, mantenha sua sequência e experimente o tabuleiro semanal, que é maior.
@@ -17,7 +17,7 @@ FEITO PARA O CONFORTO
 - Botões dispostos para canhotos
 - Controles separados para música, sons e vibração
 - Temas tranquilos: jardim, praia, lago na montanha, outono e inverno
-- Funciona offline
+- Funciona sem internet
 
 COMO JOGAR
 Toque em duas peças iguais que estejam livres para removê-las. Uma peça está livre quando não há nada em cima dela e seu lado esquerdo ou direito está desimpedido. Remova todas as peças para concluir o tabuleiro.

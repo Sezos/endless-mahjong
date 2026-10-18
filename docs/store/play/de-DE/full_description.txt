@@ -1,18 +1,18 @@
 Ruhiges Mahjong-Solitär mit großen, gut lesbaren Steinen und ohne Zeitdruck.
 
 GROSSE STEINE, DIE MAN WIRKLICH SIEHT
-Jeder Stein ist groß und klar, mit einer großen Zahl oder einem großen Buchstaben in der Ecke. Wählen Sie jederzeit eine größere Steingröße, schalten Sie den hohen Kontrast ein oder spielen Sie mit einfachen Formen statt klassischer Steine.
+Jeder Stein ist groß und deutlich, mit einer großen Zahl oder einem großen Buchstaben in der Ecke. Wählen Sie jederzeit noch größere Steine, schalten Sie auf hohen Kontrast um oder spielen Sie mit einfachen Formen statt klassischer Steine.
 
 KEIN ZEITDRUCK, KEINE EILE
 Lassen Sie sich so viel Zeit, wie Sie möchten. Nirgendwo im Spiel läuft eine Uhr.
 
 IMMER LÖSBAR
-Jedes Brett lässt sich so lösen, wie es ausgelegt wird. Die Anzeige „Open pairs“ (offene Paare) zeigt, wie viele Paare Sie gerade legen können, und sie stimmt immer. Gemischt wird nur, wenn Sie es wünschen, und sollten Sie einmal nicht weiterkommen, können Sie dasselbe Brett kostenlos von vorn beginnen.
+Jedes Brett lässt sich so lösen, wie es ausgelegt wird. Die Anzeige „Open pairs“ (offene Paare) zeigt, wie viele Paare Sie gerade entfernen können, und sie stimmt immer. Gemischt wird nur, wenn Sie es wünschen, und sollten Sie einmal nicht weiterkommen, können Sie dasselbe Brett kostenlos von vorn beginnen.
 
 JEDEN TAG EIN NEUES BRETT
 Spielen Sie das Tagesbrett, halten Sie Ihre Serie am Laufen und versuchen Sie sich am größeren Wochenbrett.
 
-FÜR DEN KOMFORT GEMACHT
+AUF KOMFORT AUSGELEGT
 - Große Schrift, die der Textgröße Ihres Geräts folgt
 - Tastenanordnung für Linkshänder
 - Getrennte Schalter für Musik, Töne und Vibration
