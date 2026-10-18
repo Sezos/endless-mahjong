@@ -57,14 +57,15 @@ class HomeScreen extends StatelessWidget {
                   Text(l.levelN(s.data.level), style: Type.title),
                   const SizedBox(height: 12),
                   SizedBox(
-                    height: wideLayout ? 440 : 240,
+                    height: wideLayout ? (MediaQuery.sizeOf(context).height * 0.42).clamp(180.0, 440.0) : 240,
                     child: BoardPreview(
                         level: s.data.level,
                         style: settings.style,
                         palette: palette,
                         accent: theme.accent,
                         config: s.game.config,
-                        tablet: MediaQuery.sizeOf(context).shortestSide >= 600),
+                        tablet: MediaQuery.sizeOf(context).shortestSide >= 600,
+                        landscape: MediaQuery.sizeOf(context).width > MediaQuery.sizeOf(context).height),
                   ),
                   const SizedBox(height: 16),
                   AppButton(l.play, key: const Key('play'), icon: Icons.play_arrow_rounded, height: 72, onPressed: () => open(GameMode.level)),

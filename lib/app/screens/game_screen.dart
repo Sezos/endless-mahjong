@@ -326,8 +326,22 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Center(child: pairsChip),
-            const SizedBox(height: 4),
+            // The level and open pairs on a white card, so the title reads over any photo.
+            ListenableBuilder(
+              listenable: c,
+              builder: (context, _) => Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(color: Palette.card.withValues(alpha: 0.95), borderRadius: BorderRadius.circular(Radii.control), boxShadow: Shadows.card),
+                child: Column(children: [
+                  Semantics(
+                    header: true,
+                    child: FittedBox(fit: BoxFit.scaleDown, child: Text(title, maxLines: 1, style: Type.title.copyWith(fontSize: 24))),
+                  ),
+                  Text(l.openPairs(c.openPairs), style: Type.caption.copyWith(color: Palette.ink, fontWeight: FontWeight.w700)),
+                ]),
+              ),
+            ),
+            const SizedBox(height: 8),
             Expanded(child: helpers),
             if (widget.mode != GameMode.tutorial)
               Padding(
@@ -426,8 +440,15 @@ class _HelperBar extends StatelessWidget {
     ];
     final ordered = leftHanded && !vertical ? buttons.reversed.toList() : buttons;
     if (vertical) {
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (final b in ordered) Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: b)),
+      // Share the rail's height, but never stretch into tall empty slabs (iPad landscape).
+      return Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final b in ordered)
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 136),
+              child: Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: SizedBox(height: double.infinity, child: b)),
+            ),
+          ),
       ]);
     }
     return Row(children: [
