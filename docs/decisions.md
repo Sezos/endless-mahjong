@@ -294,3 +294,23 @@ Android: `Builds/Android-Release/EndlessMahjong-1.0.0-1.aab`, first upload by ha
 - **Google Play (19 Oct, 02:29 UB):** Badral uploaded the first bundle (1.0.0, code 1) and sent the production
   release ("Initial Release", all countries) for review. Without managed publishing it goes live by itself when
   approved; later Android builds go up with `tools/release-android.sh`.
+
+### D24. What 1.1 contains, and what moved (19 Oct)
+Badral asked for every "increase our chances" item in 1.1. Built and tested (186 Flutter tests):
+- Rating prompt after the third win (≤ twice a year, never within 120 days, never right before an ad).
+- Opt-in daily reminder: offered once after a win on a later day, at the time the player already plays; Settings
+  switch and time; skips a day once the daily board is done; mentions the streak.
+- Premium (`endlessmahjong.premium`, $5.99, READY_TO_SUBMIT in App Store Connect with its review screenshot) and
+  the D18 theme rules; "Try it for one board" for a short video.
+- Android home-screen widget (today's board and streak).
+- Three 15 s ad videos (docs/ua/creatives), keywords and What's New for 1.1, a feature nomination draft,
+  an Apple Search Ads keyword plan, a public TestFlight link (https://testflight.apple.com/join/YQfygu87) with
+  build 1.1.0 (4, test ads) in beta review.
+Moved:
+- **Gold → 1.2.** A subscription needs reliable renewal checks (StoreKit 2 entitlements or a receipt server);
+  getting it wrong charges people without unlocking or unlocks for free, and subscription screens draw the
+  strictest review.
+- **iOS widget → when the portal steps are done.** The App Store Connect key cannot create provisioning profiles,
+  so Xcode could not sign the widget extension or the App Group. Code is ready in ios/TodayBoardWidget;
+  `tools/add-ios-widget.rb` lists Badral's three steps and re-adds the target.
+- The 1.1 App Store version can be created only once 1.0 leaves review.
