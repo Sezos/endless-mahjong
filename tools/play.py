@@ -12,6 +12,9 @@ Credentials: ~/.config/groveduel/play-service-account.json (never printed). Vers
                                           language's from phone/<locale>/ when there), replaced
   tools/python.sh tools/play.py promote <code> --track production --status draft|completed --version 1.0.0 --notes "..."
                                           put an uploaded version code on a track without uploading again
+  tools/python.sh tools/play.py premium   create or update the one-time product endlessmahjong.premium ($5.99, every
+                                          region priced by Play's conversion) and activate it; needs an uploaded bundle
+                                          that declares the billing permission
 """
 import argparse, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 import jwtlite
@@ -268,6 +271,39 @@ def promote(api, track, code, status, version_name, notes, public=False):
         raise
 
 
+PREMIUM_ID = "endlessmahjong.premium"
+PREMIUM_USD = "5.99"
+PREMIUM_LISTING = {"languageCode": "en-US", "title": "Premium",
+                   "description": "No ads between boards, every theme, and an extra hint on every board."}
+
+
+def money(usd):
+    """'5.99' -> Play's Money {currencyCode, units, nanos}."""
+    whole, _, cents = usd.partition(".")
+    return {"currencyCode": "USD", "units": whole, "nanos": int((cents + "000000000")[:9])}
+
+
+def premium(api, product_id=PREMIUM_ID, usd=PREMIUM_USD, listing=PREMIUM_LISTING):
+    """Creates or updates the one-time product with a price in every region Play converts to, then activates its
+    purchase option. Uses the monetization.onetimeproducts API (the old inappproducts API refuses new apps)."""
+    converted = api.call("POST", "/pricing:convertRegionPrices", {"price": money(usd)})
+    regions = converted.get("convertedRegionPrices") or {}
+    if not regions:
+        raise PlayError("Play converted %s USD to no regions" % usd)
+    version = (converted.get("regionVersion") or {}).get("version")
+    if not version:
+        raise PlayError("Play's price conversion gave no regions version")
+    configs = [{"regionCode": code, "price": value["price"], "availability": "AVAILABLE"} for code, value in sorted(regions.items())]
+    body = {"packageName": PACKAGE, "productId": product_id, "listings": [listing],
+            "purchaseOptions": [{"purchaseOptionId": "buy", "buyOption": {"legacyCompatible": True},
+                                 "regionalPricingAndAvailabilityConfigs": configs}]}
+    query = urllib.parse.urlencode({"allowMissing": "true", "regionsVersion.version": version, "updateMask": "listings,purchaseOptions"})
+    api.call("PATCH", "/onetimeproducts/%s?%s" % (product_id, query), body)
+    api.call("POST", "/onetimeproducts/%s/purchaseOptions:batchUpdateStates" % product_id, {"requests": [
+        {"activatePurchaseOptionRequest": {"packageName": PACKAGE, "productId": product_id, "purchaseOptionId": "buy"}}]})
+    return len(configs)
+
+
 def main(argv):
     parser = argparse.ArgumentParser(prog="play.py")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -284,6 +320,7 @@ def main(argv):
     pro.add_argument("--status", default="draft", choices=STATUSES)
     pro.add_argument("--version", required=True); pro.add_argument("--notes", required=True)
     pro.add_argument("--public", action="store_true", help="allow a completed production release (publishes to everyone)")
+    sub.add_parser("premium")
     args = parser.parse_args(argv)
     if args.command == "record-code":
         write_local_code(args.code); return 0
@@ -295,6 +332,8 @@ def main(argv):
         print(error, file=sys.stderr); return 3
     if args.command == "listing":
         print("listing updated: " + ", ".join(update_listing(api, args.store, args.images))); return 0
+    if args.command == "premium":
+        print("%s active in %d regions" % (PREMIUM_ID, premium(api))); return 0
     if args.command == "promote":
         promote(api, args.track, args.code, args.status, args.version, resolve_notes(args.notes), public=args.public)
         print("promoted %d to %s/%s" % (args.code, args.track, args.status)); return 0

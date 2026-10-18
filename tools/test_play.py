@@ -94,6 +94,32 @@ class TrackBodies(unittest.TestCase):
         with self.assertRaises(ValueError):
             play.track_body("internal", "0.6.0", 7, "live", "n")
 
+class Premium(unittest.TestCase):
+    def test_money_splits_dollars_and_nanos(self):
+        self.assertEqual(play.money("5.99"), {"currencyCode": "USD", "units": "5", "nanos": 990000000})
+        self.assertEqual(play.money("4"), {"currencyCode": "USD", "units": "4", "nanos": 0})
+
+    def test_premium_prices_every_region_then_activates(self):
+        api = mock.Mock()
+        api.call.side_effect = [{"convertedRegionPrices": {"US": {"price": {"currencyCode": "USD", "units": "5", "nanos": 990000000}},
+                                                           "DE": {"price": {"currencyCode": "EUR", "units": "5", "nanos": 990000000}}},
+                                 "regionVersion": {"version": "2025/03"}}, {}, {}]
+        self.assertEqual(play.premium(api), 2)
+        convert, patch, activate = api.call.call_args_list
+        self.assertEqual(convert.args[:2], ("POST", "/pricing:convertRegionPrices"))
+        self.assertTrue(patch.args[1].startswith("/onetimeproducts/endlessmahjong.premium?allowMissing=true"))
+        self.assertIn("regionsVersion.version=2025%2F03", patch.args[1])
+        configs = patch.args[2]["purchaseOptions"][0]["regionalPricingAndAvailabilityConfigs"]
+        self.assertEqual([c["regionCode"] for c in configs], ["DE", "US"])
+        self.assertEqual(activate.args[1], "/onetimeproducts/endlessmahjong.premium/purchaseOptions:batchUpdateStates")
+
+    def test_premium_stops_when_play_converts_nothing(self):
+        api = mock.Mock(); api.call.return_value = {}
+        with self.assertRaises(play.PlayError):
+            play.premium(api)
+        self.assertEqual(api.call.call_count, 1)
+
+
 class Uploads(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
