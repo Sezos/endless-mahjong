@@ -20,6 +20,10 @@ import 'state/save_data.dart';
 ///   home, home-streak, tutorial, level:N, settings, themes, win, stuck, confirm, adbreak, ads
 /// (ads: level 12 with the test banner; also pass --dart-define=EM_ADS=test)
 class ScreenshotHarness {
+  /// Screenshot runs use a fixed Thursday morning, so the week row and the streak always agree (on a Monday the
+  /// row would show only today while the card says "4 days in a row"), and the time matches the 9:41 status bar.
+  static DateTime clock() => DateTime(2026, 10, 22, 9, 41);
+
   /// Adjusts saved data before the app starts. Returns false when [start] is not a harness start.
   static bool prepare(String start, SaveData data, DateTime now) {
     if (start.isEmpty) return false;

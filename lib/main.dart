@@ -14,12 +14,14 @@ Future<void> main() async {
   final data = SaveData.decode(await store.read());
   // Screenshot and store-capture runs open one screen directly (lib/app/screenshot_harness.dart).
   const start = String.fromEnvironment('EM_START');
-  ScreenshotHarness.prepare(start, data, DateTime.now());
+  final DateTime Function()? clock = start.isEmpty ? null : ScreenshotHarness.clock;
+  ScreenshotHarness.prepare(start, data, (clock ?? DateTime.now)());
   // Bundled defaults now; the remote file is fetched by the remote-config service (Task 15).
   // Real ads (AdMob, D19) except in screenshot runs and EM_ADS=test, which draw the neutral test banner.
   const adsMode = String.fromEnvironment('EM_ADS');
   final useAdMob = start.isEmpty && adsMode != 'test' && adsMode != 'off';
-  final services = AppServices.create(data: data, store: store, config: RemoteConfig.defaults(), ads: useAdMob ? AdMobAdsService() : null);
+  final services = AppServices.create(
+      data: data, store: store, config: RemoteConfig.defaults(), ads: useAdMob ? AdMobAdsService() : null, now: clock);
   services.game.restore();
   runApp(MahjongApp(services: services, start: start));
   // Ads and consent wait for the first won board (D7); after that, every launch starts them once the UI is up.
