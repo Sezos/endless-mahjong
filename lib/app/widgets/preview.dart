@@ -32,7 +32,7 @@ class _MarkPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width * 0.5, h = w * tileAspect;
     final m = BoardMetrics(w, h, w * depthRatio, w * layerRatio, 0, Offset.zero, size, size, 0);
-    final p = TilePalette.forTheme(GameTheme('mark-${accent.toARGB32()}', '', accent, 0));
+    final p = TilePalette.forTheme(GameTheme('mark-${accent.toARGB32()}', '', accent, ThemeAccess.free));
     void tile(double angle, Offset at, int faceId) {
       canvas.save();
       canvas.translate(at.dx, at.dy);

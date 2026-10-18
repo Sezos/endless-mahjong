@@ -795,6 +795,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications are off for this app. You can allow them in your device\'s Settings.'**
   String get settingsReminderDenied;
+
+  /// No description provided for @themeEarnDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Play {n} more daily boards'**
+  String themeEarnDaily(int n);
+
+  /// No description provided for @themePremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get themePremium;
+
+  /// No description provided for @themeTryOneBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it for one board'**
+  String get themeTryOneBoard;
+
+  /// No description provided for @themeSeePremium.
+  ///
+  /// In en, this message translates to:
+  /// **'See Premium'**
+  String get themeSeePremium;
+
+  /// No description provided for @themeLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is part of Premium'**
+  String themeLockedTitle(String name);
+
+  /// No description provided for @themeLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it on your next board for a short video, or get Premium to keep every theme.'**
+  String get themeLockedBody;
+
+  /// No description provided for @themeEarnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} opens as you play'**
+  String themeEarnTitle(String name);
+
+  /// No description provided for @themeEarnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish {n} more daily boards, on any days, and it\'s yours for good.'**
+  String themeEarnBody(int n);
+
+  /// No description provided for @watchTitleTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a short video to try this theme?'**
+  String get watchTitleTheme;
+
+  /// No description provided for @watchBodyTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'A short video, usually under half a minute. Then your next board uses this theme.'**
+  String get watchBodyTheme;
+
+  /// No description provided for @shopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get shopTitle;
+
+  /// No description provided for @shopPremiumLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'No banners or between-board ads'**
+  String get shopPremiumLine1;
+
+  /// No description provided for @shopPremiumLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'Every theme, including new ones as they join'**
+  String get shopPremiumLine2;
+
+  /// No description provided for @shopPremiumLine3.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time purchase. Optional videos for extra hints stay.'**
+  String get shopPremiumLine3;
+
+  /// No description provided for @shopBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Premium for {price}'**
+  String shopBuy(String price);
+
+  /// No description provided for @shopOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'You have Premium. Thank you!'**
+  String get shopOwned;
+
+  /// No description provided for @shopRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get shopRestore;
+
+  /// No description provided for @shopUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The store isn\'t available right now. Please try again later.'**
+  String get shopUnavailable;
+
+  /// No description provided for @shopFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase didn\'t go through. You have not been charged.'**
+  String get shopFailed;
+
+  /// No description provided for @settingsPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get settingsPremium;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
 }
 
 class _AppLocalizationsDelegate

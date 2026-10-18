@@ -22,7 +22,7 @@ enum TapOutcome { ignored, selected, deselected, matched, blocked }
 
 enum BlockReason { covered, sides }
 
-enum RewardedPlacement { hint, shuffle, undo, continueBoard, streakFreeze }
+enum RewardedPlacement { hint, shuffle, undo, continueBoard, streakFreeze, themeTrial }
 
 /// Analytics sink. The real one buffers until consent (services/analytics_service.dart).
 abstract class Analytics {

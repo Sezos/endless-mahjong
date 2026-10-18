@@ -1,31 +1,65 @@
 import 'package:flutter/material.dart';
 
+/// How a theme opens (decisions D18): free, earned by playing (never by streaks, never for sale), or Premium.
+enum ThemeAccess { free, earnedDaily, premium }
+
 /// A theme: background, tile edge accent and music (spec §5, art direction table).
 class GameTheme {
   final String id;
   final String name;
   final Color accent;
-  final int unlockLevel; // 0 = always open; Gold opens all
-  const GameTheme(this.id, this.name, this.accent, this.unlockLevel);
+  final ThemeAccess access;
+  const GameTheme(this.id, this.name, this.accent, this.access);
 
   String get bgSquare => 'assets/themes/$id/bg_square.jpg';
   String get bgWide => 'assets/themes/$id/bg_wide.jpg';
   String get music => 'assets/audio/music_$id.m4a';
 }
 
+/// Daily boards (any days) that open an earned theme.
+const earnDailyBoards = 7;
+
 const gameThemes = [
-  GameTheme('garden', 'Calm garden', Color(0xFF4F7F6A), 0),
-  GameTheme('beach', 'Beach', Color(0xFF2D7D8C), 0),
-  GameTheme('lake', 'Mountain lake', Color(0xFF3B6E99), 0),
-  GameTheme('autumn', 'Autumn', Color(0xFFA0522D), 15),
-  GameTheme('winter', 'Winter', Color(0xFF2F5D50), 30),
+  GameTheme('garden', 'Calm garden', Color(0xFF4F7F6A), ThemeAccess.free),
+  GameTheme('beach', 'Beach', Color(0xFF2D7D8C), ThemeAccess.free),
+  GameTheme('lake', 'Mountain lake', Color(0xFF3B6E99), ThemeAccess.earnedDaily),
+  GameTheme('autumn', 'Autumn', Color(0xFFA0522D), ThemeAccess.premium),
+  GameTheme('winter', 'Winter', Color(0xFF2F5D50), ThemeAccess.premium),
 ];
 
 GameTheme themeById(String id) => gameThemes.firstWhere((t) => t.id == id, orElse: () => gameThemes.first);
 
-/// Whether [t] is open for this player: by level, in December for winter, or with Gold.
-bool themeUnlocked(GameTheme t, {required int level, required bool gold, required DateTime now}) =>
-    gold || t.unlockLevel == 0 || level >= t.unlockLevel || (t.id == 'winter' && now.month == 12);
+/// What stands between the player and a theme: nothing, more daily boards, or Premium.
+sealed class ThemeLock {
+  const ThemeLock();
+}
+
+class ThemeOpen extends ThemeLock {
+  const ThemeOpen();
+}
+
+class ThemeEarn extends ThemeLock {
+  final int remaining;
+  const ThemeEarn(this.remaining);
+}
+
+class ThemePremium extends ThemeLock {
+  const ThemePremium();
+}
+
+/// Premium (or Gold) opens every theme; earned themes open for everyone who plays, payers included;
+/// Winter is free for everyone through December.
+ThemeLock themeLock(GameTheme t, {required int dailyBoards, required bool premium, required DateTime now}) {
+  if (premium) return const ThemeOpen();
+  switch (t.access) {
+    case ThemeAccess.free:
+      return const ThemeOpen();
+    case ThemeAccess.earnedDaily:
+      return dailyBoards >= earnDailyBoards ? const ThemeOpen() : ThemeEarn(earnDailyBoards - dailyBoards);
+    case ThemeAccess.premium:
+      return t.id == 'winter' && now.month == 12 ? const ThemeOpen() : const ThemePremium();
+  }
+}
 
 /// Colours used to draw tiles. Contrast is checked in tests (art direction rule 3).
 class TilePalette {

@@ -235,5 +235,61 @@
     }
   },
   "settingsReminderOff": "Off",
-  "settingsReminderDenied": "Notifications are off for this app. You can allow them in your device's Settings."
+  "settingsReminderDenied": "Notifications are off for this app. You can allow them in your device's Settings.",
+  "themeEarnDaily": "Play {n} more daily boards",
+  "@themeEarnDaily": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "themePremium": "Premium",
+  "themeTryOneBoard": "Try it for one board",
+  "themeSeePremium": "See Premium",
+  "themeLockedTitle": "{name} is part of Premium",
+  "@themeLockedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "themeLockedBody": "Try it on your next board for a short video, or get Premium to keep every theme.",
+  "themeEarnTitle": "{name} opens as you play",
+  "@themeEarnTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "themeEarnBody": "Finish {n} more daily boards, on any days, and it's yours for good.",
+  "@themeEarnBody": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "watchTitleTheme": "Watch a short video to try this theme?",
+  "watchBodyTheme": "A short video, usually under half a minute. Then your next board uses this theme.",
+  "shopTitle": "Premium",
+  "shopPremiumLine1": "No banners or between-board ads",
+  "shopPremiumLine2": "Every theme, including new ones as they join",
+  "shopPremiumLine3": "One-time purchase. Optional videos for extra hints stay.",
+  "shopBuy": "Get Premium for {price}",
+  "@shopBuy": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "shopOwned": "You have Premium. Thank you!",
+  "shopRestore": "Restore purchases",
+  "shopUnavailable": "The store isn't available right now. Please try again later.",
+  "shopFailed": "The purchase didn't go through. You have not been charged.",
+  "settingsPremium": "Premium",
+  "ok": "OK"
 }

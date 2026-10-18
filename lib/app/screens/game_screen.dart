@@ -70,6 +70,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _awake.release();
+    s.trialThemeId = null; // a tried theme lasts one board
     c.removeListener(_onGame);
     _blockedTimer?.cancel();
     c.pauseClock();
@@ -98,7 +99,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       if (!(c.hasBoard && c.mode == widget.mode && c.win == null)) c.start(widget.mode, f);
       if (widget.mode == GameMode.tutorial) c.guideHint();
       c.resumeClock();
-      s.audio.playMusic(themeById(s.data.settings.themeId).music);
+      s.audio.playMusic(themeById(s.boardThemeId).music);
     });
   }
 
@@ -247,7 +248,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   Widget _build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final settings = s.data.settings;
-    final theme = themeById(settings.themeId);
+    final theme = themeById(s.boardThemeId);
     final palette = TilePalette.forTheme(theme, highContrast: settings.highContrast || MediaQuery.highContrastOf(context));
     final media = MediaQuery.of(context);
     final isTablet = media.size.shortestSide >= 600;

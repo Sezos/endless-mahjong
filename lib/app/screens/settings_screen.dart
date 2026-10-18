@@ -4,6 +4,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/faces.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app.dart';
+import '../state/game_controller.dart';
+import '../widgets/ads_ui.dart';
+import 'shop_screen.dart';
+import 'game_screen.dart';
 import '../state/engagement.dart';
 import '../theme/design.dart';
 import '../theme/themes.dart';
@@ -209,6 +213,7 @@ class SettingsScreen extends StatelessWidget {
             _Toggle(l.settingsLeftHanded, st.leftHanded, (v) => st.leftHanded = v),
             _Toggle(l.settingsAutoFinish, st.autoFinish, (v) => st.autoFinish = v),
             _Link(l.themes, Icons.palette_rounded, () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ThemesScreen()))),
+            _Link(l.settingsPremium, Icons.workspace_premium_rounded, () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ShopScreen()))),
           ]),
           _Section(l.sectionSound, [
             _Toggle(l.settingsMusic, st.music, (v) {
@@ -257,17 +262,24 @@ class ThemesScreen extends StatelessWidget {
             childAspectRatio: 1.32,
             children: [
               for (final t in gameThemes)
-                _ThemeCard(
-                  theme: t,
-                  open: themeUnlocked(t, level: s.data.level, gold: s.entitlements.gold, now: DateTime.now()),
-                  chosen: st.themeId == t.id,
-                  onChoose: () {
-                    st.themeId = t.id;
-                    s.audio.playMusic(t.music);
-                  },
-                  lockedText: l.opensAtLevel(t.unlockLevel),
-                  inUseText: l.inUse,
-                ),
+                Builder(builder: (context) {
+                  final lock = themeLock(t, dailyBoards: s.data.dailyTimesMs.length, premium: s.entitlements.adsRemoved, now: DateTime.now());
+                  return _ThemeCard(
+                    theme: t,
+                    open: lock is ThemeOpen,
+                    chosen: st.themeId == t.id,
+                    onChoose: () {
+                      st.themeId = t.id;
+                      s.audio.playMusic(t.music);
+                    },
+                    onLocked: () => showThemeLocked(context, t, lock),
+                    lockedText: switch (lock) {
+                      ThemeEarn(:final remaining) => l.themeEarnDaily(remaining),
+                      _ => l.themePremium,
+                    },
+                    inUseText: l.inUse,
+                  );
+                }),
             ],
           );
         }),
@@ -279,16 +291,16 @@ class ThemesScreen extends StatelessWidget {
 class _ThemeCard extends StatelessWidget {
   final GameTheme theme;
   final bool open, chosen;
-  final VoidCallback onChoose;
+  final VoidCallback onChoose, onLocked;
   final String lockedText, inUseText;
-  const _ThemeCard({required this.theme, required this.open, required this.chosen, required this.onChoose, required this.lockedText, required this.inUseText});
+  const _ThemeCard(
+      {required this.theme, required this.open, required this.chosen, required this.onChoose, required this.onLocked, required this.lockedText, required this.inUseText});
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
       selected: chosen,
-      enabled: open,
       label: open ? (chosen ? '${theme.name}, $inUseText' : theme.name) : '${theme.name}, $lockedText',
       excludeSemantics: true,
       child: DecoratedBox(
@@ -302,7 +314,7 @@ class _ThemeCard extends StatelessWidget {
           child: Material(
             color: Palette.card,
             child: InkWell(
-              onTap: open ? onChoose : null,
+              onTap: open ? onChoose : onLocked,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Expanded(
                   child: Stack(fit: StackFit.expand, children: [
@@ -424,5 +436,35 @@ class _ReminderRowState extends State<_ReminderRow> {
         ),
       if (_note != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_note!, style: Type.caption)),
     ]);
+  }
+}
+
+/// A locked theme: earned ones say how many daily boards remain; Premium ones offer a one-board try (a short
+/// video, asked first) or the Premium page. Offers live here and in Settings only, never as pop-ups (D7).
+Future<void> showThemeLocked(BuildContext context, GameTheme t, ThemeLock lock) async {
+  final s = AppScope.of(context);
+  final l = AppLocalizations.of(context);
+  if (lock is ThemeEarn) {
+    await showAppSheet<void>(context,
+        title: l.themeEarnTitle(t.name),
+        body: l.themeEarnBody(lock.remaining),
+        icon: Icons.wb_sunny_rounded,
+        actions: (context) => [AppButton(l.ok, onPressed: () => Navigator.pop(context))]);
+    return;
+  }
+  final choice = await showAppSheet<String>(context,
+      title: l.themeLockedTitle(t.name),
+      body: l.themeLockedBody,
+      icon: Icons.palette_rounded,
+      actions: (context) => [
+            AppButton(l.themeTryOneBoard, key: const Key('tryTheme'), icon: Icons.play_circle_fill_rounded, onPressed: () => Navigator.pop(context, 'try')),
+            AppButton.secondary(l.themeSeePremium, key: const Key('seePremium'), onPressed: () => Navigator.pop(context, 'shop')),
+          ]);
+  if (!context.mounted) return;
+  if (choice == 'shop') {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ShopScreen()));
+  } else if (choice == 'try' && await confirmAndWatch(context, RewardedPlacement.themeTrial)) {
+    s.trialThemeId = t.id;
+    if (context.mounted) Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GameScreen(mode: GameMode.level)));
   }
 }

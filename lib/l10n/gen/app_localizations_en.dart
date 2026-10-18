@@ -432,4 +432,82 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsReminderDenied =>
       'Notifications are off for this app. You can allow them in your device\'s Settings.';
+
+  @override
+  String themeEarnDaily(int n) {
+    return 'Play $n more daily boards';
+  }
+
+  @override
+  String get themePremium => 'Premium';
+
+  @override
+  String get themeTryOneBoard => 'Try it for one board';
+
+  @override
+  String get themeSeePremium => 'See Premium';
+
+  @override
+  String themeLockedTitle(String name) {
+    return '$name is part of Premium';
+  }
+
+  @override
+  String get themeLockedBody =>
+      'Try it on your next board for a short video, or get Premium to keep every theme.';
+
+  @override
+  String themeEarnTitle(String name) {
+    return '$name opens as you play';
+  }
+
+  @override
+  String themeEarnBody(int n) {
+    return 'Finish $n more daily boards, on any days, and it\'s yours for good.';
+  }
+
+  @override
+  String get watchTitleTheme => 'Watch a short video to try this theme?';
+
+  @override
+  String get watchBodyTheme =>
+      'A short video, usually under half a minute. Then your next board uses this theme.';
+
+  @override
+  String get shopTitle => 'Premium';
+
+  @override
+  String get shopPremiumLine1 => 'No banners or between-board ads';
+
+  @override
+  String get shopPremiumLine2 => 'Every theme, including new ones as they join';
+
+  @override
+  String get shopPremiumLine3 =>
+      'One-time purchase. Optional videos for extra hints stay.';
+
+  @override
+  String shopBuy(String price) {
+    return 'Get Premium for $price';
+  }
+
+  @override
+  String get shopOwned => 'You have Premium. Thank you!';
+
+  @override
+  String get shopRestore => 'Restore purchases';
+
+  @override
+  String get shopUnavailable =>
+      'The store isn\'t available right now. Please try again later.';
+
+  @override
+  String get shopFailed =>
+      'The purchase didn\'t go through. You have not been charged.';
+
+  @override
+  String get settingsPremium => 'Premium';
+
+  @override
+  String get ok => 'OK';
 }

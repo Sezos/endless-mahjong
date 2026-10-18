@@ -14,6 +14,7 @@ Future<bool> showRewardedConfirm(BuildContext context, RewardedPlacement p) asyn
     RewardedPlacement.undo => (l.watchTitleUndo, l.watchBodyUndo, Icons.undo_rounded),
     RewardedPlacement.continueBoard => (l.watchTitleContinue, l.watchBodyContinue, Icons.layers_clear_rounded),
     RewardedPlacement.streakFreeze => (l.watchTitleFreeze, l.watchBodyFreeze, Icons.ac_unit_rounded),
+    RewardedPlacement.themeTrial => (l.watchTitleTheme, l.watchBodyTheme, Icons.palette_rounded),
   };
   final yes = await showAppSheet<bool>(
     context,

@@ -6,6 +6,7 @@ import '../core/remote_config.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../services/ads_service.dart';
 import '../services/audio_service.dart';
+import '../services/purchase_service.dart';
 import '../services/reminder_service.dart';
 import '../services/review_service.dart';
 import 'screenshot_harness.dart';
@@ -23,7 +24,12 @@ class AppServices {
   final AudioService audio;
   final AdsService ads;
   final InterstitialScheduler interstitials;
-  Entitlements entitlements = Entitlements.none;
+  /// Premium removes banners and between-board ads and opens every theme (D18). Gold arrives in 1.2.
+  Entitlements get entitlements => Entitlements(adsRemoved: data.premium);
+  PurchaseService? purchases;
+  /// A theme tried for one board with a short video; used by the next board only.
+  String? trialThemeId;
+  String get boardThemeId => trialThemeId ?? data.settings.themeId;
   /// The daily reminder and the store rating sheet: set in main() for the real app, null in tests.
   ReminderService? reminder;
   ReviewService? review;

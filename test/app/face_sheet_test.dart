@@ -18,7 +18,7 @@ class _Sheet extends CustomPainter {
     canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFFE9E2D3));
     const w = 90.0, h = w * tileAspect, cols = 9;
     final m = BoardMetrics(w, h, w * depthRatio, w * layerRatio, w * gapRatio, Offset.zero, size, size, 0);
-    final p = TilePalette.forTheme(const GameTheme('garden', '', Color(0xFF4F7F6A), 0));
+    final p = TilePalette.forTheme(const GameTheme('garden', '', Color(0xFF4F7F6A), ThemeAccess.free));
     for (var i = 0; i < count; i++) {
       final x = 16 + (i % cols) * (w + 18), y = 16 + (i ~/ cols) * (h + 22);
       paintTile(canvas, m, Rect.fromLTWH(x, y, w, h), i, style, p, blocked: blocked && i.isOdd);

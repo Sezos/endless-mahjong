@@ -47,6 +47,7 @@ class SaveData {
   List<int> reviewAsksUtcMs; // when the store rating prompt was requested
   bool reminderAsked; // the daily-reminder offer was shown once
   int? reminderMinutes; // daily reminder time, minutes after local midnight; null = off
+  bool premium; // Premium bought (decisions D18); kept here so it works offline, re-checked by Restore
 
   SaveData({
     required this.settings,
@@ -63,6 +64,7 @@ class SaveData {
     List<int>? reviewAsksUtcMs,
     this.reminderAsked = false,
     this.reminderMinutes,
+    this.premium = false,
   })  : bestTimesMs = bestTimesMs ?? {},
         dailyTimesMs = dailyTimesMs ?? {},
         weeklyDone = weeklyDone ?? {},
@@ -91,6 +93,7 @@ class SaveData {
         'reviewAsksUtcMs': reviewAsksUtcMs,
         'reminderAsked': reminderAsked,
         'reminderMinutes': reminderMinutes,
+        'premium': premium,
       };
 
   String encode() => jsonEncode(toJson());
@@ -117,6 +120,7 @@ class SaveData {
         reviewAsksUtcMs: ((j['reviewAsksUtcMs'] as List?) ?? const []).cast<int>().toList(),
         reminderAsked: j['reminderAsked'] as bool? ?? false,
         reminderMinutes: j['reminderMinutes'] as int?,
+        premium: j['premium'] as bool? ?? false,
       );
     } catch (_) {
       return SaveData.fresh();

@@ -12,6 +12,7 @@ import 'core/remote_config.dart';
 import 'firebase_options.dart';
 import 'services/admob_ads_service.dart';
 import 'services/analytics_service.dart';
+import 'services/purchase_service.dart';
 import 'services/reminder_service.dart';
 import 'services/review_service.dart';
 
@@ -58,6 +59,7 @@ Future<void> main() async {
   if (useAdMob) {
     services.reminder = ReminderService();
     services.review = ReviewService();
+    services.purchases = PurchaseService(data: data, save: services.save)..init();
     services.rescheduleReminder(); // refresh the week's text and today's skip
   }
   runApp(MahjongApp(services: services, start: start));
