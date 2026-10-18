@@ -17,6 +17,10 @@ class FakeReminder implements ReminderService {
   @override
   bool get ready => true;
   @override
+  void Function()? onTap;
+  @override
+  Future<bool> launchedFromNotification() async => false;
+  @override
   Future<bool> requestPermission() async => permission;
   @override
   Future<void> schedule({required int minutes, required bool doneToday, required String title, required String Function(int day) bodyFor}) async {
