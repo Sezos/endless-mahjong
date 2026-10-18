@@ -310,7 +310,7 @@ Moved:
 - **Gold → 1.2.** A subscription needs reliable renewal checks (StoreKit 2 entitlements or a receipt server);
   getting it wrong charges people without unlocking or unlocks for free, and subscription screens draw the
   strictest review.
-- **iOS widget → when the portal steps are done.** The App Store Connect key cannot create provisioning profiles,
+- **iOS widget → done the same night (build 1.1.0 (5)).** Was: when the portal steps are done. The App Store Connect key cannot create provisioning profiles,
   so Xcode could not sign the widget extension or the App Group. Code is ready in ios/TodayBoardWidget;
   `tools/add-ios-widget.rb` lists Badral's three steps and re-adds the target.
 - The 1.1 App Store version can be created only once 1.0 leaves review.
