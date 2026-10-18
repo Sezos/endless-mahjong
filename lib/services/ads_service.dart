@@ -7,9 +7,10 @@ import '../core/ad_policy.dart';
 /// Result of a rewarded video request.
 enum RewardResult { watched, failedGranted, cancelled }
 
-/// The ads boundary (spec §6). The AdMob implementation (D19) arrives with the AdMob app IDs (Task 15); until then
-/// [FakeAdsService] stands in, so the game, the confirm sheet and the policy are exercised end to end.
-abstract class AdsService {
+/// The ads boundary (spec §6). [AdMobAdsService] in the apps; [FakeAdsService] in tests, screenshots and the
+/// simulator harness, so the game, the confirm sheet and the policy are exercised end to end.
+/// It notifies when the banner loads or goes, so the game reserves the shelf only while a real banner shows.
+abstract class AdsService extends ChangeNotifier {
   bool get started;
   /// True while a banner is loaded and on screen; the game reserves space only then.
   bool get bannerAvailable;
@@ -18,9 +19,16 @@ abstract class AdsService {
   Widget? bannerWidget(BuildContext context);
   Future<void> start();
   Future<bool> showInterstitial();
-  Future<RewardResult> showRewarded(String placement);
+  /// Shows a rewarded video. Calls [RewardedTicket.markShown] the moment the ad is on screen, and shows nothing
+  /// if the ticket has already expired (the player was granted the reward instead).
+  Future<RewardResult> showRewarded(String placement, RewardedTicket ticket);
   void showBanner();
   void hideBanner();
+
+  /// Whether the law asks for a "Privacy choices" entry (GDPR, US states). Known only after [start].
+  bool get privacyChoicesRequired;
+  /// Opens Google's privacy options form so the player can change their consent.
+  Future<void> showPrivacyChoices();
 }
 
 /// Applies [AdPolicy] with the session facts the policy needs and nothing else.
@@ -68,16 +76,29 @@ class InterstitialScheduler {
   }
 }
 
-/// Grants the reward when no ad arrives within [timeout] (spec §6: a missing ad never costs the player).
-Future<RewardResult> rewardedWithTimeout(Future<RewardResult> Function() show, {Duration timeout = const Duration(seconds: 5)}) async {
-  try {
-    return await show().timeout(timeout);
-  } on TimeoutException {
-    return RewardResult.failedGranted;
-  }
+/// One rewarded request. The 5 s grace covers only the wait for the ad to appear, never the video itself.
+class RewardedTicket {
+  bool _shown = false, _expired = false;
+  bool get shown => _shown;
+  bool get expired => _expired;
+  void markShown() => _shown = true;
 }
 
-class FakeAdsService implements AdsService {
+/// Grants the reward when no ad has appeared within [timeout] (spec §6: a missing ad never costs the player).
+/// Once an ad is on screen, the result waits for the player to finish or close it.
+Future<RewardResult> rewardedWithTimeout(Future<RewardResult> Function(RewardedTicket ticket) show,
+    {Duration timeout = const Duration(seconds: 5)}) {
+  final ticket = RewardedTicket();
+  final result = show(ticket);
+  final Future<RewardResult> grace = Future<void>.delayed(timeout).then((_) {
+    if (ticket.shown) return result;
+    ticket._expired = true;
+    return Future.value(RewardResult.failedGranted);
+  });
+  return Future.any([result, grace]);
+}
+
+class FakeAdsService extends AdsService {
   bool _started = false;
   final Duration videoLength;
   /// Screenshot and layout runs draw a neutral test banner so the shelf can be seen.
@@ -101,8 +122,9 @@ class FakeAdsService implements AdsService {
   }
 
   @override
-  Future<RewardResult> showRewarded(String placement) async {
+  Future<RewardResult> showRewarded(String placement, RewardedTicket ticket) async {
     rewardeds++;
+    ticket.markShown();
     await Future<void>.delayed(videoLength);
     return RewardResult.watched;
   }
@@ -111,6 +133,10 @@ class FakeAdsService implements AdsService {
   void showBanner() => bannerVisible = true;
   @override
   void hideBanner() => bannerVisible = false;
+  @override
+  bool get privacyChoicesRequired => false;
+  @override
+  Future<void> showPrivacyChoices() async {}
 }
 
 class _TestBanner extends StatelessWidget {

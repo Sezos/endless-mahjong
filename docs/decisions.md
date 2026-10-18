@@ -248,3 +248,6 @@ date. Nothing had been built on MAX yet (the app runs `FakeAdsService`), so the 
   need AdMob as a network inside it. Reconsider if AdMob's fill or prices disappoint after launch.
 - Unchanged: every placement rule, cap and floor in D7 and `core/ad_policy.dart`; rewarded still grants after 5 s.
 - D2 (MAX verification) stays as history.
+- **Test ads by default (added 18 Oct):** every build requests Google's sample units unless made with
+  `--dart-define=EM_ADS=live`, so TestFlight testers never click real ads. Only the App Store and Play
+  production builds pass it. The 5 s "no ad, free reward" grace covers only the wait for the ad to appear.

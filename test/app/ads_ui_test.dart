@@ -24,6 +24,26 @@ SaveData returning() => SaveData.fresh()
   ..level = 12
   ..firstOpenUtcMs = DateTime.now().toUtc().subtract(const Duration(days: 3)).millisecondsSinceEpoch;
 
+/// A banner that arrives after the board is already on screen, like a real network banner.
+class LateBannerAds extends FakeAdsService {
+  bool loaded = false;
+  bool privacy = false;
+  int privacyOpened = 0;
+  @override
+  bool get bannerAvailable => loaded;
+  @override
+  Widget? bannerWidget(BuildContext context) => loaded ? const Text('Late ad') : null;
+  void arrive() {
+    loaded = true;
+    notifyListeners();
+  }
+
+  @override
+  bool get privacyChoicesRequired => privacy;
+  @override
+  Future<void> showPrivacyChoices() async => privacyOpened++;
+}
+
 void main() {
   testWidgets('ad_break_card_shows_before_the_interstitial_then_leaves', (t) async {
     final ads = FakeAdsService();
@@ -79,5 +99,38 @@ void main() {
     await t.pump();
     expect(find.text('Protect your streak'), findsNothing);
     expect(GameMode.values, isNotEmpty);
+  });
+
+  testWidgets('banner_shelf_appears_when_a_banner_loads_after_the_board', (t) async {
+    final ads = LateBannerAds();
+    await pumpApp(t, data: returning(), ads: ads);
+    expect(find.text('Late ad'), findsNothing, reason: 'no empty slot while nothing has loaded');
+    ads.arrive();
+    await t.pump();
+    expect(find.text('Late ad'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('privacy_choices_shows_only_where_the_law_asks', (t) async {
+    for (final required in [false, true]) {
+      final ads = LateBannerAds()..privacy = required;
+      t.view.physicalSize = const Size(402, 874) * 3;
+      t.view.devicePixelRatio = 3;
+      addTearDown(t.view.reset);
+      final s = AppServices.create(data: returning(), store: MemorySaveStore(), config: RemoteConfig.defaults(), ads: ads);
+      await t.pumpWidget(MahjongApp(services: s, start: 'settings'));
+      await t.pump();
+      // The list builds rows lazily: scroll to Terms, the row just above, before looking.
+      await t.scrollUntilVisible(find.text('Terms of use'), 200, scrollable: find.byType(Scrollable).first);
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -300));
+      await t.pump();
+      final row = find.text('Privacy choices');
+      expect(row, required ? findsOneWidget : findsNothing);
+      if (required) {
+        await t.tap(row);
+        await t.pump();
+        expect(ads.privacyOpened, 1);
+      }
+    }
   });
 }

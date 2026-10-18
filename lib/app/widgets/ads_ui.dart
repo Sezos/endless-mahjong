@@ -13,7 +13,7 @@ Future<bool> confirmAndWatch(BuildContext context, RewardedPlacement p) async {
   final yes = await showRewardedConfirm(context, p);
   if (!yes) return false;
   s.audio.pauseMusic();
-  final r = await rewardedWithTimeout(() => s.ads.showRewarded(p.name));
+  final r = await rewardedWithTimeout((ticket) => s.ads.showRewarded(p.name, ticket));
   s.audio.resumeMusic();
   return r != RewardResult.cancelled;
 }

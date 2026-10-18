@@ -222,6 +222,8 @@ class SettingsScreen extends StatelessWidget {
             _Link(l.settingsSupport, Icons.help_outline_rounded, () => launchUrl(Uri.parse('$siteBase/support.html'))),
             _Link(l.settingsPrivacy, Icons.privacy_tip_outlined, () => launchUrl(Uri.parse('$siteBase/privacy.html'))),
             _Link(l.settingsTerms, Icons.description_outlined, () => launchUrl(Uri.parse('$siteBase/terms.html'))),
+            if (s.ads.privacyChoicesRequired)
+              _Link(l.settingsPrivacyChoices, Icons.tune_rounded, () => s.ads.showPrivacyChoices()),
           ]),
         ]),
       ),

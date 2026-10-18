@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../core/ad_policy.dart';
 import '../../core/layouts.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../../services/ads_service.dart';
 import '../../services/audio_service.dart';
 import '../app.dart';
 import '../state/game_controller.dart';
@@ -199,8 +198,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: Builder(builder: _build));
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      // The ads service notifies when a banner loads or goes, so the shelf appears only with a real banner.
+      child: ListenableBuilder(listenable: s.ads, builder: (context, _) => _build(context)));
 
   Widget _build(BuildContext context) {
     final l = AppLocalizations.of(context);

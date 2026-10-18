@@ -5,6 +5,7 @@ import 'app/app.dart';
 import 'app/screenshot_harness.dart';
 import 'app/state/save_data.dart';
 import 'core/remote_config.dart';
+import 'services/admob_ads_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,7 +16,12 @@ Future<void> main() async {
   const start = String.fromEnvironment('EM_START');
   ScreenshotHarness.prepare(start, data, DateTime.now());
   // Bundled defaults now; the remote file is fetched by the remote-config service (Task 15).
-  final services = AppServices.create(data: data, store: store, config: RemoteConfig.defaults());
+  // Real ads (AdMob, D19) except in screenshot runs and EM_ADS=test, which draw the neutral test banner.
+  const adsMode = String.fromEnvironment('EM_ADS');
+  final useAdMob = start.isEmpty && adsMode != 'test' && adsMode != 'off';
+  final services = AppServices.create(data: data, store: store, config: RemoteConfig.defaults(), ads: useAdMob ? AdMobAdsService() : null);
   services.game.restore();
   runApp(MahjongApp(services: services, start: start));
+  // Ads and consent wait for the first won board (D7); after that, every launch starts them once the UI is up.
+  if (useAdMob && data.tutorialDone) WidgetsBinding.instance.addPostFrameCallback((_) => services.ads.start());
 }
