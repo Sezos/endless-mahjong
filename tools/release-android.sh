@@ -36,7 +36,21 @@ CODE=$(tools/python.sh tools/play.py next-code)
 echo "== building Android $VERSION ($CODE)"
 flutter build appbundle --release --build-name "$VERSION" --build-number "$CODE" ${EM_ADS:+--dart-define=EM_ADS=$EM_ADS} \
   --obfuscate --split-debug-info=Builds/symbols/android-$VERSION-$CODE >Builds/logs/flutter-android.log 2>&1 \
-  || { echo "flutter build failed; see Builds/logs/flutter-android.log"; exit 4; }
+  || {
+    # Flutter 3.47 reports "failed to strip debug symbols" when the symbols sit in BUNDLE-METADATA (where Play
+    # wants them) even though the shipped libraries are stripped. Accept only that message, and only after
+    # checking every shipped .so ourselves.
+    grep -q "failed to strip debug symbols from native libraries" Builds/logs/flutter-android.log \
+      && [ -f build/app/outputs/bundle/release/app-release.aab ] \
+      || { echo "flutter build failed; see Builds/logs/flutter-android.log"; exit 4; }
+    READELF=$(ls "$HOME"/Library/Android/sdk/ndk/*/toolchains/llvm/prebuilt/*/bin/llvm-readelf 2>/dev/null | tail -1)
+    [ -x "$READELF" ] || { echo "no llvm-readelf in the NDK to check stripping"; exit 4; }
+    LIBS=$(mktemp -d); unzip -q -o build/app/outputs/bundle/release/app-release.aab 'base/lib/*' -d "$LIBS"
+    for so in "$LIBS"/base/lib/*/*.so; do
+      ! "$READELF" -S "$so" | grep -q '\.debug_' || { echo "shipped library still has debug info: ${so#$LIBS/}"; exit 4; }
+    done
+    rm -rf "$LIBS"; echo "== native libraries checked: stripped (Flutter's strip warning ignored)"
+  }
 mkdir -p Builds/Android-Release
 AAB=Builds/Android-Release/EndlessMahjong-$VERSION-$CODE.aab
 cp build/app/outputs/bundle/release/app-release.aab "$AAB"
