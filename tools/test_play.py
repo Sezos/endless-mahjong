@@ -111,7 +111,7 @@ class Premium(unittest.TestCase):
         self.assertIn("regionsVersion.version=2025%2F03", patch.args[1])
         configs = patch.args[2]["purchaseOptions"][0]["regionalPricingAndAvailabilityConfigs"]
         self.assertEqual([c["regionCode"] for c in configs], ["DE", "US"])
-        self.assertEqual(activate.args[1], "/onetimeproducts/endlessmahjong.premium/purchaseOptions:batchUpdateStates")
+        self.assertEqual(activate.args[1], "/oneTimeProducts/endlessmahjong.premium/purchaseOptions:batchUpdateStates")
         self.assertEqual([l["languageCode"] for l in patch.args[2]["listings"]], ["en-US", "de-DE", "fr-FR", "es-ES", "pt-BR"])
         self.assertTrue(all(len(l["description"]) <= 200 and len(l["title"]) <= 55 for l in patch.args[2]["listings"]))
 

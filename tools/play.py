@@ -303,7 +303,7 @@ def premium(api, product_id=PREMIUM_ID, usd=PREMIUM_USD, listings=PREMIUM_LISTIN
                                  "regionalPricingAndAvailabilityConfigs": configs}]}
     query = urllib.parse.urlencode({"allowMissing": "true", "regionsVersion.version": version, "updateMask": "listings,purchaseOptions"})
     api.call("PATCH", "/onetimeproducts/%s?%s" % (product_id, query), body)
-    api.call("POST", "/onetimeproducts/%s/purchaseOptions:batchUpdateStates" % product_id, {"requests": [
+    api.call("POST", "/oneTimeProducts/%s/purchaseOptions:batchUpdateStates" % product_id, {"requests": [
         {"activatePurchaseOptionRequest": {"packageName": PACKAGE, "productId": product_id, "purchaseOptionId": "buy"}}]})
     return len(configs)
 
