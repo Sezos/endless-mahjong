@@ -70,17 +70,19 @@ class ProgressScreen extends StatelessWidget {
             stat(l.progressBestStreak, '${d.streak.best > d.streak.count ? d.streak.best : d.streak.count}', Icons.local_florist_rounded),
           ]),
         ),
-        const SizedBox(height: 16),
-        AppCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(l.progressBestTimes, style: Type.title.copyWith(fontSize: 22)),
-            const SizedBox(height: 6),
-            if (!hasTimes) Text(l.progressNoTimes, style: Type.caption),
-            time(l.progressBestDaily, d.bestTimesMs['daily']),
-            time(l.progressBestWeekly, d.bestTimesMs['weekly']),
-            for (final n in sizes) time(l.progressBestTiles(n), d.bestTimesMs['tiles:$n']),
-          ]),
-        ),
+        if (d.settings.showTimes) ...[
+          const SizedBox(height: 16),
+          AppCard(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(l.progressBestTimes, style: Type.title.copyWith(fontSize: 22)),
+              const SizedBox(height: 6),
+              if (!hasTimes) Text(l.progressNoTimes, style: Type.caption),
+              time(l.progressBestDaily, d.bestTimesMs['daily']),
+              time(l.progressBestWeekly, d.bestTimesMs['weekly']),
+              for (final n in sizes) time(l.progressBestTiles(n), d.bestTimesMs['tiles:$n']),
+            ]),
+          ),
+        ],
         if (lakeLock is ThemeEarn) ...[
           const SizedBox(height: 16),
           AppCard(

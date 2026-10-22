@@ -38,6 +38,9 @@ class ScreenshotHarness {
         ..bestTimesMs.addAll({'daily': 251000, 'weekly': 612000, 'tiles:72': 198000, 'tiles:100': 342000});
     }
     data.current = null;
+    // Store screenshots, previews and ad clips never show a time, so "no countdown" is never in doubt (phase-2
+    // brief rule 2.9). EM_TIMES=on keeps them for internal review shots of the win sheet and Progress.
+    data.settings.showTimes = const String.fromEnvironment('EM_TIMES') == 'on';
     const theme = String.fromEnvironment('EM_THEME');
     if (theme.isNotEmpty) data.settings.themeId = theme;
     const style = String.fromEnvironment('EM_STYLE');

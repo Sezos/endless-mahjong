@@ -21,26 +21,32 @@ Future<bool> confirmAndWatch(BuildContext context, RewardedPlacement p) async {
 /// The banner's own shelf at the bottom of the game: separated from the helper buttons by a gap and a
 /// hairline, on a quiet paper strip, so it is clearly not part of the game and never an accidental tap
 /// (AdMob placement policy; Apple 2.5.18). 50 pt on phones, 90 pt on tablets.
+/// [clearance] is the distance from whatever sits above the shelf to the ad itself (phase-2 brief 3D): 48 pt
+/// below the Undo, Hint and Shuffle buttons in portrait, 24 pt below the board in landscape.
 class BannerShelf extends StatelessWidget {
+  static const belowHelpers = 48.0, belowTiles = 24.0;
+  static const _inset = 6.0, _hairline = 1.0;
+
   final Widget banner;
   final bool tablet;
-  const BannerShelf({super.key, required this.banner, required this.tablet});
+  final double clearance;
+  const BannerShelf({super.key, required this.banner, required this.tablet, this.clearance = belowHelpers});
 
   @override
   Widget build(BuildContext context) {
     final height = tablet ? 90.0 : 50.0;
     final width = tablet ? 728.0 : 320.0;
     return Padding(
-      padding: const EdgeInsets.only(top: 14),
+      padding: EdgeInsets.only(top: clearance - _inset - _hairline),
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
           color: Palette.paper.withValues(alpha: 0.94),
-          border: const Border(top: BorderSide(color: Palette.line)),
+          border: const Border(top: BorderSide(color: Palette.line, width: _hairline)),
         ),
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: _inset),
         alignment: Alignment.center,
-        child: SizedBox(width: width, height: height, child: banner),
+        child: SizedBox(key: const Key('bannerAd'), width: width, height: height, child: banner),
       ),
     );
   }

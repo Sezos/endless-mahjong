@@ -117,6 +117,35 @@ void main() {
     }
   });
 
+  // The store text says every board has a solution; a Shuffle re-deals faces, so it must keep that true.
+  // Counts real shuffles (boards played part-way, then shuffled) until 1,000 have been replayed to a clear.
+  test('one_thousand_shuffled_boards_replay_to_clear', () {
+    var shuffled = 0, unavailable = 0, s = 0;
+    while (shuffled < 1000) {
+      expect(s, lessThan(3000), reason: 'too few boards could be shuffled ($shuffled of $s)');
+      final (slots, faces) = spec(s);
+      final b = deal(slots: slots, faceIds: faces, seed: s).board;
+      final r = Pcg32(s, 11);
+      final moves = r.nextInt(b.remainingCount ~/ 2);
+      for (var k = 0; k < moves && b.matchablePairs().isNotEmpty; k++) {
+        final options = b.matchablePairs();
+        final (a, c) = options[r.nextInt(options.length)];
+        b.match(a, c);
+      }
+      s++;
+      if (b.isCleared) continue;
+      final res = shuffle(b, s * 7919 + 3);
+      if (!res.possible) {
+        unavailable++;
+        continue;
+      }
+      replay(b.copy(), res.solution!, 'shuffled seed ${s - 1}');
+      shuffled++;
+    }
+    // ignore: avoid_print
+    print('1000 shuffles replayed from $s boards ($unavailable could not be shuffled)');
+  });
+
   test('shuffle_unavailable_on_pure_stack', () {
     final b = stacked([Slot(0, 0, 0), Slot(0, 0, 1)], [4, 4]);
     expect(b.openPairs(), 0);

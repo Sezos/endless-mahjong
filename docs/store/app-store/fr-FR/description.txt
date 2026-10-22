@@ -1,10 +1,10 @@
-Un mahjong solitaire apaisant, avec de grandes tuiles faciles à lire et sans chrono.
+Un mahjong solitaire apaisant, avec de grandes tuiles faciles à lire et sans compte à rebours.
 
-DE GRANDES TUILES QUE L'ON VOIT VRAIMENT
+DE GRANDES TUILES BIEN NETTES
 Chaque tuile est grande et nette, avec un grand chiffre ou une grande lettre dans le coin. Choisissez à tout moment une taille de tuile plus grande, activez le contraste élevé ou jouez avec des formes simples à la place des tuiles classiques.
 
-SANS CHRONO, SANS PRESSION
-Prenez tout le temps qu'il vous faut. Il n'y a d'horloge nulle part dans le jeu.
+SANS COMPTE À REBOURS, SANS PRESSION
+Prenez tout le temps qu'il vous faut : rien ne s'écoule. Le temps passé sur un plateau n'apparaît qu'une fois celui-ci terminé, et vous pouvez le masquer dans les réglages.
 
 TOUJOURS UNE SOLUTION
 Chaque plateau peut être terminé tel qu'il se présente. L'indicateur « Open pairs » (paires libres) montre combien de paires vous pouvez former à l'instant, et il est toujours exact. Le mélange n'a lieu que si vous le demandez, et si jamais vous êtes bloqué, vous pouvez recommencer le même plateau gratuitement.
@@ -24,7 +24,7 @@ Touchez deux tuiles identiques et libres pour les retirer. Une tuile est libre q
 
 Les menus du jeu sont pour l'instant en anglais, avec peu de mots, tous simples.
 
-Le jeu est gratuit et affiche des publicités entre les plateaux, jamais pendant que vous jouez. Premium est un achat unique qui retire les bannières et les publicités entre les plateaux, débloque tous les thèmes, ajoute un indice gratuit supplémentaire à chaque plateau et, sur iPhone et iPad, des icônes d'application supplémentaires. Les styles de tuiles en gros caractères et adaptés aux daltoniens sont toujours gratuits.
+Le jeu est gratuit. Une petite bannière s'affiche sous le plateau, et une courte publicité peut passer entre deux plateaux, jamais au milieu d'une partie. Premium est un achat unique qui retire les bannières et les publicités entre les plateaux, débloque tous les thèmes, ajoute un indice gratuit supplémentaire à chaque plateau et, sur iPhone et iPad, des icônes d'application supplémentaires. Les styles de tuiles en gros caractères et adaptés aux daltoniens sont toujours gratuits.
 
 Conditions d'utilisation : https://mahjong.badral.dev/terms.html
 Politique de confidentialité : https://mahjong.badral.dev/privacy.html

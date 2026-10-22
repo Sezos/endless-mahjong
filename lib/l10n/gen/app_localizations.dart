@@ -472,6 +472,12 @@ abstract class AppLocalizations {
   /// **'Finish the board for me when every tile is free'**
   String get settingsAutoFinish;
 
+  /// No description provided for @settingsShowTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my times'**
+  String get settingsShowTimes;
+
   /// No description provided for @settingsReminder.
   ///
   /// In en, this message translates to:

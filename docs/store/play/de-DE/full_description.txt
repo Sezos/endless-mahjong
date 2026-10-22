@@ -1,10 +1,10 @@
-Ruhiges Mahjong-Solitär mit großen, gut lesbaren Steinen und ohne Zeitdruck.
+Ruhiges Mahjong-Solitär mit großen, gut lesbaren Steinen und ohne Zeitlimit.
 
-GROSSE STEINE, DIE MAN WIRKLICH SIEHT
+GROSSE, KLARE STEINE
 Jeder Stein ist groß und deutlich, mit einer großen Zahl oder einem großen Buchstaben in der Ecke. Wählen Sie jederzeit noch größere Steine, schalten Sie auf hohen Kontrast um oder spielen Sie mit einfachen Formen statt klassischer Steine.
 
-KEIN ZEITDRUCK, KEINE EILE
-Lassen Sie sich so viel Zeit, wie Sie möchten. Nirgendwo im Spiel läuft eine Uhr.
+KEIN COUNTDOWN, KEINE EILE
+Lassen Sie sich so viel Zeit, wie Sie möchten: Nichts läuft ab. Wie lange ein Brett gedauert hat, sehen Sie erst, wenn es gelöst ist, und in den Einstellungen können Sie die Zeit ausblenden.
 
 IMMER LÖSBAR
 Jedes Brett lässt sich so lösen, wie es ausgelegt wird. Die Anzeige „Open pairs“ (offene Paare) zeigt, wie viele Paare Sie gerade entfernen können, und sie stimmt immer. Gemischt wird nur, wenn Sie es wünschen, und sollten Sie einmal nicht weiterkommen, können Sie dasselbe Brett kostenlos von vorn beginnen.
@@ -24,7 +24,7 @@ Tippen Sie auf zwei gleiche, freie Steine, um sie zu entfernen. Ein Stein ist fr
 
 Die Menüs des Spiels sind derzeit auf Englisch und kommen mit wenigen, einfachen Wörtern aus.
 
-Das Spiel ist kostenlos und zeigt Werbung zwischen den Brettern, nie während Sie spielen. Premium ist ein einmaliger Kauf, der Banner und die Werbung zwischen den Brettern entfernt, alle Themen freischaltet, auf jedem Brett einen zusätzlichen kostenlosen Hinweis gibt und auf iPhone und iPad zusätzliche App-Symbole bietet. Steinstile in Großschrift und für Farbenblinde sind immer kostenlos.
+Das Spiel ist kostenlos. Unter dem Brett steht ein kleines Werbebanner, und zwischen zwei Brettern kann eine kurze Werbung laufen, nie mitten in einem Brett. Premium ist ein einmaliger Kauf, der Banner und die Werbung zwischen den Brettern entfernt, alle Themen freischaltet, auf jedem Brett einen zusätzlichen kostenlosen Hinweis gibt und auf iPhone und iPad zusätzliche App-Symbole bietet. Steinstile in Großschrift und für Farbenblinde sind immer kostenlos.
 
 Nutzungsbedingungen: https://mahjong.badral.dev/terms.html
 Datenschutzerklärung: https://mahjong.badral.dev/privacy.html

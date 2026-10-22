@@ -58,7 +58,7 @@ Future<StuckChoice?> showStuckSheet(BuildContext context, {required bool shuffle
 /// Wins worth a word: the first, then round numbers. Quiet: one line on the win sheet, nothing more.
 bool isMilestone(int wins) => wins == 1 || wins == 10 || wins == 25 || wins == 50 || (wins >= 100 && wins % 100 == 0);
 
-Future<bool> showWinSheet(BuildContext context, WinSummary w, GameMode mode, {int? nextLevel, int? wins}) async {
+Future<bool> showWinSheet(BuildContext context, WinSummary w, GameMode mode, {int? nextLevel, int? wins, bool showTimes = true}) async {
   final l = AppLocalizations.of(context);
   final milestone = mode != GameMode.tutorial && wins != null && isMilestone(wins)
       ? (wins == 1 ? l.winMilestoneFirst : l.winMilestone(wins))
@@ -77,8 +77,8 @@ Future<bool> showWinSheet(BuildContext context, WinSummary w, GameMode mode, {in
           decoration: BoxDecoration(color: Palette.card, borderRadius: BorderRadius.circular(Radii.control), boxShadow: Shadows.card),
           child: Row(children: [
             stat('${w.score}', l.statScore),
-            stat(formatDuration(w.timeMs), l.statTime),
-            if (w.newBest)
+            if (showTimes) stat(formatDuration(w.timeMs), l.statTime),
+            if (showTimes && w.newBest)
               stat('★', l.statNewBest) // new best, never a 'you did worse'
             else if (nextLevel != null)
               stat('$nextLevel', l.statNext)

@@ -22,6 +22,17 @@ class AdMobAdsService extends AdsService {
   final void Function(PaidImpression)? onPaid;
   AdMobAdsService({this.onPaid});
 
+  /// G-rated ads only, and every request tagged not child-directed and not under the age of consent: the app is
+  /// rated 4+/Everyone for an adult audience (phase-2 brief 3D). 9.1.0's replacement, `ageRestrictedTreatment`,
+  /// can only say "child", "teen" or nothing, so the explicit "no" tags stay until the plugin offers one.
+  static final requestConfiguration = RequestConfiguration(
+    maxAdContentRating: MaxAdContentRating.g,
+    // ignore: deprecated_member_use
+    tagForChildDirectedTreatment: TagForChildDirectedTreatment.no,
+    // ignore: deprecated_member_use
+    tagForUnderAgeOfConsent: TagForUnderAgeOfConsent.no,
+  );
+
   AdUnits get _units => Platform.isIOS ? (live ? liveIos : testIos) : (live ? liveAndroid : testAndroid);
 
   bool _started = false, _starting = false, _canRequest = false, _privacyRequired = false, _bannerWanted = true;
@@ -53,7 +64,7 @@ class AdMobAdsService extends AdsService {
           await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() == PrivacyOptionsRequirementStatus.required;
       if (_canRequest) {
         await MobileAds.instance.initialize();
-        await MobileAds.instance.updateRequestConfiguration(RequestConfiguration(maxAdContentRating: MaxAdContentRating.g));
+        await MobileAds.instance.updateRequestConfiguration(requestConfiguration);
         _started = true;
         _loadBanner();
         _loadInterstitial();

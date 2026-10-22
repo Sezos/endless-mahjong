@@ -19,7 +19,7 @@ shoot() { # <device name> <tag> <start>
     --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 2>/dev/null || true
   xcrun simctl uninstall "$udid" dev.badral.endlessmahjong 2>/dev/null || true
   log="Builds/logs/capture-$tag.log"
-  flutter run -d "$udid" --dart-define=MUTED=true --dart-define=EM_START="$start" ${EM_ADS:+--dart-define=EM_ADS=$EM_ADS} ${EM_THEME:+--dart-define=EM_THEME=$EM_THEME} ${EM_STYLE:+--dart-define=EM_STYLE=$EM_STYLE} > "$log" 2>&1 &
+  flutter run -d "$udid" --dart-define=MUTED=true --dart-define=EM_START="$start" ${EM_ADS:+--dart-define=EM_ADS=$EM_ADS} ${EM_THEME:+--dart-define=EM_THEME=$EM_THEME} ${EM_STYLE:+--dart-define=EM_STYLE=$EM_STYLE} ${EM_TIMES:+--dart-define=EM_TIMES=$EM_TIMES} > "$log" 2>&1 &
   pid=$!
   for i in $(seq 1 120); do sleep 2; grep -q "Flutter run key commands" "$log" && break; kill -0 $pid 2>/dev/null || { echo "flutter run exited on $tag (see $log)"; return 3; }; done
   sleep 5

@@ -8,7 +8,7 @@ import '../../core/faces.dart';
 class Settings extends ChangeNotifier {
   double _tileScale;
   TileStyle _style;
-  bool _highContrast, _leftHanded, _music, _sfx, _haptics, _autoFinish, _highlightFree;
+  bool _highContrast, _leftHanded, _music, _sfx, _haptics, _autoFinish, _highlightFree, _showTimes;
   String? _reminderTime;
   String _themeId;
 
@@ -22,6 +22,7 @@ class Settings extends ChangeNotifier {
     bool haptics = true,
     bool autoFinish = false,
     bool highlightFree = true,
+    bool showTimes = true,
     String? reminderTime,
     String themeId = 'garden',
   })  : _tileScale = tileScale,
@@ -33,6 +34,7 @@ class Settings extends ChangeNotifier {
         _haptics = haptics,
         _autoFinish = autoFinish,
         _highlightFree = highlightFree,
+        _showTimes = showTimes,
         _reminderTime = reminderTime,
         _themeId = themeId;
 
@@ -47,6 +49,10 @@ class Settings extends ChangeNotifier {
   bool get haptics => _haptics;
   bool get autoFinish => _autoFinish;
   bool get highlightFree => _highlightFree;
+
+  /// The time a board took, best times and "your time yesterday". Nothing ever counts down; this hides even the
+  /// after-the-fact times (phase-2 brief rule 2.9: the store promises no countdown).
+  bool get showTimes => _showTimes;
   String? get reminderTime => _reminderTime;
   String get themeId => _themeId;
 
@@ -67,6 +73,7 @@ class Settings extends ChangeNotifier {
   set haptics(bool v) => _set(() => _haptics = v);
   set autoFinish(bool v) => _set(() => _autoFinish = v);
   set highlightFree(bool v) => _set(() => _highlightFree = v);
+  set showTimes(bool v) => _set(() => _showTimes = v);
   set reminderTime(String? v) => _set(() => _reminderTime = v);
   set themeId(String v) => _set(() => _themeId = v);
 
@@ -80,6 +87,7 @@ class Settings extends ChangeNotifier {
         'haptics': _haptics,
         'autoFinish': _autoFinish,
         'highlightFree': _highlightFree,
+        'showTimes': _showTimes,
         'reminderTime': _reminderTime,
         'themeId': _themeId,
       };
@@ -94,6 +102,7 @@ class Settings extends ChangeNotifier {
         haptics: j['haptics'] as bool? ?? true,
         autoFinish: j['autoFinish'] as bool? ?? false,
         highlightFree: j['highlightFree'] as bool? ?? true,
+        showTimes: j['showTimes'] as bool? ?? true,
         reminderTime: j['reminderTime'] as String?,
         themeId: j['themeId'] as String? ?? 'garden',
       );

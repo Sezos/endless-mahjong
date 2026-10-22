@@ -1,1 +1,1 @@
-solitario,solitaire,parejas,pares,gratis,clásico,mayores,relajante,diario,offline,fácil,zen,puzzle
+solitario,solitaire,parejas,pares,gratis,clásico,relajante,diario,offline,fácil,zen,puzzle

@@ -12,6 +12,19 @@ BANNED_LOCAL = ("werbefrei", "ohne werbung", "keine werbung", "gehirn", "gedäch
                 "sin anuncios", "sin publicidad", "cerebro", "memoria", "demencia", "niños", "ganar", "dinero", "premio",
                 "sem anúncios", "sem publicidade", "sem propaganda", "cérebro", "memória", "demência", "crianças", "ganh",
                 "dinheiro", "prêmio", "qi")
+# Phase-2 brief rule 2.9 (Meta Personal Attributes, applied to store text, keywords and captions): describe the game,
+# never the viewer's age, eyesight, memory or health; no cognitive or wellness claims; nothing that sounds like money
+# or gambling; and "no countdown", never "no timer" or "no clock", because the app shows the time after a board.
+RULE_2_9 = (
+    # English
+    "no timer", "no clock", "actually see", "people like you", "seniors", "over 60", "your eyes", "brain", "focus",
+    "sharp", "stress", "anxiety", "sleep", "jackpot", "casino", "lottery", "earn", "payout", r"bet\b", r"spin\b",
+    # German, French, Spanish, Portuguese: no-clock claims, "you really see", age words, wellness words
+    "zeitdruck", "läuft eine uhr", "wirklich sieht", "senioren", "konzentration", "entspannt den kopf",
+    "sans chrono", "pas de chrono", "d'horloge", "voit vraiment", "seniors", "personnes âgées", "concentration",
+    "sin reloj", "ningún reloj", "ven de verdad", "mayores", "concentración", "estrés",
+    "sem relógio", "há relógio", "enxerga de verdade", "idosos", "concentração", "estresse",
+)
 # What App Store Connect takes per language. en-US keeps its name and subtitle in app-store.json; every other language
 # carries them as name.txt and subtitle.txt. Review notes are one text per version, not per language.
 APP_STORE_FILES = ("description.txt", "keywords.txt", "promotional_text.txt", "whats_new.txt")
@@ -94,7 +107,7 @@ class AppStoreText(unittest.TestCase):
 
     def test_fixed_decisions(self):
         l = self.listing
-        self.assertEqual((l["name"], l["subtitle"], l["release_type"]), ("Endless Mahjong: Big Tiles", "No timer. Always solvable.", "MANUAL"))
+        self.assertEqual((l["name"], l["subtitle"], l["release_type"]), ("Endless Mahjong: Big Tiles", "No countdown. Always solvable.", "MANUAL"))
         self.assertEqual(l["primary_category"], "GAMES")
         self.assertTrue(l["privacy_url"].startswith("https://mahjong.badral.dev/"))
         self.assertTrue(l["age_rating"]["advertising"], "the free game shows ads")
@@ -166,6 +179,14 @@ class AllText(unittest.TestCase):
             low = text.lower()
             for phrase in BANNED + BANNED_LOCAL:
                 self.assertIsNone(re.search(r"\b%s" % re.escape(phrase), low), "%s contains '%s'" % (path, phrase.strip()))
+
+    def test_rule_2_9_describe_the_game_not_the_viewer(self):
+        for path, text in every_text():
+            if path.endswith("review_notes.txt"):
+                continue  # reviewer-facing, never shown to players
+            low = text.lower()
+            for phrase in RULE_2_9:
+                self.assertIsNone(re.search(r"\b" + phrase if phrase[0].isalpha() else phrase, low), "%s contains '%s'" % (path, phrase))
 
     def test_no_personal_data(self):
         for path, text in every_text():

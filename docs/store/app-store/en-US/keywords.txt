@@ -1,1 +1,1 @@
-solitaire,pairs,match,large print,easy,seniors,relaxing,classic,daily,offline,calm,zen,puzzle,simple
+solitaire,pairs,match,large print,easy,relaxing,classic,daily,offline,calm,zen,puzzle,simple

@@ -228,6 +228,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Finish the board for me when every tile is free';
 
   @override
+  String get settingsShowTimes => 'Show my times';
+
+  @override
   String get settingsReminder => 'Daily reminder';
 
   @override

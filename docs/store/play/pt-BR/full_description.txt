@@ -1,10 +1,10 @@
-Mahjong solitário tranquilo, com peças grandes e fáceis de ler, sem relógio.
+Mahjong solitário tranquilo, com peças grandes e fáceis de ler, sem contagem regressiva.
 
-PEÇAS GRANDES QUE VOCÊ ENXERGA DE VERDADE
+PEÇAS GRANDES E NÍTIDAS
 Cada peça é grande e nítida, com um número ou uma letra bem grande no canto. Escolha a qualquer momento um tamanho de peça maior, ative o alto contraste ou jogue com formas simples no lugar das peças clássicas.
 
-SEM RELÓGIO, SEM PRESSA
-Leve o tempo que quiser. Não há relógio em nenhum lugar do jogo.
+SEM CONTAGEM REGRESSIVA, SEM PRESSA
+Leve o tempo que quiser: nada se esgota. O tempo que um tabuleiro levou só aparece depois que você o termina, e dá para escondê-lo nas configurações.
 
 SEMPRE TEM SOLUÇÃO
 Todo tabuleiro pode ser concluído do jeito que é distribuído. O indicador “Open pairs” (pares livres) mostra quantos pares você pode formar agora, e ele sempre diz a verdade. As peças só são embaralhadas quando você pede, e se em algum momento você ficar sem saída, pode recomeçar o mesmo tabuleiro de graça.
@@ -24,7 +24,7 @@ Toque em duas peças iguais que estejam livres para removê-las. Uma peça está
 
 Os menus do jogo estão por enquanto em inglês, com poucas palavras, todas simples.
 
-O jogo é gratuito e mostra anúncios entre um tabuleiro e outro, nunca enquanto você joga. O Premium é uma compra única que remove os banners e os anúncios entre tabuleiros, libera todos os temas, acrescenta uma dica grátis a mais em cada tabuleiro e, no iPhone e no iPad, ícones extras para o aplicativo. Os estilos de peça em letras grandes e para daltônicos são sempre gratuitos.
+O jogo é gratuito. Um pequeno banner fica abaixo do tabuleiro, e um anúncio curto pode aparecer entre um tabuleiro e outro, nunca no meio de uma partida. O Premium é uma compra única que remove os banners e os anúncios entre tabuleiros, libera todos os temas, acrescenta uma dica grátis a mais em cada tabuleiro e, no iPhone e no iPad, ícones extras para o aplicativo. Os estilos de peça em letras grandes e para daltônicos são sempre gratuitos.
 
 Termos de uso: https://mahjong.badral.dev/terms.html
 Política de privacidade: https://mahjong.badral.dev/privacy.html

@@ -218,6 +218,7 @@ class SettingsScreen extends StatelessWidget {
           _Section(l.sectionPlay, [
             _Toggle(l.settingsLeftHanded, st.leftHanded, (v) => st.leftHanded = v),
             _Toggle(l.settingsAutoFinish, st.autoFinish, (v) => st.autoFinish = v),
+            _Toggle(l.settingsShowTimes, st.showTimes, (v) => st.showTimes = v),
             _Link(l.themes, Icons.palette_rounded, () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ThemesScreen()))),
             _Link(l.settingsPremium, Icons.workspace_premium_rounded, () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ShopScreen()))),
             if (AppIconService.supported) const _AppIconRow(),

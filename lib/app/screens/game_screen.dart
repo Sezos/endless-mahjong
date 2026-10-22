@@ -35,6 +35,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   bool _started = false;
   int _tutorialStep = 0;
   bool _sheetOpen = false;
+  /// The banner steps aside for the win celebration and everything up to the next board, the stuck sheet, and
+  /// any page opened over the board, such as Settings and the shop (phase-2 brief 3D). One flag per reason, so a
+  /// flow that hands over to another (a restart during the celebration that leaves the board stuck) never
+  /// brings the banner back early.
+  bool _asideForWin = false, _asideForStuck = false, _asideForPage = false;
+  bool get _bannerAside => _asideForWin || _asideForStuck || _asideForPage;
   int? _stuckShownAt;
   int _lastRemaining = -1;
   Timer? _blockedTimer;
@@ -103,6 +109,21 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     });
   }
 
+  void _aside({bool? win, bool? stuck, bool? page}) {
+    if (!mounted) return;
+    setState(() {
+      _asideForWin = win ?? _asideForWin;
+      _asideForStuck = stuck ?? _asideForStuck;
+      _asideForPage = page ?? _asideForPage;
+    });
+  }
+
+  Future<void> _openSettings() async {
+    _aside(page: true);
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
+    _aside(page: false);
+  }
+
   /// "Next board" after a level win: if the policy allows an interstitial, the ad-break card first.
   Future<void> _adBreak(int level) async {
     if (!mounted || !s.interstitials.due(level)) return;
@@ -137,6 +158,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (_sheetOpen) return;
     if (c.win != null) {
       _sheetOpen = true;
+      _aside(win: true);
       s.refreshOutside(); // today's reminder and the widget, even if the app is closed on the win sheet
       s.audio.play(Sfx.win);
       s.audio.haptic(Haptic.win);
@@ -148,6 +170,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     } else if (c.stuck && _stuckShownAt != c.version) {
       _stuckShownAt = c.version;
       _sheetOpen = true;
+      _aside(stuck: true);
       WidgetsBinding.instance.addPostFrameCallback((_) => _showStuck());
       // A still screen (nothing animating) may never draw another frame on its own: ask for one.
       WidgetsBinding.instance.scheduleFrame();
@@ -155,6 +178,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _showWin() async {
+    try {
+      await _winFlow();
+    } finally {
+      _aside(win: false); // back with the next board (after any ad break)
+    }
+  }
+
+  Future<void> _winFlow() async {
     final win = c.win, mode = c.mode;
     if (win == null || mode == null) {
       // The state moved on before the sheet could open (e.g. a restart): never leave the screen wedged.
@@ -162,7 +193,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       _onGame();
       return;
     }
-    final next = await showWinSheet(context, win, mode, nextLevel: mode == GameMode.level ? s.data.level : null, wins: s.data.wins);
+    final next = await showWinSheet(context, win, mode,
+        nextLevel: mode == GameMode.level ? s.data.level : null, wins: s.data.wins, showTimes: s.data.settings.showTimes);
     _sheetOpen = false;
     if (!mounted) return;
     if (s.trialThemeId != null) setState(() => s.trialThemeId = null); // a tried theme lasts one board
@@ -213,6 +245,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _showStuck() async {
+    try {
+      await _stuckFlow();
+    } finally {
+      _aside(stuck: false);
+    }
+  }
+
+  Future<void> _stuckFlow() async {
     if (!c.stuck) {
       _sheetOpen = false;
       _onGame();
@@ -255,7 +295,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final isTablet = media.size.shortestSide >= 600;
     final landscape = media.size.width > media.size.height;
     // The slot exists only while a real banner is showing: an empty reserved strip looks unfinished.
-    final showBanner = widget.mode != GameMode.tutorial && !(s.entitlements.adsRemoved || s.entitlements.gold) && s.ads.bannerAvailable;
+    final showBanner = widget.mode != GameMode.tutorial && !(s.entitlements.adsRemoved || s.entitlements.gold) && s.ads.bannerAvailable && !_bannerAside;
 
     Widget board = LayoutBuilder(builder: (context, box) {
       _ensureStarted(widget.mode == GameMode.daily || widget.mode == GameMode.weekly
@@ -332,7 +372,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             RoundIconButton(
               icon: Icons.settings_rounded,
               tooltip: l.settings,
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+              onPressed: _openSettings,
             )
           else
             const SizedBox(width: 60),
@@ -374,7 +414,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     ]);
 
     final bannerView = showBanner ? s.ads.bannerWidget(context) : null;
-    final banner = bannerView != null ? BannerShelf(banner: bannerView, tablet: isTablet) : const SizedBox(height: 8);
+    final banner = bannerView != null
+        ? BannerShelf(banner: bannerView, tablet: isTablet, clearance: landscape ? BannerShelf.belowTiles : BannerShelf.belowHelpers)
+        : const SizedBox(height: 8);
 
     if (landscape) {
       final rail = SizedBox(
@@ -407,7 +449,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                   RoundIconButton(
                     icon: Icons.settings_rounded,
                     tooltip: l.settings,
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                    onPressed: _openSettings,
                   ),
                 ]),
               ),
