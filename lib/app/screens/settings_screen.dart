@@ -244,6 +244,9 @@ class SettingsScreen extends StatelessWidget {
             _Link(l.settingsTerms, Icons.description_outlined, () => launchUrl(Uri.parse('$siteBase/terms.html'))),
             if (s.ads.privacyChoicesRequired)
               _Link(l.settingsPrivacyChoices, Icons.tune_rounded, () => s.ads.showPrivacyChoices()),
+            // US state laws name this link; it opens the same Google form, which shows the US opt-out there.
+            if (s.ads.privacyChoicesRequired && s.ads.usPrivacyRegion)
+              _Link(l.settingsDoNotSell, Icons.privacy_tip_rounded, () => s.ads.showPrivacyChoices()),
           ]),
         ]),
       ),

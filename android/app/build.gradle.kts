@@ -37,6 +37,8 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             // Play shows readable native crashes only when the bundle carries the symbol table.
             ndk { debugSymbolLevel = "FULL" }
+            // Singular and the Install Referrer client must survive R8 (Singular's Android guide).
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }

@@ -5,6 +5,18 @@ import 'package:flutter/foundation.dart';
 import '../app/state/game_controller.dart';
 import 'admob_ads_service.dart';
 
+/// Sends every game event to several sinks (Firebase and attribution).
+class TeeAnalytics implements Analytics {
+  final List<Analytics> sinks;
+  TeeAnalytics(this.sinks);
+  @override
+  void log(String name, [Map<String, Object> params = const {}]) {
+    for (final s in sinks) {
+      s.log(name, params);
+    }
+  }
+}
+
 /// Firebase Analytics and Crashlytics behind the game's [Analytics] sink (decisions D7, D15).
 /// Collection is off at launch (Info.plist and the Android manifest say so). Events wait in a small buffer until
 /// [enable] runs after the player's consent (the same moment ads start); crashes are kept on the device until then

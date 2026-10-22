@@ -45,6 +45,13 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAdvertisingAttributionReportEndpoint</key>
+	<string>https://singular-bi.net</string>
+	<key>AdAttributionKit</key>
+	<dict>
+		<key>AttributionCopyEndpoint</key>
+		<string>https://singular-bi.net</string>
+	</dict>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>This lets ads be more relevant to you. The game plays the same either way.</string>
 	<key>SKAdNetworkItems</key>

@@ -240,6 +240,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrivacyChoices => 'Privacy choices';
 
   @override
+  String get settingsDoNotSell =>
+      'Do not sell or share my personal information';
+
+  @override
   String get settingsReportAd => 'Report an ad';
 
   @override

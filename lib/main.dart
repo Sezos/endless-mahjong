@@ -14,6 +14,8 @@ import 'firebase_options.dart';
 import 'services/admob_ads_service.dart';
 import 'services/analytics_service.dart';
 import 'services/launch_actions.dart';
+import 'services/measurement_service.dart';
+import 'services/privacy_signals.dart';
 import 'services/purchase_service.dart';
 import 'services/remote_config_service.dart';
 import 'services/reminder_service.dart';
@@ -47,13 +49,22 @@ Future<void> main() async {
       debugPrint('firebase: $e');
     }
   }
-  final ads = useAdMob ? AdMobAdsService(onPaid: (p) => analytics?.adImpression(p)) : null;
+  // Attribution (Singular, D15): inert without the SDK key; see Measurement for when it may start.
+  final measurement = useAdMob ? Measurement(SingularAttribution()) : null;
+  final ads = useAdMob
+      ? AdMobAdsService(onPaid: (p) {
+          analytics?.adImpression(p);
+          measurement?.adImpression(p);
+        })
+      : null;
   // Remote tuning: the last good copy from the site (else bundled defaults); a fresh copy is fetched in the
   // background for the next launch, so nothing changes mid-session.
   final remote = RemoteConfigService();
   final config = useAdMob ? await remote.cachedOrDefaults() : RemoteConfig.defaults();
   if (useAdMob) unawaited(remote.refresh());
-  final services = AppServices.create(data: data, store: store, config: config, ads: ads, analytics: analytics, now: clock);
+  final sinks = [?analytics, ?measurement];
+  final services = AppServices.create(
+      data: data, store: store, config: config, ads: ads, analytics: sinks.isEmpty ? null : TeeAnalytics(sinks), now: clock);
   // Consent is gathered when ads start (after the first won board); measurement switches on at the same moment.
   if (ads != null && analytics != null) {
     final sink = analytics;
@@ -74,4 +85,16 @@ Future<void> main() async {
   runApp(MahjongApp(services: services, start: start));
   // Ads and consent wait for the first won board (D7); after that, every launch starts them once the UI is up.
   if (useAdMob && data.tutorialDone) WidgetsBinding.instance.addPostFrameCallback((_) => services.ads.start());
+  // Attribution starts at launch where no consent is needed (a silent check, no form), and re-reads the consent
+  // whenever it may have changed: ads starting after the first win, or Privacy choices closing.
+  if (ads != null && measurement != null) {
+    var epoch = -1;
+    Future<void> refresh() async {
+      if (ads.consentEpoch == epoch) return;
+      epoch = ads.consentEpoch;
+      measurement.update(consentRequired: ads.consentRequired, signals: await PrivacySignals.read());
+    }
+    ads.addListener(() => unawaited(refresh()));
+    unawaited(ads.checkConsent().then((_) => refresh()));
+  }
 }

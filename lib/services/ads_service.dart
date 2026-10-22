@@ -30,6 +30,19 @@ abstract class AdsService extends ChangeNotifier {
   /// Opens Google's privacy options form so the player can change their consent.
   Future<void> showPrivacyChoices();
 
+  /// A US state privacy law applies here, so Settings also names the entry "Do not sell or share my personal
+  /// information" (phase-2 brief 3D). Known only after [start].
+  bool get usPrivacyRegion => false;
+
+  /// Whether Google's form still has to ask for consent here (GDPR regions before an answer); null until known.
+  bool? get consentRequired => false;
+
+  /// Finds out [consentRequired] without showing anything (the form itself waits for the first won board, D7).
+  Future<bool?> checkConsent() async => consentRequired;
+
+  /// Bumped whenever consent may have changed (ads started, Privacy choices closed), so measurement re-reads it.
+  int get consentEpoch => 0;
+
   /// The last few ads shown (network, format, ad unit, time), for "Report an ad" (Apple 2.5.18, spec §6).
   List<String> recentAds() => const [];
 }

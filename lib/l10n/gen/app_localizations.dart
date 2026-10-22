@@ -496,6 +496,12 @@ abstract class AppLocalizations {
   /// **'Privacy choices'**
   String get settingsPrivacyChoices;
 
+  /// No description provided for @settingsDoNotSell.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not sell or share my personal information'**
+  String get settingsDoNotSell;
+
   /// No description provided for @settingsReportAd.
   ///
   /// In en, this message translates to:

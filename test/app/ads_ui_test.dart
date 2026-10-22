@@ -39,7 +39,7 @@ SaveData returning() => SaveData.fresh()
 /// A banner that arrives after the board is already on screen, like a real network banner.
 class LateBannerAds extends FakeAdsService {
   bool loaded = false;
-  bool privacy = false;
+  bool privacy = false, us = false;
   int privacyOpened = 0;
   @override
   bool get bannerAvailable => loaded;
@@ -52,6 +52,8 @@ class LateBannerAds extends FakeAdsService {
 
   @override
   bool get privacyChoicesRequired => privacy;
+  @override
+  bool get usPrivacyRegion => us;
   @override
   Future<void> showPrivacyChoices() async => privacyOpened++;
 }
@@ -216,6 +218,33 @@ void main() {
         await t.tap(row);
         await t.pump();
         expect(ads.privacyOpened, 1);
+      }
+    }
+  });
+
+  testWidgets('us_players_also_get_do_not_sell_or_share', (t) async {
+    for (final us in [false, true]) {
+      final ads = LateBannerAds()
+        ..privacy = true
+        ..us = us;
+      t.view.physicalSize = const Size(402, 874) * 3;
+      t.view.devicePixelRatio = 3;
+      addTearDown(t.view.reset);
+      final s = AppServices.create(data: returning(), store: MemorySaveStore(), config: RemoteConfig.defaults(), ads: ads);
+      await t.pumpWidget(MahjongApp(services: s, start: 'settings'));
+      await t.pump();
+      await t.scrollUntilVisible(find.text('Terms of use'), 200, scrollable: find.byType(Scrollable).first);
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -300));
+      await t.pump();
+      expect(find.text('Privacy choices'), findsOneWidget);
+      final row = find.text('Do not sell or share my personal information');
+      expect(row, us ? findsOneWidget : findsNothing);
+      if (us) {
+        await t.ensureVisible(row);
+        await t.pump();
+        await t.tap(row);
+        await t.pump();
+        expect(ads.privacyOpened, 1, reason: 'it opens Google\'s form, which shows the US opt-out');
       }
     }
   });

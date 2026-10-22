@@ -19,7 +19,9 @@ flutter test >Builds/logs/release-tests.log 2>&1 || { echo "tests fail; see Buil
 BUILD=$(tools/python.sh tools/asc.py next-build)
 [[ "$BUILD" =~ ^[1-9][0-9]*$ ]] || { echo "unexpected next build number '$BUILD'"; exit 4; }
 echo "== building $VERSION ($BUILD), ads: ${EM_ADS:-test}"
-flutter build ios --release --config-only --build-name "$VERSION" --build-number "$BUILD" ${EM_ADS:+--dart-define=EM_ADS=$EM_ADS} >Builds/logs/flutter-ios.log 2>&1 || { echo "flutter build failed; see Builds/logs/flutter-ios.log"; exit 4; }
+. tools/singular-defines.sh
+flutter build ios --release --config-only --build-name "$VERSION" --build-number "$BUILD" ${EM_ADS:+--dart-define=EM_ADS=$EM_ADS} \
+  ${SINGULAR_DEFINES[@]+"${SINGULAR_DEFINES[@]}"} >Builds/logs/flutter-ios.log 2>&1 || { echo "flutter build failed; see Builds/logs/flutter-ios.log"; exit 4; }
 PLIST=ios/Runner/Info.plist
 /usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$PLIST" | grep -q false || { echo "ITSAppUsesNonExemptEncryption=false missing from Info.plist"; exit 4; }
 [ -f ios/Runner/PrivacyInfo.xcprivacy ] || { echo "no privacy manifest at ios/Runner/PrivacyInfo.xcprivacy"; exit 4; }

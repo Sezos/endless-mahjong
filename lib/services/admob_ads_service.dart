@@ -6,6 +6,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'admob_ids.dart';
 import 'ads_service.dart';
+import 'privacy_signals.dart';
 
 /// One paid impression, kept for "Report an ad" and handed to measurement (spec §6, D19).
 class PaidImpression {
@@ -35,7 +36,9 @@ class AdMobAdsService extends AdsService {
 
   AdUnits get _units => Platform.isIOS ? (live ? liveIos : testIos) : (live ? liveAndroid : testAndroid);
 
-  bool _started = false, _starting = false, _canRequest = false, _privacyRequired = false, _bannerWanted = true;
+  bool _started = false, _starting = false, _canRequest = false, _privacyRequired = false, _bannerWanted = true, _us = false;
+  bool? _consentRequired;
+  int _consentEpoch = 0;
   BannerAd? _banner;
   bool _bannerLoaded = false;
   InterstitialAd? _interstitial;
@@ -49,6 +52,45 @@ class AdMobAdsService extends AdsService {
   bool get bannerAvailable => _bannerLoaded && _bannerWanted;
   @override
   bool get privacyChoicesRequired => _privacyRequired;
+  @override
+  bool get usPrivacyRegion => _us;
+  @override
+  bool? get consentRequired => _consentRequired;
+  @override
+  int get consentEpoch => _consentEpoch;
+
+  @override
+  Future<bool?> checkConsent() async {
+    final done = Completer<bool>();
+    ConsentInformation.instance.requestConsentInfoUpdate(
+      ConsentRequestParameters(),
+      () => done.complete(true),
+      (error) {
+        debugPrint('ads: consent check: ${error.message}');
+        done.complete(false);
+      },
+    );
+    if (!await done.future) return _consentRequired;
+    await _readConsent();
+    notifyListeners();
+    return _consentRequired;
+  }
+
+  /// What the form decided: whether it still has to ask, whether Settings needs the entries, and the US region.
+  Future<void> _readConsent() async {
+    try {
+      _consentRequired = await ConsentInformation.instance.getConsentStatus() == ConsentStatus.required;
+      _privacyRequired =
+          await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() == PrivacyOptionsRequirementStatus.required;
+      final signals = await PrivacySignals.read();
+      // Google writes the GPP keys once a US player has seen its notice; before that, an entry that is required
+      // outside GDPR can only be the US one.
+      _us = signals.us.usRegulated || (_privacyRequired && !signals.gdprApplies);
+    } catch (e) {
+      debugPrint('ads: consent state: $e');
+    }
+    _consentEpoch++;
+  }
 
   @override
   Widget? bannerWidget(BuildContext context) => bannerAvailable ? AdWidget(ad: _banner!) : null;
@@ -60,8 +102,7 @@ class AdMobAdsService extends AdsService {
     try {
       await _gatherConsent();
       _canRequest = await ConsentInformation.instance.canRequestAds();
-      _privacyRequired =
-          await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() == PrivacyOptionsRequirementStatus.required;
+      await _readConsent();
       if (_canRequest) {
         await MobileAds.instance.initialize();
         await MobileAds.instance.updateRequestConfiguration(requestConfiguration);
@@ -105,6 +146,7 @@ class AdMobAdsService extends AdsService {
     await done.future;
     final could = _canRequest;
     _canRequest = await ConsentInformation.instance.canRequestAds();
+    await _readConsent();
     if (!could && _canRequest && !_started) await start();
     notifyListeners();
   }

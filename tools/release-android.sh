@@ -34,7 +34,9 @@ flutter test >Builds/logs/release-tests.log 2>&1 || { echo "tests fail; see Buil
 CODE=$(tools/python.sh tools/play.py next-code)
 [[ "$CODE" =~ ^[1-9][0-9]*$ ]] || { echo "unexpected next version code '$CODE'"; exit 4; }
 echo "== building Android $VERSION ($CODE)"
+. tools/singular-defines.sh
 flutter build appbundle --release --build-name "$VERSION" --build-number "$CODE" ${EM_ADS:+--dart-define=EM_ADS=$EM_ADS} \
+  ${SINGULAR_DEFINES[@]+"${SINGULAR_DEFINES[@]}"} \
   --obfuscate --split-debug-info=Builds/symbols/android-$VERSION-$CODE >Builds/logs/flutter-android.log 2>&1 \
   || {
     # Flutter 3.47 reports "failed to strip debug symbols" when the symbols sit in BUNDLE-METADATA (where Play
