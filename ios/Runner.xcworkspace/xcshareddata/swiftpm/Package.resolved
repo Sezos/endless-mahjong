@@ -118,6 +118,15 @@
       }
     },
     {
+      "identity" : "singular-ios-sdk",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/singular-labs/Singular-iOS-SDK.git",
+      "state" : {
+        "revision" : "c6ad9bce8fafe9e29a367dee41107127f1856500",
+        "version" : "12.14.2"
+      }
+    },
+    {
       "identity" : "swift-package-manager-google-mobile-ads",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/googleads/swift-package-manager-google-mobile-ads",
