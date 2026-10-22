@@ -71,17 +71,21 @@ class AdMobAdsService extends AdsService {
       },
     );
     if (!await done.future) return _consentRequired;
-    await _readConsent();
+    // Only what measurement needs: the Settings entries appear once ads start after the first win (D7), because
+    // closing the privacy form starts ads.
+    await _readConsent(entries: false);
     notifyListeners();
     return _consentRequired;
   }
 
   /// What the form decided: whether it still has to ask, whether Settings needs the entries, and the US region.
-  Future<void> _readConsent() async {
+  Future<void> _readConsent({bool entries = true}) async {
     try {
       _consentRequired = await ConsentInformation.instance.getConsentStatus() == ConsentStatus.required;
-      _privacyRequired =
-          await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() == PrivacyOptionsRequirementStatus.required;
+      if (entries) {
+        _privacyRequired =
+            await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() == PrivacyOptionsRequirementStatus.required;
+      }
       final signals = await PrivacySignals.read();
       // Google writes the GPP keys once a US player has seen its notice; before that, an entry that is required
       // outside GDPR can only be the US one.
