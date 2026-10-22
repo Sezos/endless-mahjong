@@ -30,13 +30,24 @@ def month_cap(config, day):
     return float(config["monthly_cap_usd"].get(day.strftime("%Y-%m"), 0))
 
 
-def allowed_today(config, day, spent_month):
-    """What may be spent today: what is left of the month's cap spread over the days left, today included."""
-    left = month_cap(config, day) - spent_month
-    if left <= 0:
+def active_plan(config, day):
+    """The approved spending plan running on [day]: a plan is approved only once Badral's yes has given it a start
+    date (D21: the $150 test; later plans per D25)."""
+    for plan in config.get("plans", []):
+        if plan.get("start") and plan.get("end"):
+            if datetime.date.fromisoformat(plan["start"]) <= day <= datetime.date.fromisoformat(plan["end"]):
+                return plan
+    return None
+
+
+def allowed_today(config, day, spent_month, plan_spent=0.0):
+    """What may be spent today: the active plan's daily amount, never more than what is left of the plan's total
+    or of the month's cap. No approved plan, no spend."""
+    plan = active_plan(config, day)
+    if plan is None:
         return 0.0
-    days_left = calendar.monthrange(day.year, day.month)[1] - day.day + 1
-    return left / days_left
+    left = min(month_cap(config, day) - spent_month, float(plan["total_usd"]) - plan_spent, float(plan["daily_usd"]))
+    return max(0.0, left)
 
 
 def platform_budget(config, allowed):

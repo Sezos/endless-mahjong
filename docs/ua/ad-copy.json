@@ -1,0 +1,23 @@
+{
+  "_about": "Meta ad text for the $150 test (docs/ua/test-150.md). Checked against rule 2.9 by tools/test_store_text.py: describe the game, never the viewer; no health, money or gambling words; 'no countdown', never 'no timer'.",
+  "app_name": "Endless Mahjong: Big Tiles",
+  "call_to_action": "Install now",
+  "link": "https://play.google.com/store/apps/details?id=dev.badral.endlessmahjong",
+  "creatives": {
+    "em01-big-clear-tiles": {
+      "headline": "Big, clear tiles",
+      "primary_text": "Mahjong solitaire with big, clear tiles, easy to read on phones and tablets. Play at a calm pace: nothing counts down.",
+      "description": "Every board has a solution."
+    },
+    "em02-calm-pace": {
+      "headline": "Mahjong at a calm pace",
+      "primary_text": "Mahjong at a calm pace. Nothing counts down, and a hint always points at a real pair.",
+      "description": "Big, clear tiles."
+    },
+    "em03-new-board": {
+      "headline": "A new board every morning",
+      "primary_text": "A new board every morning, and every board has a solution. Free mahjong solitaire with big, clear tiles.",
+      "description": "Easy to read on phones and tablets."
+    }
+  }
+}

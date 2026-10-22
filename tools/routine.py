@@ -482,7 +482,8 @@ def weekly(today, args):
     ledger_text = open(LEDGER).read() if os.path.exists(LEDGER) else ""
     week = [today - datetime.timedelta(days=d) for d in range(7, 0, -1)]
     rows = [l for l in ledger_text.splitlines() if any(l.startswith("| %s |" % d.isoformat()) for d in week)]
-    creatives = sorted(f for f in os.listdir(os.path.join(ROOT, "docs", "ua", "creatives")) if f.endswith(".mp4"))
+    base = os.path.join(ROOT, "docs", "ua", "creatives")
+    creatives = sorted(f for d, _, fs in os.walk(base) if "retired" not in d for f in fs if f.endswith(".mp4"))
     records = os.path.join(ROOT, "docs", "creatives")
     recorded = sorted(f[:-3] for f in os.listdir(records) if f.endswith(".md")) if os.path.isdir(records) else []
     iso = today.isocalendar()

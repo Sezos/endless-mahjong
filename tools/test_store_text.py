@@ -195,5 +195,22 @@ class AllText(unittest.TestCase):
             self.assertNotRegex(text, r"\+?\d[\d \-]{7,}\d", path + " contains a phone number")
 
 
+class AdCopy(unittest.TestCase):
+    """The paid-ad text (docs/ua/ad-copy.json) follows the same rules as the listings (rule 2.9)."""
+
+    def test_ad_copy_follows_rule_2_9(self):
+        path = os.path.join(STORE, "..", "ua", "ad-copy.json")
+        with open(path, encoding="utf-8") as handle:
+            copy = json.load(handle)
+        for cid, c in copy["creatives"].items():
+            self.assertLessEqual(len(c["headline"]), 40, cid)
+            self.assertLessEqual(len(c["primary_text"]), 125, cid + ": Meta truncates primary text after 125 characters")
+            text = " ".join(c.values()).lower()
+            for phrase in RULE_2_9 + BANNED:
+                self.assertIsNone(re.search(r"\b" + phrase if phrase[0].isalpha() else phrase, text), "%s contains '%s'" % (cid, phrase))
+            for name in COMPETITORS:
+                self.assertIsNone(re.search(r"\b%s\b" % name, text), "%s mentions %s" % (cid, name))
+
+
 if __name__ == "__main__":
     unittest.main()

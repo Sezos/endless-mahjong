@@ -14,6 +14,7 @@ CONFIG = {
     "m_multiplier": 2.5,
     "target_cpi_usd": {"android": 0.60, "ios": 1.00},
     "channels": {"meta": {"live_since": "2026-11-05"}, "apple_ads": {"live_since": None}},
+    "plans": [{"name": "test-150", "channel": "meta", "start": "2026-11-05", "end": "2026-11-11", "daily_usd": 30, "total_usd": 150}],
 }
 
 
@@ -26,13 +27,19 @@ def campaign(**kw):
 
 
 class Allowance(unittest.TestCase):
-    def test_spreads_what_is_left_over_the_days_left(self):
-        a = R.allowed_today(CONFIG, datetime.date(2026, 11, 21), spent_month=150.0)
-        self.assertAlmostEqual(a, 10.0)  # $100 left over 10 days (21-30 Nov)
+    def test_spending_follows_only_an_approved_plan(self):
+        self.assertEqual(R.allowed_today(CONFIG, datetime.date(2026, 11, 4), spent_month=0.0), 0.0, "before the plan")
+        self.assertEqual(R.allowed_today(CONFIG, datetime.date(2026, 11, 5), spent_month=0.0), 30.0)
+        self.assertEqual(R.allowed_today(CONFIG, datetime.date(2026, 11, 12), spent_month=140.0), 0.0, "after the plan")
 
-    def test_nothing_beyond_the_cap_and_nothing_outside_a_capped_month(self):
-        self.assertEqual(R.allowed_today(CONFIG, datetime.date(2026, 11, 21), spent_month=250.0), 0.0)
-        self.assertEqual(R.allowed_today(CONFIG, datetime.date(2026, 11, 21), spent_month=260.0), 0.0)
+    def test_the_plan_total_and_the_month_cap_both_bind(self):
+        self.assertEqual(R.allowed_today(CONFIG, datetime.date(2026, 11, 9), spent_month=140.0, plan_spent=140.0), 10.0)
+        self.assertEqual(R.allowed_today(CONFIG, datetime.date(2026, 11, 9), spent_month=245.0, plan_spent=100.0), 5.0)
+        self.assertEqual(R.allowed_today(CONFIG, datetime.date(2026, 11, 9), spent_month=260.0, plan_spent=100.0), 0.0)
+
+    def test_a_plan_without_a_start_date_is_not_approved(self):
+        draft = dict(CONFIG, plans=[dict(CONFIG["plans"][0], start=None)])
+        self.assertEqual(R.allowed_today(draft, datetime.date(2026, 11, 6), spent_month=0.0), 0.0)
         self.assertEqual(R.allowed_today(CONFIG, datetime.date(2026, 12, 2), spent_month=0.0), 0.0,
                          "December has no cap until Badral decides it (D25)")
 

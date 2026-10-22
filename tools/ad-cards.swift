@@ -62,6 +62,7 @@ png(1080, 1920, opaque: true, "\(outDir)/\(name)-endcard.png") { r in
   NSBezierPath(roundedRect: f, xRadius: 92, yRadius: 92).addClip(); icon.draw(in: f)
   NSGraphicsContext.restoreGraphicsState()
   centered("Endless Mahjong", size: 96, in: CGRect(x: 40, y: 860, width: r.width - 80, height: 140))
-  centered("Big tiles. No timer.", size: 64, in: CGRect(x: 40, y: 760, width: r.width - 80, height: 100), color: NSColor.white.withAlphaComponent(0.92))
-  centered("Free on iPhone, iPad and Android", size: 50, in: CGRect(x: 40, y: 520, width: r.width - 80, height: 90), color: NSColor.white.withAlphaComponent(0.88))
+  // Rule 2.9: describe the game; "no countdown", never "no timer" (the app shows a time after a board).
+  centered("Big tiles. No countdown.", size: 64, in: CGRect(x: 40, y: 760, width: r.width - 80, height: 100), color: NSColor.white.withAlphaComponent(0.92))
+  centered("Free to download", size: 50, in: CGRect(x: 40, y: 520, width: r.width - 80, height: 90), color: NSColor.white.withAlphaComponent(0.88))
 }

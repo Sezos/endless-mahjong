@@ -1,15 +1,36 @@
 {
   "_about": "Read by tools/ua_rules.py, the only writer to ad platforms (phase-2 brief 3F). Caps per month in USD (D21: November $250 across all channels; D25: December is decided on 1 December, so it has no cap until then). A channel is live from live_since; its first 7 days are dry run.",
-  "monthly_cap_usd": {"2026-10": 0, "2026-11": 250},
+  "monthly_cap_usd": {
+    "2026-10": 0,
+    "2026-11": 250
+  },
   "max_share_per_campaign": 0.4,
   "max_share_per_channel": 0.7,
   "platform_overdelivery": 1.25,
   "dry_run_days_per_channel": 7,
   "m_multiplier": 2.5,
-  "target_cpi_usd": {"android": 0.60, "ios": 1.00},
+  "target_cpi_usd": {
+    "android": 0.6,
+    "ios": 1.0
+  },
   "target_cpi_assumes": "Placeholders (rule 2.1) until a 7-day cohort exists: Android D1 >= 35% / D7 >= 12%, iOS D1 >= 40% / D7 >= 18%, about $0.10 US ARPDAU.",
   "channels": {
-    "meta": {"live_since": null},
-    "apple_ads": {"live_since": null}
-  }
+    "meta": {
+      "live_since": null
+    },
+    "apple_ads": {
+      "live_since": null
+    }
+  },
+  "plans": [
+    {
+      "name": "test-150",
+      "_about": "D21 / brief 3G: Meta, Android, US, two structures (rule 2.8), three creatives, $150 over at least 5 days. Not approved: start and end stay null until Badral says yes in chat; with no start date tools/ua_rules.py allows $0.",
+      "channel": "meta",
+      "start": null,
+      "end": null,
+      "daily_usd": 30,
+      "total_usd": 150
+    }
+  ]
 }
