@@ -391,3 +391,55 @@ after testing build 1.1.0 (5) on his phone ("it works great and widget works too
 - Store text: Gold removed from every description (it is not sold yet); the D25 translations kept with that fix.
   App Privacy and Play Data safety gain **Purchase history** (Badral publishes App Privacy before submission).
 - Play Premium can be created only after a bundle with the billing permission is uploaded (done at 09:00).
+
+## 2026-10-22 (phase-2 brief, `docs/PHASE-2-BRIEF.md`)
+
+### D27. 1.0.1 ad safety and copy: what rule 2.9 changed, and the name search (22 Oct)
+- **Show my times (Settings, on by default).** The app shows a board's time after it is won, the best times and
+  "your time yesterday"; nothing ever counts down. The store said "no clock anywhere in the game", which was not
+  true. A switch now hides every time display, and the screenshot and ad-capture harness always runs with it off
+  (`EM_TIMES=on` keeps it for internal shots), so no screenshot or clip shows a clock (rule 2.9). Default stays
+  on: the daily "beat yesterday" time is a core loop of the brief.
+- **Copy, all five languages:**
+  - "No timer" became "no countdown" (de "kein Zeitlimit", fr "sans compte à rebours", es "sin cuenta atrás", pt-BR "sem pressa" where 30 characters did not fit).
+  - "Big tiles you can actually see" became "big, clear tiles".
+  - "Ads between boards, never while you play" became an honest line about the banner under the board.
+  - Subtitle: "No countdown. Always solvable."
+- **Keywords.** "seniors", "senioren", "mayores" and "idosos" were dropped: they describe the viewer, not the game. "mahjongg" took their place where the byte limit allowed (de, fr). `tools/test_store_text.py` now fails on any rule-2.9 phrase.
+- **Still to change before 1.0.1 is submitted:**
+  - The five store screenshots: 02 shows "Your time yesterday" and 03 shows the win time. They must be recaptured, because the harness now hides times.
+  - The three ad videos: their captions say "No timer" and "Big tiles you can actually see".
+  - The site's index page: fixed in the repo, published only on Badral's yes.
+- **Banner** (brief 3D):
+  - The ad itself sits 48 pt below Undo, Hint and Shuffle in portrait and 24 pt below the board in landscape.
+  - It steps aside for the win celebration until the next board, for the stuck sheet, and for any page opened over the board.
+  - Tests measure both distances on six screen sizes.
+- **Ad requests:** G-rated and tagged not child-directed and not under the age of consent. 9.1.0 deprecates the tags, but its replacement cannot express "not child-directed".
+- **Name search** (22 Oct; sources in `docs/research/name-search-2026-10-22.md`):
+  - "Endless Mahjong" is a 2021 Steam game by ZenTile Games (app 1717120, Windows).
+  - "Mahjong: Endless Tile Match 3D" (id 6590628458) is now titled "Mahjong Tile Match Solitaire".
+  - "Mahjong BIG - Deluxe game" (id 1458483367) is by PLAYTOUCH.
+  - USPTO shows no record for ENDLESS MAHJONG(G) or BIG TILE(S). Live nearby marks: ENDLESS (Amplitude Studios, classes 9 and 41) and TILE CALM (allowed, class 9).
+  - **No rename now.** Fallbacks if a claim or rejection arrives:
+    - "Mahjong Calm: Big Tiles" is free on both stores.
+    - "Big Tile Mahjong" is **taken on Google Play** (Ogden Lab, com.bigtilemahjong.app) and drops out.
+
+### D28. Singular: the two task-12 answers, and when attribution runs (22 Oct)
+- **Answers from Singular's public pages** (`docs/research/attribution-and-reporting.md`):
+  - (a) Ad-revenue attribution on Free is contradictory: the Free card lists it, the comparison table does not.
+  - (b) The 15,000 attributed conversions are lifetime, not monthly. Organic installs are free.
+- **Both answers lean bad, so per brief 3C this is a decision.** The facts:
+  - At the D21/D25 budget ($250 a month, about 400 paid installs at $0.60), 15,000 lifetime conversions last about three years.
+  - Growth at $0.05 a conversion would cost about $20 a month at that volume.
+  - AppsFlyer Zero is "not suitable for apps with paid activities". AppsFlyer Growth is $0.07 after 12K free in year one.
+  - Without ad-revenue attribution, Singular cannot show the D7 ROAS the scaling rules need. Firebase `ad_impression` events per cohort could stand in, with lower precision.
+- **Decision:**
+  - The SDK is integrated now, because it is the same code on every plan.
+  - Badral asks Singular both questions in writing from the account (task 12).
+  - If ad revenue needs Growth, Growth wins over AppsFlyer on price. Its fee counts as spend under the $250 cap and needs Badral's yes.
+  - Quotes are requested only by Badral (a message on Badral's behalf).
+- **When it runs:**
+  - Outside GDPR it starts at launch, after a silent UMP check that shows nothing. Under GDPR it waits for Google's form and runs only with TCF purpose 1.
+  - On iOS it waits up to 300 s for the tracking prompt, which comes after the first won board (D7), so the first session often goes without IDFA. SKAN and AdAttributionKit still count it.
+  - A US opt-out (GPP usnat/usfl) limits data sharing. Withdrawn GDPR consent stops it; renewed consent resumes it.
+- **To verify on TestFlight with the key in place:** whether UMP reports "consent required" on iOS before the tracking prompt for US players too. If it does, attribution starts only after the first win everywhere on iOS. The device log line `measurement: gate=...` shows it.
