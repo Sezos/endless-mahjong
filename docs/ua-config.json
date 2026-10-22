@@ -1,0 +1,15 @@
+{
+  "_about": "Read by tools/ua_rules.py, the only writer to ad platforms (phase-2 brief 3F). Caps per month in USD (D21: November $250 across all channels; D25: December is decided on 1 December, so it has no cap until then). A channel is live from live_since; its first 7 days are dry run.",
+  "monthly_cap_usd": {"2026-10": 0, "2026-11": 250},
+  "max_share_per_campaign": 0.4,
+  "max_share_per_channel": 0.7,
+  "platform_overdelivery": 1.25,
+  "dry_run_days_per_channel": 7,
+  "m_multiplier": 2.5,
+  "target_cpi_usd": {"android": 0.60, "ios": 1.00},
+  "target_cpi_assumes": "Placeholders (rule 2.1) until a 7-day cohort exists: Android D1 >= 35% / D7 >= 12%, iOS D1 >= 40% / D7 >= 18%, about $0.10 US ARPDAU.",
+  "channels": {
+    "meta": {"live_since": null},
+    "apple_ads": {"live_since": null}
+  }
+}
