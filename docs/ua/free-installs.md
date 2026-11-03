@@ -26,7 +26,7 @@ Links (plain, no campaign tokens: r/iosgaming removes `ct=`, `at=`, `pt=` and sh
 | App Store | https://apps.apple.com/us/app/id6824193048 |
 | Google Play | https://play.google.com/store/apps/details?id=dev.badral.endlessmahjong |
 | TestFlight (1.1 beta, test ads) | https://testflight.apple.com/join/YQfygu87 |
-| Website | https://mahjong.badral.dev (no store buttons on it yet; add them when the stores are live) |
+| Website | https://mahjong.badral.dev (App Store and Google Play buttons on the home page since 3 Nov 2026) |
 
 Videos (`docs/ua/creatives`, 9:16, 15 s, captions burned in, real gameplay):
 
@@ -214,8 +214,8 @@ and, for the Mongolian half after line 81:
 <h2>Бусад тоглоом</h2><p><a href="https://mahjong.badral.dev">Endless Mahjong: Big Tiles</a>: том шоотой, цаг хязгааргүй тайван мажонг солитер. App Store, Google Play дээр үнэгүй.</p>
 ```
 
-Then `tools/publish-site.sh`. Prerequisite: `mahjong.badral.dev` needs its App Store and Google Play buttons once the
-stores are live (today it only links to its own pages).
+Then `tools/publish-site.sh`. Prerequisite met: `mahjong.badral.dev` has had its App Store and Google Play buttons
+since 3 Nov 2026.
 
 **The in-app button for the next Grove Duel build** (five lines, same pattern as Support):
 

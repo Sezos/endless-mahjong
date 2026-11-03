@@ -10,6 +10,7 @@ PAGES = ("index.html", "privacy.html", "terms.html", "support.html", "how-it-wor
 # Every SDK the app ships or will ship at launch must be named in the privacy policy (Play Data safety / App Privacy).
 SDKS = ("AppLovin", "AdMob", "Unity Ads", "Singular", "Firebase Analytics", "Crashlytics")
 BANNED = ("win cash", "prize", "ad-free", "no ads", "train your brain", "doctor", "Vita", "Blast", "Shanghai")
+STORES = ("https://apps.apple.com/app/id6824193048", "https://play.google.com/store/apps/details?id=dev.badral.endlessmahjong")
 
 
 def read(name):
@@ -41,6 +42,14 @@ class Site(unittest.TestCase):
             low = read(page).lower()
             for phrase in BANNED:
                 self.assertNotIn(phrase.lower(), low, "%s contains '%s'" % (page, phrase))
+
+    def test_home_links_both_stores(self):
+        text = read("index.html")
+        for url in STORES:
+            self.assertIn('href="%s"' % url, text)
+        for src in re.findall(r'<img src="/([^"]+)"', text):
+            self.assertTrue(os.path.exists(os.path.join(SITE, src)), "missing " + src)
+        self.assertNotIn("soon", text.lower())
 
     def test_config_is_valid_json_with_schema_1(self):
         with open(os.path.join(SITE, "config", "v1.json"), encoding="utf-8") as handle:
